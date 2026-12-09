@@ -1,0 +1,369 @@
+{
+  "generatedBy": "scripts/genUdhr.ts (npm run gen:udhr)",
+  "source": "Universal Declaration of Human Rights, Article 1",
+  "provenance": "Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.",
+  "dataset": "https://github.com/unicode-org/udhr",
+  "retrieved": "2026-12-08",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "eng",
+      "text": "All human beings are born free and equal in dignity and rights. They are endowed with reason and conscience and should act towards one another in a spirit of brotherhood.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_eng.xml"
+    },
+    {
+      "code": "cs",
+      "name": "Czech",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "ces",
+      "text": "Všichni lidé rodí se svobodní a sobě rovní co do důstojnosti a práv. Jsou nadáni rozumem a svědomím a mají spolu jednat v duchu bratrství.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ces.xml"
+    },
+    {
+      "code": "pl",
+      "name": "Polish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "pol",
+      "text": "Wszyscy ludzie rodzą się wolni i równi pod względem swej godności i swych praw. Są oni obdarzeni rozumem i sumieniem i powinni postępować wobec innych w duchu braterstwa.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_pol.xml"
+    },
+    {
+      "code": "de",
+      "name": "German",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "deu_1996",
+      "text": "Alle Menschen sind frei und gleich an Würde und Rechten geboren. Sie sind mit Vernunft und Gewissen begabt und sollen einander im Geist der Brüderlichkeit begegnen.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_deu_1996.xml"
+    },
+    {
+      "code": "fr",
+      "name": "French",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "fra",
+      "text": "Tous les êtres humains naissent libres et égaux en dignité et en droits. Ils sont doués de raison et de conscience et doivent agir les uns envers les autres dans un esprit de fraternité.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_fra.xml"
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "spa",
+      "text": "Todos los seres humanos nacen libres e iguales en dignidad y derechos y, dotados como están de razón y conciencia, deben comportarse fraternalmente los unos con los otros.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_spa.xml"
+    },
+    {
+      "code": "it",
+      "name": "Italian",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "ita",
+      "text": "Tutti gli esseri umani nascono liberi ed eguali in dignità e diritti. Essi sono dotati di ragione e di coscienza e devono agire gli uni verso gli altri in spirito di fratellanza.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ita.xml"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "por_PT",
+      "text": "Todos os seres humanos nascem livres e iguais em dignidade e em direitos. Dotados de razão e de consciência, devem agir uns para com os outros em espírito de fraternidade.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_por_PT.xml"
+    },
+    {
+      "code": "nl",
+      "name": "Dutch",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "nld",
+      "text": "Alle mensen worden vrij en gelijk in waardigheid en rechten geboren. Zij zijn begiftigd met verstand en geweten, en behoren zich jegens elkander in een geest van broederschap te gedragen.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_nld.xml"
+    },
+    {
+      "code": "sv",
+      "name": "Swedish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "swe",
+      "text": "Alla människor äro födda fria och lika i värde och rättigheter. De äro utrustade med förnuft och samvete och böra handla gentemot varandra i en anda av broderskap.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_swe.xml"
+    },
+    {
+      "code": "da",
+      "name": "Danish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "dan",
+      "text": "Alle mennesker er født frie og lige i værdighed og rettigheder. De er udstyret med fornuft og samvittighed, og de bør handle mod hverandre i en broderskabets ånd.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_dan.xml"
+    },
+    {
+      "code": "is",
+      "name": "Icelandic",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "isl",
+      "text": "Hver maður er borinn frjáls og jafn öðrum að virðingu og réttindum. Menn eru gæddir vitsmunum og samvizku, og ber þeim að breyta bróðurlega hverjum við annan.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_isl.xml"
+    },
+    {
+      "code": "fi",
+      "name": "Finnish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "fin",
+      "text": "Kaikki ihmiset syntyvät vapaina ja tasavertaisina arvoltaan ja oikeuksiltaan. Heille on annettu järki ja omatunto, ja heidän on toimittava toisiaan kohtaan veljeyden hengessä.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_fin.xml"
+    },
+    {
+      "code": "hu",
+      "name": "Hungarian",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "hun",
+      "text": "Minden. emberi lény szabadon születik és egyenlő méltósága és joga van. Az emberek, ésszel és lelkiismerettel bírván, egymással szemben testvéri szellemben kell hogy viseltessenek.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hun.xml"
+    },
+    {
+      "code": "tr",
+      "name": "Turkish",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "tur",
+      "text": "Bütün insanlar hür, haysiyet ve haklar bakımından eşit doğarlar. Akıl ve vicdana sahiptirler ve birbirlerine karşı kardeşlik zihniyeti ile hareket etmelidirler.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_tur.xml"
+    },
+    {
+      "code": "ro",
+      "name": "Romanian",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "ron_2006",
+      "text": "Toate ființele umane se nasc libere și egale în demnitate și în drepturi. Ele sunt înzestrate cu rațiune și conștiință și trebuie să se comporte unele față de altele în spiritul fraternității.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ron_2006.xml"
+    },
+    {
+      "code": "hr",
+      "name": "Croatian",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "hrv",
+      "text": "Sva ljudska bića rađaju se slobodna i jednaka u dostojanstvu i pravima. Ona su obdarena razumom i sviješću i treba da jedno prema drugome postupaju u duhu bratstva.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hrv.xml"
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "vie",
+      "text": "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền. Mọi con người đều được tạo hoá ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình bằng hữu.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_vie.xml"
+    },
+    {
+      "code": "id",
+      "name": "Indonesian",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "ind",
+      "text": "Semua orang dilahirkan merdeka dan mempunyai martabat dan hak-hak yang sama. Mereka dikaruniai akal dan hati nurani dan hendaknya bergaul satu sama lain dalam semangat persaudaraan.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ind.xml"
+    },
+    {
+      "code": "sw",
+      "name": "Swahili",
+      "script": "Latin",
+      "scriptCode": "Latn",
+      "fileKey": "swh",
+      "text": "Watu wote wamezaliwa huru, hadhi na haki zao ni sawa. Wote wamejaliwa akili na dhamiri, hivyo yapasa watendeane kindugu.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_swh.xml"
+    },
+    {
+      "code": "el",
+      "name": "Greek",
+      "script": "Greek",
+      "scriptCode": "Grek",
+      "fileKey": "ell_monotonic",
+      "text": "Όλοι οι άνθρωποι γεννιούνται ελεύθεροι και ίσοι στην αξιοπρέπεια και τα δικαιώματα. Είναι προικισμένοι με λογική και συνείδηση, και οφείλουν να συμπεριφέρονται μεταξύ τους με πνεύμα αδελφοσύνης.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ell_monotonic.xml"
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "script": "Cyrillic",
+      "scriptCode": "Cyrl",
+      "fileKey": "rus",
+      "text": "Все люди рождаются свободными и равными в своем достоинстве и правах. Они наделены разумом и совестью и должны поступать в отношении друг друга в духе братства.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_rus.xml"
+    },
+    {
+      "code": "uk",
+      "name": "Ukrainian",
+      "script": "Cyrillic",
+      "scriptCode": "Cyrl",
+      "fileKey": "ukr",
+      "text": "Всі люди народжуються вільними і рівними у своїй гідності та правах. Вони наділені розумом і совістю і повинні діяти у відношенні один до одного в дусі братерства.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ukr.xml"
+    },
+    {
+      "code": "bg",
+      "name": "Bulgarian",
+      "script": "Cyrillic",
+      "scriptCode": "Cyrl",
+      "fileKey": "bul",
+      "text": "Всички хора се раждат свободни и равни по достойнство и права. Те са надарени с разум и съвест и следва да се отнасят помежду си в дух на братство.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_bul.xml"
+    },
+    {
+      "code": "sr",
+      "name": "Serbian",
+      "script": "Cyrillic",
+      "scriptCode": "Cyrl",
+      "fileKey": "srp_cyrl",
+      "text": "Сва људска бића рађају се слободна и једнака у достојанству и правима. Она су обдарена разумом и свешћу и треба једни према другима да поступају у духу братства.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_srp_cyrl.xml"
+    },
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "script": "Arabic",
+      "scriptCode": "Arab",
+      "fileKey": "arb",
+      "text": "يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق. وقد وهبوا عقلاً وضميرًا وعليهم أن يعامل بعضهم بعضًا بروح الإخاء.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_arb.xml"
+    },
+    {
+      "code": "fa",
+      "name": "Persian",
+      "script": "Arabic",
+      "scriptCode": "Arab",
+      "fileKey": "pes_1",
+      "text": "تمام افراد بشر آزاد بدنیا میایند و از لحاظ حیثیت و حقوق با هم برابرند. همه دارای عقل و وجدان میباشند و باید نسبت بیکدیگر با روح برادری رفتار کنند.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_pes_1.xml"
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "script": "Arabic",
+      "scriptCode": "Arab",
+      "fileKey": "urd",
+      "text": "تمام انسان آزاد اور حقوق و عزت کے اعتبار سے برابر پیدا ہوئے ہیں۔ انہیں ضمیر اور عقل ودیعت ہوئی ہے۔ اس لئے انہیں ایک دوسرے کے ساتھ بھائی چارے کا سلوک کرنا چاہیئے۔",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_urd.xml"
+    },
+    {
+      "code": "he",
+      "name": "Hebrew",
+      "script": "Hebrew",
+      "scriptCode": "Hebr",
+      "fileKey": "heb",
+      "text": "כל בני אדם נולדו בני חורין ושווים בערכם ובזכויותיהם. כולם חוננו בתבונה ובמצפון, לפיכך חובה עליהם לנהוג איש ברעהו ברוח של אחוה.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_heb.xml"
+    },
+    {
+      "code": "zh-Hans",
+      "name": "Chinese (Simplified)",
+      "script": "Han",
+      "scriptCode": "Hans",
+      "fileKey": "cmn_hans",
+      "text": "人人生而自由，在尊严和权利上一律平等。他们赋有理性和良心，并应以兄弟关系的精神相对待。",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_cmn_hans.xml"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese",
+      "script": "Kana+Han",
+      "scriptCode": "Jpan",
+      "fileKey": "jpn",
+      "text": "すべての人間は、生まれながらにして自由であり、かつ、尊厳と権利とについて平等である。人間は、理性と良心とを授けられており、互いに同胞の精神をもって行動しなければならない。",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_jpn.xml"
+    },
+    {
+      "code": "ko",
+      "name": "Korean",
+      "script": "Hangul",
+      "scriptCode": "Hang",
+      "fileKey": "kor",
+      "text": "모든 인간은 태어날 때부터 자유로우며 그 존엄과 권리에 있어 동등하다. 인간은 천부적으로 이성과 양심을 부여받았으며 서로 형제애의 정신으로 행동하여야 한다.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_kor.xml"
+    },
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "script": "Devanagari",
+      "scriptCode": "Deva",
+      "fileKey": "hin",
+      "text": "सभी मनुष्यों को गौरव और अधिकारों के मामले में जन्मजात स्वतन्त्रता और समानता प्राप्त है । उन्हें बुद्धि और अन्तरात्मा की देन प्राप्त है और परस्पर उन्हें भाईचारे के भाव से बर्ताव करना चाहिए ।",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hin.xml"
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "script": "Bengali",
+      "scriptCode": "Beng",
+      "fileKey": "ben",
+      "text": "সমস্ত মানুষ স্বাধীনভাবে সমান মর্যাদা এবং অধিকার নিয়ে জন্মগ্রহণ করে। তাঁদের বিবেক এবং বুদ্ধি আছে; সুতরাং সকলেরই একে অপরের প্রতি ভ্রাতৃত্বসুলভ মনোভাব নিয়ে আচরণ করা উচিত।",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ben.xml"
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "script": "Tamil",
+      "scriptCode": "Taml",
+      "fileKey": "tam",
+      "text": "மனிதப் பிறிவியினர் சகலரும் சுதந்திரமாகவே பிறக்கின்றனர்; அவர்கள் மதிப்பிலும், உரிமைகளிலும் சமமானவர்கள், அவர்கள் நியாயத்தையும் மனச்சாட்சியையும் இயற்பண்பாகப் பெற்றவர்கள். அவர்கள் ஒருவருடனொருவர் சகோதர உணர்வுப் பாங்கில் நடந்துகொள்ளல் வேண்டும்.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_tam.xml"
+    },
+    {
+      "code": "th",
+      "name": "Thai",
+      "script": "Thai",
+      "scriptCode": "Thai",
+      "fileKey": "tha",
+      "text": "มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ ต่างมีเหตุผลและมโนธรรม และควรปฏิบัติต่อกันด้วยเจตนารมณ์แห่งภราดรภาพ",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_tha.xml"
+    },
+    {
+      "code": "km",
+      "name": "Khmer",
+      "script": "Khmer",
+      "scriptCode": "Khmr",
+      "fileKey": "khm",
+      "text": "មនុស្សទាំងអស់ កើតមកមានសេរីភាព និងសមភាព ក្នុងផ្នែកសេចក្ដីថ្លៃថ្នូរនិងសិទ្ធិ។ មនុស្ស មានវិចារណញ្ញាណនិងសតិសម្បជញ្ញៈជាប់ពីកំណើត ហើយគប្បីប្រព្រឹត្ដចំពោះគ្នាទៅវិញទៅមកក្នុងស្មារតីភាតរភាពជាបងប្អូន។",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_khm.xml"
+    },
+    {
+      "code": "hy",
+      "name": "Armenian",
+      "script": "Armenian",
+      "scriptCode": "Armn",
+      "fileKey": "hye",
+      "text": "Բոլոր մարդիկ ծնվում են ազատ ու հավասար իրենց արժանապատվությամբ ու իրավունքներով։ Նրանք ունեն բանականություն ու խիղճ և միմյանց պետք է եղբայրաբար վերաբերվեն։",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hye.xml"
+    },
+    {
+      "code": "ka",
+      "name": "Georgian",
+      "script": "Georgian",
+      "scriptCode": "Geor",
+      "fileKey": "kat",
+      "text": "ყოველი ადამიანი იბადება თავისუფალი და თანასწორი თავისი ღირსებითა და უფლებებით. მათ მინიჭებული აქვთ გონება და სინდისი და ერთმანეთის მიმართ უნდა ექცეოდნენ ძმობის სულისკვეთებით.",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_kat.xml"
+    },
+    {
+      "code": "am",
+      "name": "Amharic",
+      "script": "Ethiopic",
+      "scriptCode": "Ethi",
+      "fileKey": "amh",
+      "text": "የሰው፡ልጅ፡ሁሉ፡ሲወለድ፡ነጻና፡በክብርና፡በመብትም፡እኩልነት፡ያለው፡ነው።፡የተፈጥሮ፡ማስተዋልና፡ሕሊና፡ስላለው፡አንዱ፡ሌላውን፡በወንድማማችነት፡መንፈስ፡መመልከት፡ይገባዋል።",
+      "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_amh.xml"
+    }
+  ]
+}

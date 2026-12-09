@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Token Atlas mark: one token chip (parchment, ink border) holding a
+       serif T. The chip carries its own paper, so it reads on light and dark
+       tab bars alike. Drawn as paths, no font needed. -->
+  <rect x="1.5" y="2.5" width="29" height="27" rx="3" fill="#d8c39a" stroke="#2d2a24" stroke-width="2.4"/>
+  <path fill="#2d2a24" d="M7 7h18v6h-1.8c-.4-2.1-1.2-3-3.2-3H18v13.6c0 1.2.6 1.6 2.4 1.7V27h-8.8v-1.7c1.8-.1 2.4-.5 2.4-1.7V10h-2c-2 0-2.8.9-3.2 3H7z"/>
+</svg>

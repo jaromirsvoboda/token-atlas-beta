@@ -1,0 +1,50 @@
+{
+  "name": "token-atlas",
+  "private": true,
+  "version": "0.0.0",
+  "description": "An interactive essay on how language models cut text into tokens, and what that costs.",
+  "license": "MIT",
+  "homepage": "https://jaromirsvoboda.github.io/token-atlas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaromirsvoboda/token-atlas.git"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "gen:bpe": "node --experimental-strip-types scripts/genBpe.ts",
+    "gen:udhr": "node --experimental-strip-types scripts/genUdhr.ts",
+    "gen:tokenizers": "python3 scripts/genTokenizers.py"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/svelte": "^5.3.1",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/node": "^24.12.3",
+    "@vitest/ui": "^4.1.7",
+    "jsdom": "^29.1.1",
+    "svelte": "^5.55.5",
+    "svelte-check": "^4.4.8",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.7"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.2.8",
+    "@fontsource/eb-garamond": "^5.2.7",
+    "@fontsource/im-fell-english": "^5.2.6",
+    "@huggingface/tokenizers": "0.2.0",
+    "gpt-tokenizer": "^4.1.2",
+    "llama3-tokenizer-js": "^1.2.0"
+  }
+}

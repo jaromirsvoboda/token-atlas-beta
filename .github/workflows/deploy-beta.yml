@@ -1,0 +1,32 @@
+name: Deploy beta to GitHub Pages
+
+on:
+  push:
+    branches: [beta-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-beta
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: beta-deploy
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: token-atlas-beta
+      - id: deployment
+        uses: actions/deploy-pages@v5

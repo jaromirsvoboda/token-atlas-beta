@@ -1,0 +1,169 @@
+{
+  "model": "gpt2",
+  "vocab_size": 50257,
+  "hidden": 768,
+  "layout": {
+    "order": "token-id-indexed",
+    "interleave": "x,y",
+    "dtype": "float32",
+    "endian": "little"
+  },
+  "norms_layout": {
+    "interleave": "l2norm,dist_to_centroid",
+    "dtype": "float32"
+  },
+  "umap": {
+    "n_neighbors": 15,
+    "min_dist": 0.1,
+    "metric": "cosine",
+    "random_state": 42,
+    "pca_predims": 50
+  },
+  "bounds": {
+    "xmin": -4.227156639099121,
+    "xmax": 12.753710746765137,
+    "ymin": -0.6104902625083923,
+    "ymax": 16.728839874267578
+  },
+  "centroid_l2norm": 2.052130937576294,
+  "glitch_tokens": [
+    {
+      "id": 43453,
+      "token": " SolidGoldMagikarp",
+      "l2norm": 3.9802255630493164,
+      "dist_to_centroid": 3.17539119720459,
+      "centroid_percentile": 0.28565175000497445,
+      "neighbors_768d": [
+        36174,
+        32437,
+        46600,
+        183,
+        178,
+        23282,
+        202,
+        30905,
+        189,
+        208
+      ]
+    },
+    {
+      "id": 37444,
+      "token": " petertodd",
+      "l2norm": 4.013397216796875,
+      "dist_to_centroid": 3.237687587738037,
+      "centroid_percentile": 0.35497542630877293,
+      "neighbors_768d": [
+        31886,
+        29047,
+        190,
+        199,
+        39820,
+        189,
+        30905,
+        210,
+        30212,
+        187
+      ]
+    },
+    {
+      "id": 42090,
+      "token": " TheNitromeFan",
+      "l2norm": 4.055218696594238,
+      "dist_to_centroid": 3.292306661605835,
+      "centroid_percentile": 0.41711602363849815,
+      "neighbors_768d": [
+        36174,
+        32437,
+        30208,
+        43453,
+        30905,
+        208,
+        221,
+        184,
+        189,
+        39752
+      ]
+    },
+    {
+      "id": 36173,
+      "token": " RandomRedditor",
+      "l2norm": 3.0931501388549805,
+      "dist_to_centroid": 1.5437017679214478,
+      "centroid_percentile": 0.0009948862844976819,
+      "neighbors_768d": [
+        205,
+        202,
+        177,
+        187,
+        216,
+        193,
+        183,
+        185,
+        213,
+        217
+      ]
+    },
+    {
+      "id": 30906,
+      "token": "rawdownloadcloneembedreportprint",
+      "l2norm": 5.397942543029785,
+      "dist_to_centroid": 4.823507308959961,
+      "centroid_percentile": 0.999124500069642,
+      "neighbors_768d": [
+        30899,
+        20530,
+        30212,
+        208,
+        42089,
+        218,
+        36173,
+        30905,
+        201,
+        213
+      ]
+    },
+    {
+      "id": 30212,
+      "token": " externalToEVA",
+      "l2norm": 3.089085102081299,
+      "dist_to_centroid": 1.5305225849151611,
+      "centroid_percentile": 0.0,
+      "neighbors_768d": [
+        125,
+        188,
+        178,
+        185,
+        221,
+        207,
+        39752,
+        202,
+        187,
+        217
+      ]
+    },
+    {
+      "id": 23282,
+      "token": " davidjl",
+      "l2norm": 4.074473857879639,
+      "dist_to_centroid": 3.365452289581299,
+      "centroid_percentile": 0.4988757784985176,
+      "neighbors_768d": [
+        46600,
+        43453,
+        32437,
+        36174,
+        40240,
+        191,
+        195,
+        30905,
+        208,
+        179
+      ]
+    }
+  ],
+  "versions": {
+    "umap-learn": "0.5.12",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.4.6"
+  }
+}
