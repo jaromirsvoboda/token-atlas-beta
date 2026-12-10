@@ -74,4 +74,37 @@ describe('VocabTradeoff', () => {
     expect(table.querySelector('caption')?.textContent).toMatch(/vocabulary/i)
     expect(getByRole('group', { name: 'Sample text' }).querySelectorAll('button')).toHaveLength(4)
   })
+
+  it('draws a share-of-model bar for each tokenizer, sized by its share', async () => {
+    const { findByTestId } = render(VocabTradeoff)
+    // Default model is Llama 3 8B: o200k (200k vocab) is a bigger share than
+    // gpt2 (50k vocab), so its bar is wider.
+    const gpt2Bar = await findByTestId('sharebar-gpt2')
+    const o200kBar = await findByTestId('sharebar-o200k')
+    const w = (el: Element) => Number(el.getAttribute('width'))
+    expect(w(o200kBar)).toBeGreaterThan(w(gpt2Bar))
+    // The share figure is present and labelled.
+    expect((await findByTestId('share-fig')).textContent).toMatch(/Share of Llama 3 8B/)
+  })
+
+  it('draws the fertility line once counts arrive, with one dot per tokenizer', async () => {
+    const { findByTestId } = render(VocabTradeoff)
+    const fig = await findByTestId('fert-fig')
+    expect(fig.querySelector('[data-testid="fert-line"]')).not.toBeNull()
+    for (const e of ['gpt2', 'cl100k', 'llama3', 'o200k']) {
+      expect(fig.querySelector(`[data-testid="fertdot-${e}"]`)).not.toBeNull()
+    }
+  })
+
+  it('re-draws the share bars when the model changes', async () => {
+    const { getByTestId, findByTestId } = render(VocabTradeoff)
+    await findByTestId('sharebar-gpt2')
+    // In GPT-2 small (tied matrices, 768 wide) gpt2's own vocab is a large
+    // share; in Llama 3.1 405B it is a sliver. The bar width must shrink.
+    const before = Number((await findByTestId('sharebar-gpt2')).getAttribute('width'))
+    await fireEvent.click(getByTestId('arch-llama31-405b'))
+    const fig = await findByTestId('share-fig')
+    const after = Number(fig.querySelector('[data-testid="sharebar-gpt2"]')!.getAttribute('width'))
+    expect(after).toBeLessThan(before)
+  })
 })

@@ -80,6 +80,60 @@
   const fmtParams = (p: number) =>
     p >= 1e9 ? `${(p / 1e9).toFixed(2)} B` : `${(p / 1e6).toFixed(0)} M`
 
+  // --- Figure 1: the model as a single bar, split into "vocabulary" (the part
+  // a tokenizer owns) and "everything else". One bar per tokenizer, stacked.
+  // The share is the width of the inked portion; the rest is a faint outline.
+  // This makes 64% vs 1.6% a shape you can see, not a column of percentages.
+  const barW = 520
+  const barLeft = 132 // room for the tokenizer label on the left
+  const barRight = barW - 8
+  const barTrack = barRight - barLeft
+  const shareOf = (m: { vocab: number }) => share(arch, m.vocab)
+  const barY = (i: number) => 30 + i * 34
+  const barFill = (m: { vocab: number }) => barTrack * shareOf(m)
+  const barAria = $derived(
+    `Bar chart: in ${arch.label}, each vocabulary's share of the model. ` +
+      MODELS.map((m) => `${m.label} ${pct(shareOf(m))}`).join(', ') + '.',
+  )
+
+  // --- Figure 2: fertility (tokens per word) against vocabulary size, for the
+  // current sample. Bigger vocabulary → fewer tokens per word, so the line
+  // slopes down. The x-axis is vocabulary size (50k→200k), the y-axis is
+  // tokens/word. Only drawn once the counts have arrived.
+  const fertW = 520
+  const fertL = 40
+  const fertR = fertW - 12
+  const fertT = 26
+  const fertB = 132
+  const fertMaxV = $derived(MODELS[MODELS.length - 1].vocab)
+  const fertMinV = $derived(MODELS[0].vocab)
+  const fertSpan = $derived(fertMaxV - fertMinV)
+  const fertYs = $derived.by(() => {
+    const vals = MODELS.map((m) => fertility[m.id]).filter((v): v is number => v !== undefined)
+    if (vals.length < 2) return null
+    const lo = Math.min(...vals)
+    const hi = Math.max(...vals)
+    const pad = (hi - lo) * 0.15 || hi * 0.1 || 0.1
+    return { lo: lo - pad, hi: hi + pad }
+  })
+  const fertX = (v: number) => fertL + ((v - fertMinV) / fertSpan) * (fertR - fertL)
+  const fertY = (t: number) => {
+    if (!fertYs) return fertT
+    return fertT + ((fertYs.hi - t) / (fertYs.hi - fertYs.lo)) * (fertB - fertT)
+  }
+  const fertPoints = $derived(
+    MODELS.filter((m) => fertility[m.id] !== undefined).map((m) => ({ m, x: fertX(m.vocab), y: fertY(fertility[m.id]!) })),
+  )
+  const fertLine = $derived(
+    fertPoints.length >= 2 ? fertPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') : '',
+  )
+  const fertAria = $derived(
+    fertPoints.length >= 2
+      ? `Line chart: tokens per word against vocabulary size, on the ${sampleKey} sample. ` +
+        fertPoints.map((p) => `${p.m.label} ${fertility[p.m.id]!.toFixed(2)}`).join(', ') + '.'
+      : '',
+  )
+
   // The payoff line: the smallest and the largest vocabulary on the current
   // sample, so the prose states the trade-off the table measures.
   const tradeoff = $derived.by(() => {
@@ -120,6 +174,51 @@
         <button type="button" data-testid={`arch-${a.id}`} class:active={archId === a.id} aria-pressed={archId === a.id} onclick={() => (archId = a.id)}>{a.label}</button>
       {/each}
     </div>
+  </div>
+
+  <div class="figures">
+    <figure class="fig" data-testid="share-fig">
+      <svg viewBox={`0 0 ${barW} 168`} role="img" aria-label={barAria} preserveAspectRatio="xMinYMin meet">
+        <text class="fig-title" x={barLeft} y={12}>Share of {arch.label} that is vocabulary</text>
+        {#each MODELS as m, i (m.id)}
+          <text class="fig-label" x={barLeft - 8} y={barY(i) + 12} text-anchor="end">{m.label}{#if m.id === arch.own} ●{/if}</text>
+          <rect class="fig-track" x={barLeft} y={barY(i)} width={barTrack} height={20} rx={2} />
+          <rect class="fig-fill" data-testid={`sharebar-${m.id}`} x={barLeft} y={barY(i)} width={Math.max(0, barFill(m))} height={20} rx={2} />
+          <!-- Inside the bar when it is wide enough to hold the label; just
+               past the end when it is a sliver. -->
+          <text class="fig-pct" class:inside={barFill(m) > 44} x={barFill(m) > 44 ? barLeft + barFill(m) - 6 : barLeft + barFill(m) + 6} y={barY(i) + 14} text-anchor={barFill(m) > 44 ? 'end' : 'start'}>{pct(shareOf(m))}</text>
+        {/each}
+      </svg>
+      <figcaption>The inked part is the token-embedding + output layer; the rest is everything else in the model. A big vocabulary is a large share of a small model and a sliver of a large one.</figcaption>
+    </figure>
+
+    {#if fertPoints.length >= 2}
+      <figure class="fig" data-testid="fert-fig">
+        <svg viewBox={`0 0 ${fertW} 168`} role="img" aria-label={fertAria} preserveAspectRatio="xMinYMin meet">
+          <text class="fig-title" x={fertL} y={12}>Tokens per word, by vocabulary size</text>
+          <!-- axes -->
+          <line class="fig-axis" x1={fertL} y1={fertT} x2={fertL} y2={fertB} />
+          <line class="fig-axis" x1={fertL} y1={fertB} x2={fertR} y2={fertB} />
+          <!-- y ticks -->
+          {#if fertYs}
+            <text class="fig-tick" x={fertL - 6} y={fertYs.lo + 4} text-anchor="end">{fertYs.lo.toFixed(1)}</text>
+            <text class="fig-tick" x={fertL - 6} y={fertYs.hi + 4} text-anchor="end">{fertYs.hi.toFixed(1)}</text>
+          {/if}
+          <!-- x ticks: the two extreme vocabularies -->
+          <text class="fig-tick" x={fertX(fertMinV)} y={fertB + 16} text-anchor="middle">{(fertMinV / 1000).toFixed(0)}k</text>
+          <text class="fig-tick" x={fertX(fertMaxV)} y={fertB + 16} text-anchor="middle">{(fertMaxV / 1000).toFixed(0)}k</text>
+          <text class="fig-axislabel" x={(fertL + fertR) / 2} y={fertB + 34} text-anchor="middle">vocabulary size →</text>
+          <text class="fig-axislabel" x={14} y={(fertT + fertB) / 2} text-anchor="middle" transform={`rotate(-90 14 ${(fertT + fertB) / 2})`}>tokens / word</text>
+          <!-- the line + points -->
+          <path class="fig-line" data-testid="fert-line" d={fertLine} />
+          {#each fertPoints as p (p.m.id)}
+            <circle class="fig-dot" data-testid={`fertdot-${p.m.id}`} cx={p.x} cy={p.y} r={4} />
+            <text class="fig-dotlabel" x={p.x} y={p.y - 9} text-anchor="middle">{fertility[p.m.id]!.toFixed(2)}</text>
+          {/each}
+        </svg>
+        <figcaption>On the {sampleKey} sample, each larger vocabulary compresses the text into fewer tokens per word, the payoff that buys the share of the model shown above.</figcaption>
+      </figure>
+    {/if}
   </div>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
@@ -200,6 +299,85 @@
   }
   .own {
     color: var(--ink-soft);
+  }
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin: 1.25rem 0;
+    max-width: 560px;
+  }
+  @media (min-width: 760px) {
+    .figures {
+      grid-template-columns: 1fr 1fr;
+      max-width: none;
+    }
+  }
+  .fig {
+    margin: 0;
+  }
+  .fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .fig figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .fig-title {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .fig-label {
+    fill: var(--ink-soft);
+    font-size: 12px;
+  }
+  .fig-track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .fig-fill {
+    fill: var(--rust-soft);
+  }
+  .fig-pct {
+    fill: var(--ink);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fig-pct.inside {
+    fill: var(--parchment-light);
+  }
+  .fig-axis {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .fig-tick {
+    fill: var(--ink-soft);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fig-axislabel {
+    fill: var(--ink-soft);
+    font-size: 11px;
+  }
+  .fig-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .fig-dot {
+    fill: var(--rust);
+  }
+  .fig-dotlabel {
+    fill: var(--ink);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
   }
   /* On narrow phones the table scrolls in its own box, never the page. */
   .table-scroll {
