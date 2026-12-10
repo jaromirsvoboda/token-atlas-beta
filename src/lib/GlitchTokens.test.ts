@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import GlitchTokens from './GlitchTokens.svelte'
@@ -70,5 +73,19 @@ describe('GlitchTokens (§6)', () => {
       expect(links.length).toBeGreaterThan(0)
       for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
     }
+  })
+
+  // Mobile: the cabinet is a horizontally scrollable strip of compact tags,
+  // not seven full-width cards stacked down the page. jsdom can't evaluate the
+  // media query, so assert the rule is present and targets the right elements.
+  it('defines a mobile horizontal-scroll strip for the specimen grid', () => {
+    const src = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), 'GlitchTokens.svelte'),
+      'utf8',
+    )
+    // A max-width media query that switches .grid to a flex row and scrolls it.
+    expect(src).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.grid\s*{[^}]*display:\s*flex[\s\S]*?overflow-x:\s*auto/)
+    // The sea-creature image and its caption are dropped from the mobile tag.
+    expect(src).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.specimen-monster,\s*\.specimen-monster-caption\s*{[^}]*display:\s*none/)
   })
 })

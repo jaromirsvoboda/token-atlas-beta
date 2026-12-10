@@ -183,6 +183,52 @@
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums lining-nums;
   }
+
+  /* Mobile: the cabinet becomes a compact, horizontally scrollable strip of
+   * specimen tags instead of seven full-width cards stacked down the page.
+   * The image and caption move out of the button (the selected specimen's
+   * creature still appears in the detail panel below), so each tag is a small
+   * square the thumb can swipe through. A right-edge fade hints that more
+   * specimens scroll off-screen. */
+  @media (max-width: 639px) {
+    .grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      gap: 0.4rem;
+      margin: 1rem 0;
+      padding-bottom: 0.3rem;
+      /* Fade the right edge to suggest there is more to scroll. */
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2rem), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2rem), transparent 100%);
+    }
+    .specimen {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      width: 6.4rem;
+      padding: 0.45rem 0.55rem 0.5rem;
+    }
+    .specimen-monster,
+    .specimen-monster-caption {
+      display: none;
+    }
+    .specimen-tag {
+      position: static;
+      font-size: 0.66rem;
+    }
+    .specimen-name {
+      margin-right: 0;
+      font-size: 0.76rem;
+      /* One line, ellipsized: the full name is in the detail panel. */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: normal;
+    }
+    .specimen-id {
+      font-size: 0.66rem;
+    }
+  }
   .detail {
     min-width: 0;
     border: 1px solid var(--line);
