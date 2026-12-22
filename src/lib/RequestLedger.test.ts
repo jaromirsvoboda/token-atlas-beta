@@ -2,7 +2,6 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import RequestLedger from './RequestLedger.svelte'
 import CostCalculator from './CostCalculator.svelte'
-import StructuredTax from './StructuredTax.svelte'
 import CachingSimulator from './CachingSimulator.svelte'
 import CostReference from './CostReference.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
@@ -76,7 +75,7 @@ describe('RequestLedger', () => {
 // Rendered text only; tooltips may repeat a short form.
 describe('§8 states each counting caveat once', () => {
   it('across the calculator, ledger, formatting and caching widgets and the reference panel', async () => {
-    const text = [CostCalculator, RequestLedger, StructuredTax, CachingSimulator]
+    const text = [CostCalculator, RequestLedger, CachingSimulator]
       .map((c) => render(c).container.textContent ?? '')
       .concat(render(CostReference).container.textContent ?? '')
       .join('\n')

@@ -25,8 +25,6 @@ vi.mock('./tokenize', async (importOriginal) => {
 })
 vi.mock('./inView', () => ({ whenSectionNear: (_id: string, reveal: () => void) => reveal() }))
 
-import ByteVsSubword from './ByteVsSubword.svelte'
-import StructuredTax from './StructuredTax.svelte'
 import RequestLedger from './RequestLedger.svelte'
 import SpellItOut from './SpellItOut.svelte'
 import CostCalculator from './CostCalculator.svelte'
@@ -37,35 +35,9 @@ import VocabTradeoff from './VocabTradeoff.svelte'
 import TokenizerInternals from './TokenizerInternals.svelte'
 
 describe('tokenizer load failure', () => {
-  it('ByteVsSubword shows … while loading', () => {
-    mode.value = 'pending'
-    const { getByTestId } = render(ByteVsSubword)
-    expect(getByTestId('bvs-tokens').textContent).toBe('…')
-    expect(getByTestId('bvs-multiplier').textContent).toBe('…')
-  })
 
   // Final QA: the ratio sentence read "This text has ? as many UTF-8 bytes"
   // with no failure line; now it gives way to the standard status line.
-  it('ByteVsSubword shows ? and the failure line, not the ratio sentence', async () => {
-    mode.value = 'fail'
-    const { getByTestId, findByTestId, queryByTestId } = render(ByteVsSubword)
-    await waitFor(() => expect(getByTestId('bvs-tokens').textContent).toBe('?'))
-    expect((await findByTestId('bvs-failed')).textContent).toBe(
-      'The tokenizer could not be loaded. Reload the page to try again.',
-    )
-    expect(getByTestId('bvs-failed').getAttribute('role')).toBe('status')
-    expect(queryByTestId('bvs-multiplier')).toBeNull()
-  })
-
-  it('StructuredTax shows … then ?', async () => {
-    mode.value = 'pending'
-    const a = render(StructuredTax)
-    expect(a.getByTestId('struct-tokens').textContent).toBe('…')
-    a.unmount()
-    mode.value = 'fail'
-    const b = render(StructuredTax)
-    await waitFor(() => expect(b.getByTestId('struct-tokens').textContent).toBe('?'))
-  })
 
   it('RequestLedger shows … then ? for the user message', async () => {
     mode.value = 'pending'

@@ -1,0 +1,2105 @@
+[
+ {
+  "id": "F1",
+  "by": "reader-novice",
+  "section": "5",
+  "severity": "P1",
+  "kind": "cut",
+  "problem": "'The limit: why not a bigger vocabulary?' is where a non-programmer gives up. It piles up embedding, output layer, fertility, parameters, a model picker, two charts, a table, then TokSuite, TokenMonster and a scaling law. None of it changes what a reader does.",
+  "evidence": "On a 390 px phone the block runs from y=17675 to y=21221, 3,546 px or 4.2 screens of 844 px. It stands between the reader and the glitch tokens. Screenshot m-light-05-internals.png.",
+  "file": "src/lib/TokenizerInternals.svelte",
+  "fix": "Fold the whole block into a closed side expedition, like the two that already exist. Leave one visible sentence: 'A bigger vocabulary means fewer tokens but a bigger model, so no lab can simply keep adding words.'",
+  "check": {
+   "id": "F1",
+   "verdict": "confirmed",
+   "why": "Measured at 390 px: the block starts at y=17675 and runs to the end of §5 at about 21042, roughly 4 screens before §6. None of the nine field-guide rules depends on it.",
+   "better_fix": "Fold it, but use a more accurate visible line than 'no lab can simply keep adding words': 'A bigger vocabulary means fewer tokens but a bigger model, because the model stores a row of numbers for every token. o200k's vocabulary would be 64% of GPT-2 small and 1.6% of Llama 3.1 405B, so large models can afford it.' The fold also removes §5's bridge to §6 (undertrained embeddings), so check that §6 still reads cold."
+  }
+ },
+ {
+  "id": "F2",
+  "by": "reader-novice",
+  "section": "8",
+  "severity": "P1",
+  "kind": "structure",
+  "problem": "Section 8 is a wall. Between the price table and anything a reader cares about sit 12 model footnotes and a paragraph on where the rates came from (LiteLLM cost map, verified cache ratios). Later comes a two-table reference panel.",
+  "evidence": "Phone: section 8 runs y=31267 to 47519, about 19 screens. Footnotes start at y=34337 and the rates paragraph ends at y=35751, 1,414 px of small print. The reference panel starts at y=45564 and fills 1,955 px.",
+  "file": "src/lib/CostCalculator.svelte",
+  "fix": "Put the footnotes, the source list and the whole reference panel in closed details. Keep one visible line under the table: '≈ marks an estimate, because these models have no public tokenizer. Prices change often, so check before you budget.'",
+  "check": {
+   "id": "F2",
+   "verdict": "confirmed",
+   "why": "ol.notes is 724 px tall at 390 px and the small print runs from y=34337 to 35751. aside.reference is 1,795 px and is not a <details>.",
+   "better_fix": "Fold the footnotes, the refresh and sources paragraph and the reference panel. Keep two lines visible: which counts are estimates (GPT-6, Claude and Gemini publish no tokenizer), and the existing 'thinking is billed as part of the reply... Batch API' sentence, which is a real bill lever."
+  }
+ },
+ {
+  "id": "F3",
+  "by": "reader-novice",
+  "section": "7",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "A space is missing in the main readout sentence: 'as many:the input bill'.",
+  "evidence": "Visible in the phone screenshot as '1.6 times as many:the input bill' and in the rendered text. Svelte trims the leading space inside {#if encoding !== 'gpt2'} at MultilingualTax.svelte:412.",
+  "file": "src/lib/MultilingualTax.svelte",
+  "fix": "Use `as many:{#if encoding !== 'gpt2'}{' '}the input bill grows by that factor, and{/if}`.",
+  "check": {
+   "id": "F3",
+   "verdict": "confirmed",
+   "why": "Running page textContent of #multilingual .ratio reads '1.6 times as many:the input bill grows'; the source is MultilingualTax.svelte:412 with the space inside the {#if} block."
+  }
+ },
+ {
+  "id": "F4",
+  "by": "reader-novice",
+  "section": "4",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "The bar chart that answers the section's question (which tokenizer needs fewer tokens) comes after seven panels of chips. On a phone I scrolled through Japanese and Cyrillic fragments without knowing what to look for.",
+  "evidence": "Phone: 'In use today' is at y=9217 and the caption under the bars is at y=11658, about 2.9 screens. In m-light-04-comparison.png the bars follow the Llama 3 panel.",
+  "file": "src/lib/TokenizerComparison.svelte",
+  "fix": "Move the seven-bar chart and its one-line caption above the chip panels, directly under the text box, so typing or picking a preset moves the bars in view.",
+  "check": {
+   "id": "F4",
+   "verdict": "confirmed",
+   "why": "At 390 px the textarea is at y=9106 and the bar chart at y=11443, 2,337 px (2.8 screens) below it, so typing does not move anything that answers the question."
+  }
+ },
+ {
+  "id": "F6",
+  "by": "reader-novice",
+  "section": "1",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "The first sentence uses 'API' and 'context limits' before anything is explained. A daily ChatGPT user does not know either word and may think the page is not for them. 'Context window' is used throughout and never plainly defined.",
+  "evidence": "Opening: 'API bills and context limits are counted in tokens, a unit most developers never see.' (src/App.svelte:90). The next use, 'each extra token uses up context window', also gives no definition.",
+  "file": "src/App.svelte",
+  "fix": "'When a program calls a model like the one behind ChatGPT, the bill is counted in tokens. So is the model's context window, the most it can read at once.' Then continue with 'Before a model reads your text, a tokenizer cuts it...'.",
+  "check": {
+   "id": "F6",
+   "verdict": "confirmed",
+   "why": "Grep of the rendered text finds 'context window' or 'context limits' in §1, §5, §7 and §9 and never a definition. The proposed wording is wrong, though: a context window holds the reply too, not only 'the most it can read at once' (Anthropic docs: 'including the response itself'). It also drops the 'most developers never see' hook. The audience is developers, so 'API' can stay.",
+   "better_fix": "\"API bills are counted in tokens. So is the context window, the limit on how much text a model can handle at once, your prompt and its reply together. Most developers never see a token. Before a model reads your text, a tokenizer cuts it into ...\" (keep the rest of the lede)."
+  }
+ },
+ {
+  "id": "F7",
+  "by": "reader-novice",
+  "section": "10",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "The field guide reads as a second copy of section 8. Each rule is a paragraph that repeats the same numbers, so I skimmed it and stopped.",
+  "evidence": "Rule 4 repeats '551 tokens as CSV and 1,552 as XML', rule 5 repeats '832,000 input tokens' and '98.7% at 8,000 tokens and 42.5% at 512,000', rule 3 repeats '80 times', and rule 7 repeats '1.2 to 1.9 times, Khmer 3.5, Amharic 6.2'. The owner's preference is no restated facts.",
+  "file": "src/lib/FieldGuide.svelte",
+  "fix": "Make it a one-screen checklist: nine bold rules, one short line of action each, no numbers, with the section link as the evidence. Example for rule 5: 'Start a new chat when the topic changes. Every message resends everything before it. §8'.",
+  "check": {
+   "id": "F7",
+   "verdict": "confirmed",
+   "why": "The rendered §10 repeats 80x, 551/1,552, 41,000/832,000, 98.7%/42.5%, 1.2-1.9/3.5/6.2 and 36 vs 34 from §7 and §8.",
+   "better_fix": "Cut to one action line per rule with section links, but keep one short line that characters divided by four fails outside English: that heuristic and its §7 figures appear only in §10. FieldGuide.test.ts asserts several of these numbers (80x spread, characters per token, Khmer and Amharic) and must be updated."
+  }
+ },
+ {
+  "id": "F8",
+  "by": "reader-novice",
+  "section": "6",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "The intro promises that 'the map below shows how well it held up', but the map does not answer the question. The answer is in a histogram after the specimen cards, the map, the neighbor list and the PCA/UMAP explainer, by which point I had forgotten the question.",
+  "evidence": "Sheet order on the phone: intro, globe, cards, map, nearest neighbors, projection diagram, 'How the map was drawn', and only then 'Do glitch tokens gather at the center?' with 'only two of our seven sit there'.",
+  "file": "src/lib/GlitchTokens.svelte",
+  "fix": "Replace the promise with the answer: 'A published study found many of them near the center of the model's embedding space. In GPT-2 small, only two of our seven are there.' Fold the PCA/UMAP diagram and 'How the map was drawn' into a closed details.",
+  "check": {
+   "id": "F8",
+   "verdict": "confirmed",
+   "why": "The promise is in the §6 intro at about y=21118, but its answer, the centroid heading, is at y=25968, 5.7 phone screens later, after the cards, map and pipeline figure.",
+   "better_fix": "'Rumbelow and Watkins found many of them near the center of a model's embedding space. In GPT-2 small, only two of our seven are there.' The source is a LessWrong post, so do not call it a 'published study'. Then trim the later centroid paragraph so the answer is not stated twice, and fold 'How the map was drawn'."
+  }
+ },
+ {
+  "id": "F9",
+  "by": "reader-novice",
+  "section": "9",
+  "severity": "P3",
+  "kind": "cut",
+  "problem": "The ten-milestone timeline is a list of names that mean nothing to me (ByT5, Megabyte, BLT, H-Net, Bolmo, HAT). The section's answer is its first sentence, 'Not for the models you pay for'.",
+  "evidence": "Phone section 9 is about 2,050 px (m-light-09-frontier.png), mostly timeline buttons and a byte-count bar figure that repeats section 2's three counts.",
+  "file": "src/lib/FrontierTimeline.svelte",
+  "fix": "Keep the first paragraph and two sentences on byte-level models. Put the timeline and the three-bar figure in a closed side expedition.",
+  "check": {
+   "id": "F9",
+   "verdict": "confirmed",
+   "why": "§9 is 2,051 px at 390 px, and its bars figure says itself that it redraws §2's three counts.",
+   "better_fix": "Delete the three-bar figure and its input rather than folding them, keeping one sentence on byte models. Put only the timeline behind a disclosure."
+  }
+ },
+ {
+  "id": "F11",
+  "by": "reader-novice",
+  "section": "2",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The default example uses an obscure character whose gloss, 'to castrate a fowl', pulled me out of the explanation. It was the one thing from section 2 I would have repeated, and it is not the point.",
+  "evidence": "'In the default text, 🍓 becomes two such fragments and 𠜎 (a rare Chinese character meaning “to castrate a fowl”) becomes four, though both characters are 4 bytes long.'",
+  "file": "src/App.svelte",
+  "fix": "'In the default text, 🍓 becomes two such fragments and the rare Chinese character 𠜎 becomes four, though each is 4 bytes long.'",
+  "check": {
+   "id": "F11",
+   "verdict": "matter-of-taste",
+   "why": "The gloss is accurate and sourced (ledger line 2437, Unihan U+2070E 'to castrate a fowl, a capon'). Whether it distracts or is the memorable detail is a judgement call; the proposed cut is shorter and introduces no error."
+  }
+ },
+ {
+  "id": "F12",
+  "by": "reader-dev",
+  "section": "8",
+  "severity": "P1",
+  "kind": "structure",
+  "problem": "No widget answers the question 'what is my monthly bill and which change lowers it'. The calculator, the request ledger, the caching figure and the chat meter are four separate models of one request. They do not share a model choice or the reply length.",
+  "evidence": "Separate state: CachingSimulator.svelte:20-24 (model = first row, prefix 1500, 200 requests), ChatMeter.svelte:25 (defaults to claude-opus-5-5), RequestLedger.svelte:11-19 (its own model, reserve 1500), CostCalculator.svelte:34,42 (output 200, requests 1/1,000/1,000,000 only). Live: typed text propagates from calculator to ledger (721 tokens), model and reply length do not. The ledger ends at '$0.10 for one request' with no volume and no model comparison. The calculator has no system prompt or history.",
+  "fix": "Build one 'Your request' widget at the top of §8. Inputs: system plus tools, history, message, reply tokens, requests per month (free number), model. Outputs: monthly total, a split into input and output, and a 'what would cut it' list computed for those inputs: cache the prefix, use Batch, halve the reply, switch to a named cheaper model, each with dollars saved. The ledger, caching and volume controls then become parts of this one widget, and their standalone copies go.",
+  "check": {
+   "id": "F12",
+   "verdict": "confirmed",
+   "why": "Source confirms four separate states: the calculator's text and output choice, the ledger's modelId (first row), the caching simulator's modelId, prefix and requests, and ChatMeter's modelId (claude-opus-5-5). Only the message text is passed on, via a window event.",
+   "better_fix": "Do not build one mega-widget: its inputs and outputs could not fit one phone screen (owner: controls within a screen of the visual), and it is a large rewrite. Share model, reply length and prefix through one state module, and give the ledger a requests-per-month field and a short 'what would cut it' line with dollars. Keep the chat meter and caching figures where they are."
+  }
+ },
+ {
+  "id": "F13",
+  "by": "reader-dev",
+  "section": "8",
+  "severity": "P1",
+  "kind": "structure",
+  "problem": "The levers that cut a bill are buried. On a phone §8 starts 37 screens down and is 19 screens long. Caching, the largest lever that keeps the same model, is about 12 screens into it. Context-accuracy benchmarks and image tokens sit between the calculator and it, and §8 has no internal jump list.",
+  "evidence": "Playwright at 390x844: #cost top 31,164 px, height 16,177. Offsets inside §8: ledger 4,587, picture 6,486, formatting tax 8,272, same table six ways 9,338, caching 10,245, chat meter 11,378, long contexts 12,672, reference 14,531.",
+  "fix": "Order §8 as: prices, your request (with caching and batch), chat meter, format of the data, images (folded). Add one line under the §8 heading with in-page links: 'Jump to: price list · your request · caching · long chats · data formats · images'.",
+  "check": {
+   "id": "F13",
+   "verdict": "confirmed",
+   "why": "My 390 px measurement matches exactly: §8 top 31164, height 16177; ledger at +4587, images +6486, formatting +8272, caching +10245, chat meter +11378, long contexts +12672.",
+   "better_fix": "Reorder as proposed and fix the back-references ('the cache from the figure above', 'as the ledger showed'). Add the jump line only if §8 is still long after the folds."
+  }
+ },
+ {
+  "id": "F14",
+  "by": "reader-dev",
+  "section": "10",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "The nine rules omit two of the largest levers: the Batch API (half price) and capping reply length or reasoning effort, although output is billed at 3 to 8 times input. A reader who takes the shortcut to §10 gets neither.",
+  "evidence": "§10 text has no 'batch' and no advice to shorten output. Rule 2 only says to leave room for thinking. §8 carries batch as one sentence inside a note paragraph: 'OpenAI, Anthropic and Google halve the rate in a Batch API, for requests that can wait.' §8 chart: 'output costs 3 to 8 times as much as input on every model'.",
+  "fix": "Add two rules near the top. 'Ask for shorter answers. Output costs 3 to 8 times as much as input, so set a reply limit and, on reasoning models, the lowest effort that still does the job. §8' and 'Send what can wait to a batch. OpenAI, Anthropic and Google charge half for requests sent through their Batch APIs. §8'. Order all rules by money saved (model, output, caching, batch, chat length, data format, then counting) and merge 'Count tokens before you send' with 'Recount when you switch models'.",
+  "check": {
+   "id": "F14",
+   "verdict": "confirmed",
+   "why": "In the rendered §10 the nine rules contain no batch and no shorten-the-reply advice, and §8 gives batch one sentence; Anthropic's model page confirms Batch is 50% off.",
+   "better_fix": "Add both rules, merge 'Count tokens' with 'Recount', and change 'Nine rules' to the new count. Do not sell a reply limit as a saving: a low cap truncates, and on reasoning models can bill for no answer. Use 'Ask for shorter answers and lower the reasoning effort where quality allows; output costs 3 to 8 times as much as input. §8'. Skip the claim that rules are ordered by money saved, which is not measured."
+  }
+ },
+ {
+  "id": "F17",
+  "by": "reader-dev",
+  "section": "8",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "'The formatting tax' (JSON indent, 34 tokens) and 'The same table, six ways' teach one lesson with two figures. The second is stronger and already contains compact and pretty JSON.",
+  "evidence": "§8 text: a Compact JSON button with '34 tokens' and 'tabs ... 36 tokens rather than 34', followed by the chart CSV 551 to XML 1,552 with Compact JSON 857 and Pretty JSON 1,336. Together they span offsets 8,272 to 10,245 on a phone, about 2.3 screens.",
+  "fix": "Delete the formatting-tax widget and its tabs sentence. Keep the six-format chart and the saved-HTML pair under 'What your data format costs', with the opening 'Whitespace and markup are billed like any other text.' Update rule 'Measure numbers and whitespace', which cites the deleted example.",
+  "check": {
+   "id": "F17",
+   "verdict": "confirmed",
+   "why": "The six-format chart already contains compact and pretty JSON (857 and 1,336), and the JSON widget teaches only the 34-token whitespace case. §10 rule 'Measure numbers and whitespace' cites that example and must change with it."
+  }
+ },
+ {
+  "id": "F18",
+  "by": "reader-dev",
+  "section": "8",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "'Long contexts lose accuracy' is a benchmark digest about quality, not cost. It names models that are not in the price table and takes over two phone screens inside the billing section.",
+  "evidence": "Offsets 12,672 to 14,531 on a phone. The text itself says 'models one generation older than the price table' and reports MRCR and GraphWalks scores.",
+  "fix": "Fold both panels into a closed disclosure under the chat meter, led by: 'Long chats also get less accurate. On one retrieval test Claude Opus 5 scored 98.7% at 8,000 tokens and 42.5% at 512,000. Send the part of a document the question needs, not the archive.'",
+  "check": {
+   "id": "F18",
+   "verdict": "confirmed",
+   "why": "The block is a quality benchmark at +12672 px inside the cost section and names models that are not in the price table.",
+   "better_fix": "Fold both charts under the chat meter, but do not lead with 'Claude Opus 5 98.7% to 42.5%': that model is superseded, and its series is not monotonic. Lead with the current flagships: 'Long chats also get less accurate: on a graph-search test Claude Opus 5.5 falls from 90.6% up to 128,000 tokens to 66.8% past 256,000.' Update §10, and check that charts inside a closed <details> still size correctly when opened."
+  }
+ },
+ {
+  "id": "F20",
+  "by": "reader-dev",
+  "section": "8",
+  "severity": "P3",
+  "kind": "cut",
+  "problem": "Retired or retiring models add rows, footnotes and dropdown entries to a tool meant for budgeting.",
+  "evidence": "Text: 'GPT-3.5 Turbo ... OpenAI shut it down on 2026-10-23; the last listed rate is shown.' and 'GPT-4o ... shuts down its remaining snapshots on 2027-01-14.' Both appear in the chart, the calculator and the ledger list.",
+  "fix": "Remove GPT-3.5 Turbo from the price chart, calculator and ledger (cl100k is already shown in §4 and §5). Remove GPT-4o after 2027-01-14, or now from the dropdowns.",
+  "check": {
+   "id": "F20",
+   "verdict": "confirmed",
+   "why": "pricing.ts carries gpt-3.5-turbo and gpt-4o as legacy rows, and ledger C-006 confirms the 2026-10-23 GPT-3.5 shutdown. The 80x spread ($8 against $0.10) does not depend on either row.",
+   "better_fix": "Remove GPT-3.5 Turbo now and drop GPT-4o on 2027-01-14 (date-gated). CostReference's hardcoded '50% on GPT-4o (legacy)' must go at the same time."
+  }
+ },
+ {
+  "id": "F21",
+  "by": "reader-hn",
+  "section": "8",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "HN: \"Every Claude price here is wrong.\" Claude rows count with o200k and show \"≈ 20\", but measurements put current Claude models well above o200k for the same text. \"≈\" suggests small error in either direction, when the error is one-sided and large. Sonnet 4.6 (older tokenizer) gets the same number as Sonnet 5.5.",
+  "evidence": "PlayCode (updated 2026-09-02, count_tokens vs tiktoken, https://playcode.io/blog/real-price-of-frontier-models), Claude new tokenizer / o200k: English 1.40x, Python 1.50x, TypeScript 1.73x, Chinese 1.44x; old tokenizer English 1.05x. The repo already records this at research/recent-tokenizers-2026-12.md:74-76. It is one vendor with 16 fixtures (not covering Fable 5.2, Opus 5.5 or Sonnet 5.5). The page says only 'our counts do not add it'.",
+  "fix": "Show Claude 4.7+ input counts as a range (o200k x1.4 to x1.7) with the source linked, or at least put directly above the table: 'Claude counts here are low. One September 2026 test measured Claude 4.7 and later at 1.4 to 1.7 times o200k on the same text.' Apply the same range in the ledger, cache and chat figures and in the section 10 rule 'Count tokens before you send'.",
+  "check": {
+   "id": "F21",
+   "verdict": "confirmed",
+   "why": "PlayCode (updated 2026-09-02, 16 fixtures) gives Claude new/o200k at 1.40 English, 1.50 Python, 1.73 TypeScript, 1.44 Chinese; the page shows the bare o200k number with '≈' and only says 'our counts do not add it'.",
+   "better_fix": "Do not multiply ranges through the ledger, cache and chat figures (one vendor, and none of the 5.5/5.6 models measured). Add one sentence directly above the request table: 'Claude counts here run low: a September 2026 test measured Claude 4.7 and later at about 1.4 to 1.7 times o200k on the same text', linked. Sonnet 4.6 is near o200k on English (1.05) but not on code or Chinese (1.2 to 1.45)."
+  }
+ },
+ {
+  "id": "F22",
+  "by": "reader-hn",
+  "section": "8",
+  "severity": "P1",
+  "kind": "structure",
+  "problem": "HN: \"Your own table proves tokenization doesn't matter.\" The default row is $0.16 input against $8.00 output, so the number the whole essay teaches you to count is about 2% of the total. The calculator answers 'what does a 200-token reply cost', not anything about the reader's text.",
+  "evidence": "v0/d-light-08-cost.png and text: 'GPT-6.2 Astra ≈ 20 | $0.16 | $8.00 | ≈ $8.16'. Default text is a 20-token message with 'Short reply (200 tokens)'. Typing a different language changes Total by under 2%.",
+  "fix": "Replace the 18-row table's default with an input-heavy request (the ledger's 6,540-token one already exists), where input is 40% of cost. Or default the table to sort and show input cost only, with output behind the length selector. Better still, fold the text box into the ledger and drop the table.",
+  "check": {
+   "id": "F22",
+   "verdict": "confirmed",
+   "why": "The default row is $0.16 input against $8.00 output ($8.16 total), so the counted message is about 2% of the figure the calculator shows.",
+   "better_fix": "Do not default the table to input cost only, which hides the larger part of the bill. Make the default example input-heavy (a long document or a system prompt plus message), or add one line saying the reply dominates a short message and the count matters once the input is long."
+  }
+ },
+ {
+  "id": "F27",
+  "by": "reader-hn",
+  "section": "10",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "HN: \"Your whitespace rule says tabs 36 vs spaces 34. So it doesn't matter?\" The rule leads with a null result and omits the large one the page measured. 'Choose the model by cost per finished task' is a rule the page says it cannot support.",
+  "evidence": "Running page: the formatting-tax payload goes from 34 to 20 tokens with Compact JSON ('41% fewer'). Section 10 cites only 'indenting with tabs takes 36 tokens against 34'. Rule 3 says 'This page does not measure quality'.",
+  "fix": "Rule 8 body: 'Tokenizers disagree on digits: 1234567 is three tokens for GPT-4, GPT-4o, DeepSeek V4 and Llama 3, and seven for Gemma 4 and Qwen. In the §8 example, compacting the JSON cuts 34 tokens to 20. Run your own payloads through the tokenizer.' Delete rule 3 and renumber to eight.",
+  "check": {
+   "id": "F27",
+   "verdict": "confirmed",
+   "why": "o200k recount of the §8 payload gives spaces 34, tabs 36, compact 20, and FieldGuide.svelte:54 quotes only the 36 vs 34 pair. Deleting rule 3 would be a loss, though: model choice is the largest price lever (80x), and only its page-about-itself caveat is weak (see F81).",
+   "better_fix": "Keep nine rules. In the last-but-one rule replace the tabs sentence with: 'Whitespace counts too: compacting the §8 JSON example cuts it from 34 tokens to 20, while swapping its four-space indents for tabs adds two.' Update the claims-ledger entry for that rule."
+  }
+ },
+ {
+  "id": "F28",
+  "by": "reader-hn",
+  "section": "4",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "HN: \"Seven tokenizers and no Claude?\" The reader learns why only deep in section 8, and may assume the comparison of 'models in use today' is complete.",
+  "evidence": "Section 4 opens 'The first group holds the tokenizers of models in use today: OpenAI's..., Google's Gemma 4, Alibaba's Qwen and DeepSeek's' with no mention of Anthropic.",
+  "fix": "Add after that sentence: 'Claude is missing because Anthropic does not publish its tokenizer.'",
+  "check": {
+   "id": "F28",
+   "verdict": "confirmed",
+   "why": "In the rendered text Claude first appears at line 769 (§8), so §4 offers 'models in use today' with no word on Anthropic. The added sentence is accurate (no public Claude tokenizer, as §8 and the ledger already say).",
+   "better_fix": "'Claude is missing because Anthropic does not publish its tokenizer.' If the F58 rewrite is applied, put this right after the list of today's four, not after the removed 'first group' sentence."
+  }
+ },
+ {
+  "id": "F29",
+  "by": "reader-teacher",
+  "section": "3",
+  "severity": "P1",
+  "kind": "new",
+  "problem": "The BPE toy shows training only. The reader never applies the merges to new text, which is what every other widget on the page does. Students leave thinking a tokenizer either counts frequencies in their prompt or looks words up in a list.",
+  "evidence": "BpeAnimation.svelte only replays the sonnet. The encoding rule is one sentence inside §5 (\"applies the merges it learned in training ... earliest-learned first\"). applyMerges() already exists in src/lib/bpeTrain.ts. Running the 57 shipped merges on new words gives summer -> s|u|mme|r, shine -> s|h|in|e, strawberry -> s|t|r|a|w|b|e|r|r|y (10 pieces).",
+  "fix": "Under the slider add an input 'Try a word the tokenizer has not trained on', prefilled 'summer strawberry', tokenized with applyMerges(word, steps.slice(0, step)) so it follows the slider. Lead-in text: 'Training is over once the list of merges is written. To tokenize new text, the tokenizer replays that list in order. summer, which the sonnet uses twice, shrinks. strawberry, which it never shows, stays ten letters.'",
+  "check": {
+   "id": "F29",
+   "verdict": "confirmed",
+   "why": "I replayed the 57 shipped merges and got s|u|mme|r, s|h|in|e and 10 pieces for strawberry, and BpeAnimation only replays the sonnet. The page never shows the toy encoding new text.",
+   "better_fix": "Keep it to one compact input tied to the slider, and move §5's one-sentence encoding rule here instead of stating it twice. If F30's pre-split lands, recompute the example words before writing the lead-in."
+  }
+ },
+ {
+  "id": "F30",
+  "by": "reader-teacher",
+  "section": "3",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "Chunking is introduced backwards. The toy first teaches a wrong pattern (space glued to the end of a word), then a grey footnote retracts it and points forward to §5. §4's digit-cutting subsection also depends on the regex before §5 has explained it.",
+  "evidence": "Text of §3: 'its first merge glues a space to the end of a word (e␣). The real tokenizers (§4) cut the text into chunks before merging ... §5 shows how.' First merges in bpe-merges.json: 'e '(11), ' s'(6), 'e t'(5), ' a'(5). §4: 'cut a run of digits into groups of up to three'. The regex is explained only in §5 'How both work'.",
+  "fix": "Preferred: pre-split the toy's corpus before each space and newline (the space stays on the front of the next word), regenerate with gen:bpe, and replace the footnote with 'Like the real tokenizers, the toy first cuts the text before every space, so no merge crosses from one word into the next.' Then move 'How both work: a regex, then merges' with PatternFigure from §5 to the end of §3. §5 keeps only the two differences. Update the 351/185/57 figures and the claims ledger.",
+  "check": {
+   "id": "F30",
+   "verdict": "confirmed",
+   "why": "The first merges are 'e ' and 's ', 4 of the 57 merges cross a word boundary, and §3 ends by retracting the pattern it just taught.",
+   "better_fix": "Pre-split the toy corpus in genBpe and replace the caveat with the one sentence; update the 351/185/57 figures and the ledger. Do not move §5's regex subsection and figure into §3: it lengthens the introductory section."
+  }
+ },
+ {
+  "id": "F32",
+  "by": "reader-teacher",
+  "section": "2",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "The central prerequisite, that an ID selects a row of learned numbers (the embedding), is missing where tokens are defined. It appears first inside §5's model-size trade-off, and the only picture of it is deep in §6. A reader can finish §1-§4 thinking the ID is a code the model reads as a number, next to §4's 'the token 123 is worth 123'.",
+  "evidence": "§1: 'hands the model a number for each'; 'The model receives that number.' The first occurrence of 'embedding' in text.txt is in §5 (line 270 region: 'the model stores every token as an embedding').",
+  "fix": "Add to §2 after 'Each token is one entry in a tokenizer’s vocabulary': 'The entry’s ID is a row number. The model looks up that row in a table of learned numbers, the token’s embedding, and works with those numbers, never with the letters.' Optionally reuse the first panel of EmbeddingProjection (ID -> 768 numbers) there.",
+  "check": {
+   "id": "F32",
+   "verdict": "confirmed",
+   "why": "The first 'embedding' in the rendered text is inside §5's vocabulary-size block, and §1 only says the model receives a number. If that block is folded, §6 would use the term undefined.",
+   "better_fix": "Add the two sentences to §2 as text only; do not duplicate the projection figure."
+  }
+ },
+ {
+  "id": "F33",
+  "by": "reader-teacher",
+  "section": "6",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The map text plants the wrong idea that position reflects usage and similar roles. The neighbor list beside it contradicts this for the very specimen chosen: most of its neighbors share no role with a Reddit username. They look like other rarely trained tokens, which is the actual lesson.",
+  "evidence": "EmbeddingCloud.svelte:281-284 'places all 50,257 GPT-2 tokens by how the model uses them, so tokens that play similar roles sit close together'. The rendered neighbors of SolidGoldMagikarp are ␣RandomRedditorWithNo, ␣Smartstocks, ␣Adinida, two byte fragments, ␣davidjl, \\x0e, rawdownload, \\x01, \\x14. These are input embeddings, not measured usage.",
+  "fix": "Replace with: 'The map below places all 50,257 GPT-2 tokens by their embeddings. For well-trained tokens, neighbors tend to play similar roles. ␣SolidGoldMagikarp’s neighbors are a different crowd: other r/counting usernames, control characters and byte fragments, most of them probably as rarely trained as it is.' Keep 'probably', or confirm against the ledger before asserting it.",
+  "check": {
+   "id": "F33",
+   "verdict": "confirmed",
+   "why": "EmbeddingCloud.svelte says 'by how the model uses them ... similar roles', and ten neighbors include 2 byte fragments, 3 control characters and rawdownload. The fix's last clause is unsupported: those six are in the bottom ~2% of L2 norm and nearest 0.1% to the centroid (precompute/out/norms.f32.bin), while Magikarp is at 53% and 28.6%, so 'as rarely trained as it is' is not shown.",
+   "better_fix": "'The map below places all 50,257 GPT-2 tokens by their embeddings, the vectors the model learned for them; tokens it uses alike tend to sit close together. [keep the picker sentence] ␣SolidGoldMagikarp’s neighbors are a different crowd: other r/counting usernames, control characters and byte fragments.' Add no 'rarely trained' speculation."
+  }
+ },
+ {
+  "id": "F34",
+  "by": "reader-teacher",
+  "section": "3",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The toy stops at 57 merges without saying why, so students infer BPE has a natural end. In fact the vocabulary size is a budget chosen in advance.",
+  "evidence": "'All 57 merges take the sonnet from 351 to 185 tokens.' The last merge in bpe-merges.json has count 2, so the run stops when no pair repeats. §5 then quotes 100,277 and 200,019 token vocabularies with no link to a stopping rule.",
+  "fix": "'All 57 merges take the sonnet from 351 to 185 tokens, 47% shorter. The toy stops there because no pair occurs twice. A real tokenizer stops when it reaches the vocabulary size its builders chose.'",
+  "check": {
+   "id": "F34",
+   "verdict": "confirmed",
+   "why": "Replaying bpe-merges.json leaves 185 tokens with a maximum adjacent-pair count of 1, and bpeTrain.ts breaks when no pair is left to merge, so nothing on the page says why it stops at 57. The proposed text drops the §5 pointer, which would be lost or left with no antecedent.",
+   "better_fix": "In BpeAnimation.svelte bpe-payoff (keep the templated numbers): 'Each merge adds one piece to the vocabulary and saves one token for every pair it joins. All 57 merges take the sonnet from 351 to 185 tokens, 47% shorter; the toy stops there because no pair occurs twice. A real tokenizer stops when it reaches the vocabulary size its builders chose. §5 shows what a bigger vocabulary buys and costs.' (§5 as SectionRef)."
+  }
+ },
+ {
+  "id": "F38",
+  "by": "reader-nonenglish",
+  "section": "7",
+  "severity": "P1",
+  "kind": "visual",
+  "problem": "Selecting Amharic, the headline 'most expensive language', shows a wall of about 206 identical hatched empty-circle chips. An Amharic reader sees none of their own text. Japanese (尊厳, 権) and Khmer lose characters the same way.",
+  "evidence": "Element screenshot scratchpad/nonen/d-pass-am.png is entirely hatched chips. o200k script check: Amharic 206/206 tokens decode to U+FFFD, Khmer 22/116, Japanese 4/72. Chip style at TokenChips.svelte:203-221.",
+  "fix": "When consecutive byte-fragment tokens together make up whole characters, show the character(s) once, spanning one bracketed group of N segments (for example 'ሰ' over a three-part hatched bar, labelled '3 tokens'). Counts stay the same and every script stays readable. Add one sentence: 'In Amharic no character gets a token of its own: each takes two or more.' Verify the 'two or more' per character before shipping.",
+  "check": {
+   "id": "F38",
+   "verdict": "confirmed",
+   "why": "With the repo's udhr.json and o200k: Amharic 206/206 tokens decode to U+FFFD, Khmer 22/116, Japanese 4/72; each of the 45 distinct Ethiopic letters in the passage takes 2 tokens on its own.",
+   "better_fix": "Group fragments until a character boundary (a group may span more than one character), as proposed, but scope the added sentence to the tokenizer: 'GPT-4o gives no letter in this Amharic passage a token of its own.' Other selectable tokenizers may differ."
+  }
+ },
+ {
+  "id": "F40",
+  "by": "reader-nonenglish",
+  "section": "7",
+  "severity": "P2",
+  "kind": "interaction",
+  "problem": "A reader cannot find their language quickly. The 40 rows are ordered by cost inside a nested scroll box with no search, A-Z order or picker, and the order changes with the tokenizer. The box opens around Hindi.",
+  "evidence": "Measured: scroll box 403 px (phone) and 492 px (desktop) for 1165 px of rows. Under o200k Czech is row 19, Hindi row 29, Japanese row 37, Arabic row 10.",
+  "fix": "Add a native <select> labelled 'Find your language', alphabetical, above the chart and bound to `selected`. The existing effect already scrolls the chosen row into view.",
+  "check": {
+   "id": "F40",
+   "verdict": "confirmed",
+   "why": "The box is 403px on the phone for 1,165px of cost-ordered rows and opens scrolled around Hindi (scrollTop 538), so finding a given language means scanning a nested scroller.",
+   "better_fix": "Add the alphabetical select, but do not add height: the six tokenizer buttons already take 191px at 390px, so turn them into a select on phones and put 'Find your language' beside it."
+  }
+ },
+ {
+  "id": "F42",
+  "by": "reader-nonenglish",
+  "section": "7",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The Amharic 6.2x figure, repeated in sections 8 and 10, depends partly on the source using the Ethiopic wordspace (፡) between every word. Much everyday digital Amharic uses ordinary spaces (domain knowledge, not measured here). The page does not say this.",
+  "evidence": "o200k on the UDHR passage: as shipped 206 tokens (6.24x); with ፡ replaced by ASCII spaces 187 (5.67x). The dataset file udhr_amh.xml uses ፡ throughout. It is still the most expensive language either way.",
+  "fix": "Next to the NFC note, add: 'The Amharic passage separates words with the traditional mark ፡; typed with ordinary spaces it takes 187 GPT-4o tokens instead of 206.' Or fold both encoding effects into one short paragraph. Record it in the claims ledger.",
+  "check": {
+   "id": "F42",
+   "verdict": "confirmed",
+   "why": "Reproduced with o200k on udhr.json: 206 tokens (6.24x) with the 19 ፡ marks and 187 (5.67x) with spaces. A web search summary of W3C's Ethiopic pages says modern Amharic mostly uses ordinary spaces; it stays the costliest language either way.",
+   "better_fix": "Keep it to one clause in the encoding paragraph, with no new paragraph: 'Amharic is similar: typed with ordinary spaces instead of the old word mark ፡, its passage takes 187 GPT-4o tokens, not 206.'"
+  }
+ },
+ {
+  "id": "F43",
+  "by": "reader-nonenglish",
+  "section": "7",
+  "severity": "P3",
+  "kind": "visual",
+  "problem": "Arabic and Urdu chips break cursive joining, so letters inside a split word take isolated or final forms. A native reader sees what looks like broken rendering.",
+  "evidence": "d-pass-ar.png: يولد renders as separate 'ي' and 'ولد'. m-pass-ur.png shows the same for عزت and ضمیر. Chip order itself is correct right-to-left.",
+  "fix": "For Arabic-script chips only, add U+200D (ZWJ) to the displayed chip text on each side where the neighbouring token continues the same word and the letter joins. Leave token data and copied text untouched.",
+  "check": {
+   "id": "F43",
+   "verdict": "confirmed",
+   "why": "Each chip is its own inline-block with border and unicode-bidi:isolate, so Arabic-script shaping cannot cross a chip and split words take isolated or final forms. Low priority.",
+   "better_fix": "Add the ZWJ only in the visible text layer, and check that selecting and copying chips, accessible names and the textContent-based tests do not pick up the U+200D."
+  }
+ },
+ {
+  "id": "F44",
+  "by": "reader-nonenglish",
+  "section": "7",
+  "severity": "P3",
+  "kind": "fact",
+  "problem": "The Hungarian passage starts with a stray full stop, 'Minden. emberi lény', which a Hungarian reader will take as the page's error.",
+  "evidence": "The upstream unicode-org udhr_hun.xml has the same text, so it is a source typo. Removing it changes o200k tokens 63 to 62 (1.91x to 1.88x, still shown as 1.9x).",
+  "fix": "Correct it in scripts/genUdhr.ts, the way the Thai bracket correction is applied, and note it in the data provenance.",
+  "check": {
+   "id": "F44",
+   "verdict": "confirmed",
+   "why": "Upstream udhr_hun.xml (fetched) reads 'Minden. emberi lény'; o200k gives 63 tokens with the stray period and 62 without (1.91x to 1.88x). The fix must also update the provenance line in genUdhr.ts, which now says the wording is unaltered apart from the Thai correction."
+  }
+ },
+ {
+  "id": "F45",
+  "by": "editor-in-chief",
+  "section": "8",
+  "severity": "P1",
+  "kind": "structure",
+  "problem": "§8 is a second essay: eight topics plus a reference appendix. A reader who came for the bill meets an 18-row calculator, 12 footnotes, a ledger, images, JSON, formats, caching, chat, accuracy benchmarks and provider rules, with no sense of which matters.",
+  "evidence": "Measured at 390 px: §8 is 16,177 px (19 screens of 844) with 1,836 visible prose words in p/li/figcaption/h3; the next largest section is §5 at 1,010. Block heights: price chart and calculator 4,590 px, request ledger 1,900, images 1,790, formatting and six formats 1,970, caching 1,130, chat meter 1,290, long context and reference about 3,580.",
+  "fix": "Keep four blocks on the main path, about 900 words in all: (1) price chart and calculator, (2) 'What a request contains', (3) 'The chat meter' with one sentence on caching and the caching figure in a disclosure under it, (4) 'The same table, six ways' with the HTML-versus-text bar. Each behind a one-line disclosure: images ('What a photo costs'), the JSON whitespace widget ('Indentation: 34 tokens against 36'), caching calculator, long-context accuracy, and the whole 'Reference: counting and caching' panel. Saves about 900 visible words and roughly 8,000 px on a phone.",
+  "check": {
+   "id": "F45",
+   "verdict": "confirmed",
+   "why": "§8 is 16,177 px (19 phone screens) and about 2,880 rendered words, far longer than §5, the next largest, and has eight topics plus a reference panel.",
+   "better_fix": "Fold images, the JSON widget (or delete it, per F17), long-context, notes and reference. Keep the caching figure visible, since it is the largest same-model saving, and put the images summary line on the path with its headline figure. Check lazy charts inside <details>."
+  }
+ },
+ {
+  "id": "F48",
+  "by": "editor-in-chief",
+  "section": "4",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "'How numbers are cut' is a second section inside the comparison: digit grouping, place value and arithmetic accuracy. It has no bearing on cost beyond one fact, and it dilutes the seven-tokenizer comparison.",
+  "evidence": "y=11,817 to 13,537 at 390 px (1,720 px, 2 screens): its own input, checkbox, seven-row list, place-value diagram and an arXiv arithmetic result.",
+  "fix": "Replace on the path with: 'Numbers are cut differently too: 1234567 is three tokens on most of these and seven on Gemma 4 and Qwen.' Put the widget and the arithmetic paragraph in a disclosure titled 'Side expedition: how numbers are cut, and why sums suffer'. Saves about 150 words and 1,500 px.",
+  "check": {
+   "id": "F48",
+   "verdict": "confirmed",
+   "why": "'How numbers are cut' runs from y=11817 to about 13460 at 390 px (about 2 screens) with its own input, list and place-value figure, and its arithmetic point is off the cost thread."
+  }
+ },
+ {
+  "id": "F49",
+  "by": "editor-in-chief",
+  "section": "1",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "The hook ends by summarising the table of contents, and the letter-counting paragraph explains a curiosity the section then calls a curiosity.",
+  "evidence": "'The strawberry is a curiosity; the count is what you pay for. ... §2 to §7 explain where those differences come from. If you came only for the bill, §8 has the prices and §10 the rules.' §1 is 332 words and 2,362 px, almost 3 phone screens.",
+  "fix": "Replace the last paragraph with: 'The strawberry is a curiosity; the count is what you pay for. The same sentence can take several times as many tokens in one language as in another. (§8 has the prices.)' Cut the arXiv paragraph to: 'Spelling is learned late and counting is hard in its own right, so tokens are only part of the story. A model that spells the word out first, as in the last line above, can count.' keeping both citation links. Saves about 80 words.",
+  "check": {
+   "id": "F49",
+   "verdict": "matter-of-taste",
+   "why": "The §8/§10 pointer serves the bill-first reader, and the proposed 'tokens are only part of the story... can count' is weaker prose and overclaims.",
+   "better_fix": "Only drop '§2 to §7 explain where those differences come from.' and leave the rest."
+  }
+ },
+ {
+  "id": "F50",
+  "by": "editor-in-chief",
+  "section": "8",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The §8 opening names three providers, but the chart and table beneath it include a fourth, DeepSeek.",
+  "evidence": "'The chart below sets the current models from OpenAI, Anthropic and Google beside a few older ones' is followed by a DEEPSEEK group with DeepSeek V4.1 Flash. The paragraph also narrates the widget ('The table under the chart opens on a short message...').",
+  "fix": "'Between models, the price of a token varies far more than the count does: the dearest model below charges 80 times as much per input token as the cheapest.' Delete the rest of the paragraph.",
+  "check": {
+   "id": "F50",
+   "verdict": "confirmed",
+   "why": "The rendered chart and pricing.ts include a DeepSeek group with DeepSeek V4.1 Flash, while the opening names only OpenAI, Anthropic and Google; 80x checks out ($8 vs $0.10)."
+  }
+ },
+ {
+  "id": "F53",
+  "by": "editor-in-chief",
+  "section": "2",
+  "severity": "P3",
+  "kind": "cut",
+  "problem": "The history of unknown tokens in BERT-era tokenizers answers a question the reader has not asked.",
+  "evidence": "'Older tokenizers, BERT’s for one, worked from a fixed list of words and characters. Anything not on the list became a single “unknown” token, and the model never saw what had been there.' §2 spends two paragraphs on bytes before reaching the point that frequent strings earn tokens. The 'to castrate a fowl' gloss is a distraction.",
+  "fix": "Delete the two BERT sentences and '(a rare Chinese character meaning “to castrate a fowl”)' in favor of '(a rare Chinese character)'. About 50 words. In §3, move the toy-caveat paragraph ('This toy trains on characters...') into the BPE side expedition (about 60 words).",
+  "check": {
+   "id": "F53",
+   "verdict": "matter-of-taste",
+   "why": "The BERT contrast and the gloss are small, optional colour. Moving the toy caveat into a closed expedition would leave the figure's misleading merge pattern unexplained.",
+   "better_fix": "Keep the caveat visible, or remove the need for it with F30."
+  }
+ },
+ {
+  "id": "F56",
+  "by": "line-1-4",
+  "section": "5",
+  "severity": "P1",
+  "kind": "cut",
+  "problem": "'Difference 1' and its four-row table repeat what the widget just above already shows, with the same strings (Спасибо, 🙏, 約 from 購読を解約). The paragraph also restates the §5 lede ('differ mostly in vocabulary').",
+  "evidence": "Default widget text 'Спасибо! 🙏 購読を解約' shows cl100k 18 against o200k 10 with hatched chips; the table rows are Спасибо, 約, 🙏, ␣🙏. See d-light-05-internals.png.",
+  "fix": "Delete the table and its caption. Replace the Difference 1 paragraph with: \"o200k_base has 200,019 tokens to cl100k_base’s 100,277. Much of the extra room went to whole Cyrillic words, more Chinese, Japanese and Korean characters and common emoji, so its unpublished training text was probably more multilingual. Plain English barely changes.\" Move 'Difference 2' into the regex side expedition.",
+  "check": {
+   "id": "F56",
+   "verdict": "confirmed",
+   "why": "The table's samples (Спасибо, 約, 🙏, ␣🙏) are substrings of the widget's default 'Спасибо! 🙏 購読を解約' shown just above with cl100k 18 against o200k 10, and the paragraph restates the §5 lede."
+  }
+ },
+ {
+  "id": "F57",
+  "by": "line-1-4",
+  "section": "5",
+  "severity": "P1",
+  "kind": "prose",
+  "problem": "The bigger-vocabulary subsection ends in a literature dump with nested parentheses, three long citations, 'the harder limit there' and a 40-word sentence about TokenMonster that a reader cannot use. The same four fertility and share numbers also appear in two charts, a visible table and prose.",
+  "evidence": "'In TokSuite (...), fourteen otherwise identical models with about a billion parameters each outside the vocabulary, the one that lost least accuracy to typos, stray accents, look-alike characters and odd spacing used TokenMonster...' Also '2.40' and '8.80' appear in the dot chart, the table and the paragraph 'On the Korean sample...'.",
+  "fix": "Replace the last three paragraphs with: \"In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive mainly in a small model. A large model hits a different limit: many of the extra tokens are so rare in training that their embeddings stay undertrained, and §6 shows what such a token can do. Nor does fewer tokens mean a better model: swap only the tokenizer and scores move, but compression alone does not predict which way (Schmidt et al. 2024; Lopardo et al. 2026).\" Keep the numeric table screen-reader-only; drop the TokSuite and Tao sentences (or move them into an expedition) and update the ledger.",
+  "check": {
+   "id": "F57",
+   "verdict": "confirmed",
+   "why": "Rendered text and VocabTradeoff.svelte show the two research paragraphs with unlinked arXiv IDs, and the fertility and share numbers repeat across both charts, the table and the payoff line. The proposed replacement is flawed: it deletes Tao's finding, calls undertraining a large-model limit when §6 shows it in GPT-2 small, and 'Nor does fewer tokens mean' is ungrammatical.",
+   "better_fix": "Replace the payoff line and both research paragraphs with: \"In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive mainly in a small model, and one scaling law says Llama 2 70B should have had at least 216K tokens, not 32K (Tao et al. 2024). The other limit is training data: many tokens in a huge vocabulary are so rare that their embeddings stay undertrained (§6). Fewer tokens also do not guarantee a better model: swap only the tokenizer and scores move, but compression alone does not predict which way (Schmidt et al. 2024; Lopardo et al. 2026).\" Make the author names links and cut TokSuite. Do not just hide the table: it is a focusable role=region, and the note below it refers to its rows. Fold it into <details> and trim the note. Update VocabTradeoff.test.ts (vocab-toksuite) and ledger C-177."
+  }
+ },
+ {
+  "id": "F58",
+  "by": "line-1-4",
+  "section": "4",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "The §4 lede opens by describing the screen layout and pre-announces the 'more than twice' result, which the caption and bar chart then state again.",
+  "evidence": "Lede: 'The first group holds the tokenizers of models in use today... GPT-2, the oldest, needs more than twice as many.' Caption below: 'GPT-2 needs 2.4 times as many tokens as Gemma 4 and Qwen 3.5+ for this text.'",
+  "fix": "\"Seven tokenizers read the same line of Spanish, Japanese and Russian below. The four in use today (GPT-4o and GPT-5, Gemma 4, Qwen, DeepSeek) land within two tokens of each other; the older three need more. Today’s four part ways on emoji sequences and on IDs full of digits, which the presets show.\"",
+  "check": {
+   "id": "F58",
+   "verdict": "confirmed",
+   "why": "The lede says GPT-2 'needs more than twice as many' and the caption under the figure says '2.4 times' for the same text, a restated fact. The proposed rewrite still opens on layout ('below') and repeats the heading ('Seven tokenizers', 'the same text').",
+   "better_fix": "\"Today's four tokenizers (GPT-4o and GPT-5, Gemma 4, Qwen, DeepSeek) land within two tokens of each other on the default three-language text; the three older ones need more. The presets show where today's four part ways: emoji sequences and IDs full of digits.\" (22/23/22/24 vs 29/27/52, so both claims hold). Update the quoted lede in the comment at src/lib/TokenizerComparison.test.ts:11-14."
+  }
+ },
+ {
+  "id": "F59",
+  "by": "line-1-4",
+  "section": "1",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "The bridge paragraph opens on an aphorism and repeats the lede's first sentence (billing and context are counted in tokens).",
+  "evidence": "Lede: 'API bills and context limits are counted in tokens'. Bridge: 'The strawberry is a curiosity; the count is what you pay for. ... and each extra token uses up context window and adds to the bill.'",
+  "fix": "\"What you pay for is the number of tokens, and that depends on the tokenizer and the language: the same sentence can need several times as many in one language as in another. §2 to §7 show why. If you came only for the bill, §8 has the prices and §10 the rules.\"",
+  "check": {
+   "id": "F59",
+   "verdict": "confirmed",
+   "why": "The bridge's 'uses up context window and adds to the bill' repeats the lede's first sentence, after an aphoristic opener. I also found that '§2 to §7 explain where those differences come from' is loose, since §6 is glitch tokens, and the proposed fix keeps that.",
+   "better_fix": "\"How many tokens a text becomes depends on the tokenizer and on the language: the same sentence can need several times as many in one language as in another. §2 to §5 and §7 show why. If you came only for the bill, §8 has the prices and §10 the rules.\" (keep the SectionRef components)."
+  }
+ },
+ {
+  "id": "F60",
+  "by": "line-1-4",
+  "section": "1",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "The paragraph above the four-line strawberry box narrates the splits that the box shows immediately below (a figure restated in prose).",
+  "evidence": "'In quotes it falls into three pieces: str, aw and berry. With a comma in front... Spelled out with spaces, each letter finally gets a token of its own.' The chips under it show exactly these (m-light-01).",
+  "fix": "Replace the whole paragraph with: \"Whether strawberry is one token depends on what comes before it. Compare a space, a quotation mark, a comma, and spaces between the letters:\"",
+  "check": {
+   "id": "F60",
+   "verdict": "confirmed",
+   "why": "The paragraph names str, aw, berry, the comma fusion and the spaced letters, all of which the tokenized four-line box directly below shows."
+  }
+ },
+ {
+  "id": "F61",
+  "by": "line-1-4",
+  "section": "1",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "'Counting letters is hard... and counting itself is hard' is circular, and 'there they can do what the last line of the box does' takes two readings.",
+  "evidence": "SpellItOut paragraph, text.txt §1: 'Counting letters is hard for models in other ways too: they learn spelling late in training (...), and counting itself is hard for them (...).'",
+  "fix": "\"Tokens are not the whole story. Models learn spelling late in training (arXiv:2505.14172), and they are poor at counting in general (arXiv:2412.18626). Reasoning models get round both the way the last line of the box suggests: they spell the word out first and then count.\"",
+  "check": {
+   "id": "F61",
+   "verdict": "confirmed",
+   "why": "The sentence is circular and 'there they can do what the last line of the box does' is convoluted, but the fix adds errors. arXiv:2412.18626 studies only letter counting ('capable of recognizing the letters but not counting them'), not 'counting in general'. 'They spell the word out first' asserts a habit that ledger C-129 records as unsourced.",
+   "better_fix": "\"Tokens are not the only obstacle. Models learn spelling late in training (arXiv:2505.14172), and even when they recognize the letters they can miscount them (arXiv:2412.18626). A reasoning model writes out intermediate steps before it answers, so it can do what the last line of the box does: spell the word out, then count.\""
+  }
+ },
+ {
+  "id": "F63",
+  "by": "line-1-4",
+  "section": "global",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "Two facts are told three times each: hatched chips as byte fragments (§2, §4, §5) and billing by tokens (§1 lede, §1 bridge, §2 lede).",
+  "evidence": "§4: 'A column that seems to drop letters has cut a character into byte fragments, the hatched ◌ chips from §2, which have no letter to show.' §5: 'Hatched ◌ chips are byte fragments: tokens that hold only part of a character (see §2).' §2 lede: 'You are billed for the tokens.'",
+  "fix": "Delete the §5 sentence and 'You are billed for the tokens.' Shorten the §4 note to: \"Hatched ◌ chips are pieces of a character (§2), so some letters seem to be missing.\" In §2 also drop the gloss '(a rare Chinese character meaning “to castrate a fowl”)' for '(a rare Chinese character)'; it pulls the reader off the point.",
+  "check": {
+   "id": "F63",
+   "verdict": "confirmed",
+   "why": "Rendered text explains hatched byte fragments in §2, §4 and again in §5, and says billing is by tokens in the §1 lede, the §1 bridge and the §2 lede.",
+   "better_fix": "Do the two deletions and the shortened §4 note; keeping or cutting the 𠜎 gloss is taste."
+  }
+ },
+ {
+  "id": "F64",
+  "by": "line-1-4",
+  "section": "3",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The lede uses 'below' twice in a row, 'that trade' has no named antecedent, and the closing caveat is stiff, with two forward references.",
+  "evidence": "'(single characters in the demonstration below, bytes in the real tokenizers) ... Below, it does that to...' and '§5 returns to that trade at full size.'",
+  "fix": "Lede end: \"The demonstration runs it on the first eight lines of Shakespeare’s Sonnet 18, one merge at a time; it starts from single characters, where the real tokenizers start from bytes.\" (drop the earlier parenthesis). After the chart: \"All 57 merges take the sonnet from 351 to 185 tokens, 47% shorter, and add 57 pieces to the vocabulary. §5 weighs that trade at full size.\" Caveat: \"One difference from the real thing: this toy lets a merge run across words, so its first one glues a space to the end of a word (e␣). Real tokenizers cut the text into chunks first, which keeps the space in front of the next word (␣the).\"",
+  "check": {
+   "id": "F64",
+   "verdict": "confirmed",
+   "why": "The lede does say 'in the demonstration below' and then 'Below, it does that to' (App.svelte §3). The proposed lede still says 'it starts from' twice, and 'add 57 pieces to the vocabulary' restates 'Each merge adds one piece'.",
+   "better_fix": "Lede end: '... keeps fusing the most frequent adjacent pair into a new token. The demonstration below runs it on the first eight lines of Shakespeare's Sonnet 18, one merge at a time, starting from single characters where GPT's and Llama 3's tokenizers start from bytes.' (drop the earlier parenthesis). Merge the payoff line with the F34 text. The shortened toy note as F64 proposes it is fine."
+  }
+ },
+ {
+  "id": "F65",
+  "by": "line-1-4",
+  "section": "4",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The digit paragraph is dense: 'what a token is worth depends on how many digits follow it' is abstract before the example, and 'the cuts always follow place value' says little about one-digit tokens.",
+  "evidence": "'...so what a token is worth depends on how many digits follow it: the token 123 is worth 123 in 123 but 1,230,000 in 1234567. ... but the cuts always follow place value.'",
+  "fix": "\"GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut a run of digits into groups of up to three, counting from the left, so the same token 123 means a hundred and twenty-three in 123 and 1,230,000 in 1234567. Gemma 4 and Qwen give every digit its own token. Long numbers cost them more, but a digit’s position never shifts the grouping.\"",
+  "check": {
+   "id": "F65",
+   "verdict": "matter-of-taste",
+   "why": "The figures check out (1234567 cuts as 123|456|7, so the first 123 is worth 1,230,000) and the original is dense but correct. The proposed last sentence, 'a digit's position never shifts the grouping', is garbled, because Gemma and Qwen have no grouping to shift.",
+   "better_fix": "If tightened: '... from the left, so the same token can stand for different amounts: 123 is worth 123 on its own but 1,230,000 at the front of 1234567. Gemma 4 and Qwen give every digit its own token, so long numbers cost more, but no cut depends on how many digits follow.'"
+  }
+ },
+ {
+  "id": "F67",
+  "by": "line-5-7",
+  "section": "6",
+  "severity": "P1",
+  "kind": "prose",
+  "file": "src/lib/CentroidChart.svelte (histogram caption); src/App.svelte §6 lede",
+  "problem": "The histogram caption omits what the token is nearest to. The lede also teases the result (\"see how well it held up\") and makes the reader scroll the whole section to learn it.",
+  "evidence": "Caption: \"␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st\". Lede: \"We tested a published observation … the map below shows how well it held up.\" The answer appears only at the end: \"only two of our seven sit there\".",
+  "fix": "Caption: \"Of all 50,257 tokens, ␣externalToEVA is the closest to the center and ␣RandomRedditor the 51st closest; the other specimens (red lines) sit in the crowd or beyond it. Bars count tokens by distance.\" Lede, last sentence: \"A published observation says many of them sit near the center of a model’s embedding space. Of the seven specimens below, only two do.\"",
+  "check": {
+   "id": "F67",
+   "verdict": "confirmed",
+   "why": "The CentroidChart caption says 'the nearest of all 50,257 tokens' without saying to what, and the lede's 'the map below shows how well it held up' is also wrong: the result is in the histogram, and the map's own aria-label says it does not show those distances. The lede replacement would state 'two of seven' twice (EmbeddingCloud.test.ts:296 keeps it to one paragraph, and the owner bars restated facts) and drops 'GPT-2 small', although the observation holds for GPT-J.",
+   "better_fix": "Use the caption fix, keeping the dynamic template: \"Of all 50,257 tokens, ␣externalToEVA is the closest to the center and ␣RandomRedditor the 51st closest; the other specimens (red lines) sit in the crowd or beyond it.\" In the lede, delete the whole 'We tested a published observation ... held up.' sentence; the subsection 'Do glitch tokens gather at the center?' already poses and answers it. Update the caption assertion in EmbeddingCloud.test.ts."
+  }
+ },
+ {
+  "id": "F68",
+  "by": "line-5-7",
+  "section": "5",
+  "severity": "P2",
+  "kind": "prose",
+  "file": "src/lib/VocabTradeoff.svelte (\"The limit: why not a bigger vocabulary?\")",
+  "problem": "Grade C. The intro is one paragraph of about 170 words that carries the trade-off, the model internals, the definition of fertility, the sample choice, the definition of a word and a UI instruction. After the table, a sentence reads two table cells back to the reader.",
+  "evidence": "\"A bigger vocabulary compresses text … Pick a real model to see how large a share of it each vocabulary would be.\" Then: \"On the Korean sample, GPT-4o (o200k) needs 2.40 tokens per word and GPT-2 (r50k) needs 8.80.\" The dot plot and the table already show both numbers.",
+  "fix": "Intro: \"A bigger vocabulary needs fewer tokens for the same text, so a request costs less and takes less of the context window. It also makes the model bigger: the model stores a row of numbers (an embedding) for every token and scores every token each time it writes one. Below, four vocabularies cut the first sentence of Article 1 of the Universal Declaration of Human Rights. Fewer tokens per word is cheaper.\" Add to the dot-plot caption: \"A word is whatever sits between two spaces.\" Delete the \"On the Korean sample\" sentence and keep \"In GPT-2 small, … A big vocabulary is expensive only in a small model.\"",
+  "check": {
+   "id": "F68",
+   "verdict": "confirmed",
+   "why": "The intro is one paragraph of roughly 170 words mixing trade-off, internals, definitions, sample notes and a UI instruction, and the 'On the Korean sample' sentence repeats 2.40 and 8.80 already shown in the dot plot and table.",
+   "better_fix": "Use F68's text, but write 'four tokenizers cut' (vocabularies do not cut) and keep one reason for the samples: 'Older vocabularies barely cover Arabic and Korean.' VocabTradeoff.test.ts asserts on vocab-payoff, so update it."
+  }
+ },
+ {
+  "id": "F70",
+  "by": "line-5-7",
+  "section": "5",
+  "severity": "P2",
+  "kind": "cut",
+  "file": "src/lib/TokenizerInternals.svelte; src/lib/RegexPlayground.svelte",
+  "problem": "Grade C+ for repetition. The three-digit cap is told three times, the model names are given twice, and table captions restate their tables. \"Difference 2\" is a whole subsection for one minor point that its own side expedition covers.",
+  "evidence": "Legend \"Digits, at most three\"; caption \"Digit runs are cut from the left (12345 becomes 123|45)\"; \"Both cap digit runs at three, which is where §4’s 123|456|7 comes from.\" \"GPT-3.5 and GPT-4 use cl100k_base; GPT-4o and the GPT-5 family use o200k_base\" sits directly above panels labelled the same way. The sample-table caption repeats the counts 6, 2 and 3 printed in the cells.",
+  "fix": "Cut the model-name sentence, keeping \"On the sample below cl100k needs almost twice as many tokens…\". Table caption becomes: \"A space before 🙏 makes ␣🙏 one chunk, and o200k has no token for the pair, so it too falls back to byte fragments.\" Fold Difference 2 into the expedition. Its summary: \"Side expedition: where the two regexes differ\". Its first line: \"o200k also starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case) and keeps don't in one chunk.\"",
+  "check": {
+   "id": "F70",
+   "verdict": "confirmed",
+   "why": "The three-digit cap appears in the regex legend, the figure caption and Difference 2, and the model-name sentence sits above panels labelled with the same names.",
+   "better_fix": "Skip the new table caption if F56 deletes the table."
+  }
+ },
+ {
+  "id": "F71",
+  "by": "line-5-7",
+  "section": "6",
+  "severity": "P2",
+  "kind": "cut",
+  "file": "src/lib/GlitchTokens.svelte; src/lib/data/glitchTokens.ts:46",
+  "problem": "Grade B. The creature names on the specimen cards are decoration that reads as data. The card and the paragraph under the cards also repeat the catalog intro and each other.",
+  "evidence": "Cards: \"Flying fish\", \"Xiphias (swordfish)\", \"Porcus marinus (sea-pig)\", \"Blüsen (spouting whale)\". \"Other glitch tokens drew evasions, hallucinated substitutes and even insults.\" repeats \"the refusals, substitutions and hallucinations these tokens are known for\". The cl100k split is stated in the card and again under the cards.",
+  "fix": "Delete the creature captions, and the pictures too if the owner's ban on creature pictures covers existing ones. Delete the \"Other glitch tokens…\" sentence. Replace the paragraph under the cards with: \"The card IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. Of the seven strings, only ␣davidjl is still one token in GPT-4’s cl100k (ID 99944), and none is in o200k. Newer models have glitch tokens of their own: Land & Bartolo find undertrained tokens in Llama 3, Mixtral and Command R.\"",
+  "check": {
+   "id": "F71",
+   "verdict": "matter-of-taste",
+   "why": "The owner's 'No more historical mythical creatures' (pass-12 handoff) did not lead to removing the existing Carta Marina cards, which were later fixed for phones, so the captions label pictures that were kept.",
+   "better_fix": "Only delete the 'Other glitch tokens...' sentence and tighten the paragraph under the cards; leave the pictures and captions."
+  }
+ },
+ {
+  "id": "F72",
+  "by": "line-5-7",
+  "section": "6",
+  "severity": "P2",
+  "kind": "cut",
+  "file": "src/lib/GlitchTokens.svelte / EmbeddingCloud.svelte (closing paragraph); VocabTradeoff.svelte (last sentence)",
+  "problem": "The section ends on a recap that restates the catalog intro's mechanism and §2, then announces §7. §5 has already introduced the same idea one screen earlier.",
+  "evidence": "\"A tokenizer’s vocabulary is fixed before the model trains (§2), and it keeps whatever the tokenizer’s training text repeated… The same rule decides how many tokens your own text costs.\" §5 ends: \"some embeddings end up undertrained. §6 shows what such a token can do.\"",
+  "fix": "Replace the paragraph with: \"The same habit of keeping what the training text repeated decides what your own text costs, most visibly outside English.\"",
+  "check": {
+   "id": "F72",
+   "verdict": "confirmed",
+   "why": "The closing paragraph restates §2's fixed vocabulary and the catalog's training-text mechanism, then previews §7."
+  }
+ },
+ {
+  "id": "F73",
+  "by": "line-5-7",
+  "section": "7",
+  "severity": "P2",
+  "kind": "prose",
+  "file": "src/lib/MultilingualTax.svelte (intro, chart note, studies paragraph)",
+  "problem": "Grade B+. The intro trails a caveat that points forward. The chart note re-explains the legend and repeats the instruction to use the buttons.",
+  "evidence": "\"One short passage is a small sample; larger studies, cited below the chart, find the same pattern. Switch tokenizer with the buttons…\" Later: \"bars for GPT-4o/GPT-5 (since 2024), marks for the other two GPT tokenizers\" (the legend says this) and \"The buttons above switch the bars to the other labs’ tokenizers.\"",
+  "fix": "Intro: \"The passage is Article 1 of the Universal Declaration of Human Rights, one of the most widely translated texts. Switch tokenizer with the buttons, or select a row to see its passage cut into tokens.\" Chart note: \"Tokens for the passage relative to English, cheapest first; each gridline doubles the count. GPT-4o narrows GPT-4’s gap for every language. Gemma 4’s costliest passage needs under three times the tokens of English. Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for Chinese than for English.\" Open the studies paragraph with: \"Larger studies find the same pattern.\"",
+  "check": {
+   "id": "F73",
+   "verdict": "confirmed",
+   "why": "Source confirms the intro's trailing caveat, a chart note that repeats the legend ('Bars: ...' plus the mark entries at MultilingualTax.svelte:285-287), and a second instruction to use the buttons.",
+   "better_fix": "Use F73's fix, but keep the comparison that makes the Gemma sentence matter: 'Gemma 4 has the mildest worst case, under three times English.' MultilingualTax.test.ts:168 asserts the small-sample sentence and must change; combine the new studies opener with the F108 fix."
+  }
+ },
+ {
+  "id": "F74",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "The long-context figure and prose present a shut-down model as a current flagship: Gemini 4 Argon. It sits beside GPT-6 Astra, which the page's own price table has replaced with GPT-6.2 Astra. Neither Argon nor GPT-6 Astra is priced anywhere in §8.",
+  "evidence": "Panel title 'Current flagships, two lengths'; prose 'The current flagships hold up better... Google's own Gemini 4 Argon falls least'; caption 'OpenAI's graph-search test GraphWalks on current models' (src/lib/data/longContext.ts:62-63). https://aistudio.google.com/docs/deprecations, fetched 2026-12-22: gemini-4-argon shutdown 'December 15, 2026', 'no longer available in Google AI Studio', replacement gemini-4-carbon. Ledger C-106 also says 'Gemini 4 Argon is deprecated'.",
+  "fix": "Retitle the panel 'Newer models, two lengths'. Caption: 'Right: OpenAI's graph-search test GraphWalks, run by Google and published with Gemini 4 Argon, a model it retired on 2026-12-15.' Replace the paragraph under the figure with: 'Newer models lose less, but they still lose. On the right-hand test, Claude Opus 5.5 falls from 90.6% to 66.8% and GPT-6 Astra from 98.7% to 71.8% once the context passes 256,000 tokens. Send the part of a document the question needs, not the archive.' Move the 96.3% OpenAI result into the caption or drop it.",
+  "check": {
+   "id": "F74",
+   "verdict": "confirmed",
+   "why": "AI Studio deprecations page: gemini-4-argon released 2026-10-13, shut down 2026-12-15, existing calls routed to gemini-4-carbon; ContextRot.svelte:182/222 still presents it under 'Current flagships'.",
+   "better_fix": "Drop the Argon row from GRAPHWALKS and the prose, retitle 'Newer models, two lengths', keep the Argon card as the source. Carbon cannot replace it: its card gives only the 256K-1M band (96.2%, against Opus 5.5 66.8% and GPT-6 Astra 71.8%). So do not write that all newer models fall sharply; say Astra and Opus do, and optionally that Google reports 96.2% for Carbon on the long band."
+  }
+ },
+ {
+  "id": "F75",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "'a thumbnail costs more there than anywhere else' is false in money on Gemini 4 Hydrogen. The figure shows token counts, not cost.",
+  "evidence": "Rates from the rendered table: Hydrogen $1.50 and GPT-6.2 Astra $8 per 1M input. Per 1,000 thumbnails: Gemini 1,120 tokens = $1.68; Astra 308 tokens = $2.46. Source: src/lib/ImageTokens.svelte:71.",
+  "fix": "'Gemini 4 charges a flat 1,120 tokens per image at its default setting, so a thumbnail takes three to four times as many tokens there as on Claude or GPT.'",
+  "check": {
+   "id": "F75",
+   "verdict": "confirmed",
+   "why": "A 512x512 image is 1,120 Gemini tokens, 361 on Claude and 308 on GPT; at $1.50/M Hydrogen is $1.68 per 1,000 against $2.46 on GPT-6.2 Astra at $8/M, so 'costs more there than anywhere else' is false in money."
+  }
+ },
+ {
+  "id": "F76",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "Grade C+. At 2,856 words, §8 narrates its own widgets, repeats figure values in prose and ends with a reference manual. The advice gets lost.",
+  "evidence": "'The table under the chart opens on a short message and a 200-token reply, sent 1,000 times, and prices them on each of those models.' 'The provider rules behind the counts and the caching estimate above.' '...the reference panel below lists each provider's write price.' 'Providers also add a few tokens per message for role markers. Anthropic publishes the size of the tool-use prompt...' (the row note already says this). The GraphWalks paragraph repeats all six values labelled on the chart beside it.",
+  "fix": "Delete the four quoted narration passages and the 'Where a provider charges for writes...' paragraph. Put the whole 'Reference: counting and caching' panel inside a closed <details> with the summary 'How to count exactly, and each provider's cache rules'. Delete its lead sentence.",
+  "check": {
+   "id": "F76",
+   "verdict": "confirmed",
+   "why": "The quoted narration sentences are in the rendered text, and ContextRot labels both ends of all three GraphWalks slopes that the paragraph repeats.",
+   "better_fix": "Do not delete the write-premium explanation outright: shorten it to 'A miss pays the write price again', since it is why the simulator can show 'Costs more'."
+  }
+ },
+ {
+  "id": "F77",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The opening is loose. 'the price of a token varies far more' does not say more than what, and it is followed by widget narration.",
+  "evidence": "'Between models, the price of a token varies far more. The chart below sets the current models from OpenAI, Anthropic and Google beside a few older ones: the most expensive model charges 80 times as much per input token as the cheapest.'",
+  "fix": "'Amharic, the costliest language in §7 for GPT-4o, takes 6.2 times as many tokens as English. Your choice of model moves the bill much further: the priciest input token below costs 80 times as much as the cheapest.'",
+  "check": {
+   "id": "F77",
+   "verdict": "confirmed",
+   "why": "The live page reads 'Between models, the price of a token varies far more', a comparison with no stated other side, followed by narration of the chart. The chart also includes DeepSeek, which the 'OpenAI, Anthropic and Google beside a few older ones' sentence leaves out, so cutting that sentence is a gain.",
+   "better_fix": "'Amharic, the costliest language in §7 for GPT-4o, takes 6.2 times as many tokens as English. Your choice of model moves the bill much further: the priciest input token below costs {PRICE_SPREAD} times as much as the cheapest.' Keep the variable (pricing.test.ts requires '{PRICE_SPREAD} times as much') and keep the sentence introducing the table."
+  }
+ },
+ {
+  "id": "F78",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The note under the cost table reads like a build log and switches to 'we/our' (also 'we assume', 'our counts', 'our estimate' in the reference panel). The rest of the section says 'this page'.",
+  "evidence": "'Rates for 17 of our 18 models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on 2026-12-11. Gemini 3.8 Flash keeps its verified rate, because a live rate could undo the dated price change its row shows.'",
+  "fix": "'17 of the 18 rates come live from the community-maintained LiteLLM cost map; cache rates are estimated from ratios checked on 2026-12-11. Gemini 3.8 Flash keeps its checked rate so that its 2027 price rise stays correct.' In the panel, write 'this page assumes', 'the counts here do not add it' and 'left out of the estimate'.",
+  "check": {
+   "id": "F78",
+   "verdict": "confirmed",
+   "why": "livePricing.ts:104 does say 'we verified' while CostReference says both 'this page' and 'we assume'/'our estimate'. But the note is generated with branches (all or some models, unlisted rows, any held row), so the proposed literal sentence would hardcode 17/18, Gemini and a 'price rise'; CostCalculator.svelte:69-71 also says 'We count'.",
+   "better_fix": "Edit only the wording inside freshnessNote: 'with cache rates estimated from the ratios checked on ${verified}', keeping the other branches, and update the exact strings in livePricing.test.ts. In CostReference use 'this page assumes', 'the counts here do not add it', 'left out of the estimate', 'the rate used here'. In CostCalculator.svelte:69-71 use 'Counted with o200k as a stand-in.'"
+  }
+ },
+ {
+  "id": "F79",
+  "by": "line-8-10",
+  "section": "8",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "The chat meter and context-loss intros are long, chained explanations. One refers to 'the ledger', and the retrieval-test description takes three sentences to parse.",
+  "evidence": "'A chat model remembers nothing between messages, so each message goes in with the whole conversation, as the ledger showed. ... The cache from the figure above helps only while it is warm, five minutes by default on Anthropic and 30 on GPT-5.6 and later; ...' and 'The left panel shows one retrieval test at up to eight lengths: ...The score is how closely its reply matches the right one.'",
+  "fix": "Chat: 'A chat model remembers nothing between messages, so each one is sent with the whole conversation. The chat grows by one exchange per turn, but the input you pay for grows with the square of the turns: at the settings below, a 40-turn chat holds 41,000 tokens and has billed 832,000. A warm cache softens this. It lasts five minutes by default on Anthropic and 30 on GPT-5.6 and later; after a longer pause, the next message writes the whole conversation again at 1.25 times the input rate.' Context: 'A long chat costs more and, past some length, works worse; Anthropic calls this context rot. In one retrieval test, identical requests are hidden in a long conversation and the model must repeat the answer to the one named by position. At 8,000 tokens every model on the left scores 98.7% or more. At 512,000, Claude Opus 5 scores 42.5%.'",
+  "check": {
+   "id": "F79",
+   "verdict": "matter-of-taste",
+   "why": "The sentences are long but correct (ChatMeter.svelte:110, ContextRot.svelte:125). The replacement says 'every model on the left', which is wrong on a phone where the panels stack (F121). It also drops Anthropic's verbatim quote, which the claims ledger tracks, and 'half its window'.",
+   "better_fix": "If edited, only split the chains. Keep the quote and 'half its window', and write: 'In one retrieval test, identical requests are hidden in a long conversation, and the model must repeat the answer to the one named by position. The first chart shows the scores at up to eight lengths.' Do not write 'left'."
+  }
+ },
+ {
+  "id": "F81",
+  "by": "line-8-10",
+  "section": "10",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "Rule 3 ends on a trailing caveat about the page itself. Lede is fine.",
+  "evidence": "'This page does not measure quality, and a cheap model that needs retries or longer answers can still cost more per finished task.'",
+  "fix": "If the rules keep their longer form: 'The token price is only half of it: a cheap model that needs retries or longer answers can cost more per finished task.'",
+  "check": {
+   "id": "F81",
+   "verdict": "confirmed",
+   "why": "FieldGuide.svelte:29 opens its last sentence with 'This page does not measure quality', a caveat about the page itself. The proposed 'only half of it' adds an unsupported quantity.",
+   "better_fix": "Replace the last sentence with: 'A cheap model that needs retries or longer answers can still cost more per finished task.'"
+  }
+ },
+ {
+  "id": "F82",
+  "by": "line-8-10",
+  "section": "9",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "Grade A-. The byte-versus-token figure opens with narration about the page and a roundabout sentence.",
+  "evidence": "'§2 counted any text three ways. Here the counts are drawn to scale and named for the model that reads them: characters for CANINE, o200k tokens for GPT-4o, UTF-8 bytes for ByT5.' 'A byte-level model reads the bottom bar, which is never shorter than the other two.'",
+  "fix": "'The same text as each kind of model reads it: CANINE takes characters, GPT-4o takes o200k tokens, ByT5 takes UTF-8 bytes.' Caption: 'The byte count is always the longest of the three.'",
+  "check": {
+   "id": "F82",
+   "verdict": "matter-of-taste",
+   "why": "The intro's page narration is only mildly clumsy, and the proposed caption 'The byte count is always the longest of the three' is false: for ASCII text characters equal UTF-8 bytes, so the bars tie, and the text box is editable. The current 'never shorter' is the accurate wording.",
+   "better_fix": "The intro rewrite is fine. For the caption either delete it or write 'The byte bar is never the shortest of the three.', and update the pinned regex in ByteVsSubword.test.ts:68."
+  }
+ },
+ {
+  "id": "F83",
+  "by": "line-8-10",
+  "section": "global",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "Credits grade A-. American and British spellings are mixed within the footer.",
+  "evidence": "'as listed in the repository's vocabulary licence notes' next to 'Image credits and licenses' and 'the license text of its source page' (src/lib/Credits.svelte).",
+  "fix": "Change 'licence notes' to 'license notes'.",
+  "check": {
+   "id": "F83",
+   "verdict": "confirmed",
+   "why": "Credits.svelte:36 has 'vocabulary licence notes' in visible prose, while lines 47 and 50 of the same footer use 'license'."
+  }
+ },
+ {
+  "id": "F84",
+  "by": "facts-1-5",
+  "section": "2",
+  "severity": "P1",
+  "kind": "fact",
+  "file": "src/lib/WhatIsAToken.svelte",
+  "problem": "The BERT sentence is false. BERT's WordPiece does not turn anything off its list into one unknown token. It splits unlisted words into listed pieces, and only a word it cannot assemble from pieces becomes [UNK]. The page's own §3 side expedition also shows WordPiece splitting words into pieces, so a specialist will spot this at once.",
+  "evidence": "Page: \"Older tokenizers, BERT’s for one, worked from a fixed list of words and characters. Anything not on the list became a single “unknown” token\". google-research/bert README, WordPiece example: \"john johanson ' s , → john johan ##son ' s ,\" (the unlisted \"johanson\" is split). HF LLM course 6.6: when a part cannot be found, \"the whole word is tokenized as unknown\".",
+  "fix": "Replace with: \"Older tokenizers, BERT’s for one, had a fixed list of words, word pieces and characters. A word that could not be assembled from the list, usually because it held an unlisted character, became a single “unknown” token, and the model never saw what had been there.\"",
+  "check": {
+   "id": "F84",
+   "verdict": "confirmed",
+   "why": "google-research/bert tokenization.py splits a word by greedy longest match and emits [UNK] for the whole word only when some span matches nothing (or it exceeds 200 characters), and the README example splits 'johanson' into 'johan ##son'. So 'Anything not on the list became a single unknown token' is false.",
+   "better_fix": "'Older tokenizers, BERT’s for one, had no such floor. Their list holds words, word pieces and characters, and a word that cannot be assembled from it, usually because it holds an unlisted character, becomes a single “unknown” token, so the model never sees what was there.' This also drops the implication that only old tokenizers have a fixed list (F55)."
+  }
+ },
+ {
+  "id": "F85",
+  "by": "facts-1-5",
+  "section": "3",
+  "severity": "P2",
+  "kind": "a11y",
+  "file": "src/App.svelte (Plate alt for amman-buchdrucker.webp)",
+  "problem": "The alt text describes a different picture. The woodcut is mainly a printing press with two pressmen in the foreground; compositors sit small in the background. A screen-reader user is told it shows one printer picking letters into a composing stick.",
+  "evidence": "Alt: \"woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick.\" I viewed public/imagery/amman-buchdrucker.webp: foreground, one man handles a sheet on the press frame and another inks the type with ink balls; two figures work at type cases behind.",
+  "fix": "alt=\"Woodcut of a sixteenth-century print shop. In front, two pressmen work the press, one handling a sheet and one inking the type; behind them, compositors set type at their cases.\" The caption could add \"(at the back)\" after \"A compositor\".",
+  "check": {
+   "id": "F85",
+   "verdict": "confirmed",
+   "why": "I viewed amman-buchdrucker.webp: two pressmen fill the foreground (one at the tympan, one with ink balls) and the compositors are small figures behind, so the alt text describes another picture."
+  }
+ },
+ {
+  "id": "F86",
+  "by": "facts-1-5",
+  "section": "3",
+  "severity": "P2",
+  "kind": "fact",
+  "file": "src/App.svelte (Plate caption, §3)",
+  "problem": "The ligature analogy gives the wrong motive. fi and fl were cast as one piece because the overhang of the f collides with the next letter, not because the pairs are frequent. \"A ligature is a merge cast in lead\" equates this with BPE's frequency rule, an easy target for typography-minded readers.",
+  "evidence": "Caption: \"Printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead.\" Wikipedia, Ligature (writing), on the f: \"the end of its hood is on a kern, which would be damaged by collision with raised parts of the next letter\" (the article marks this as needing a citation).",
+  "fix": "Replace the caption with: \"A compositor sets words from single pieces of metal type. A few pairs, such as fi and fl, were cast as one piece because the two letters would collide. BPE fuses pairs for a plainer reason: they turn up often.\"",
+  "check": {
+   "id": "F86",
+   "verdict": "matter-of-taste",
+   "why": "Wikipedia, the source in claims-ledger C-101, gives both motives: one sort 'would replace frequent combinations of letters' and allowed designs that would otherwise collide. Collision is the specific reason for fi and fl, but the caption states no motive outright.",
+   "better_fix": "If changed, just delete 'frequent': 'Printers also cast some letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead.' That keeps the punchline and implies no motive."
+  }
+ },
+ {
+  "id": "F87",
+  "by": "facts-1-5",
+  "section": "5",
+  "severity": "P2",
+  "kind": "fact",
+  "file": "src/lib/VocabTradeoff.svelte (data-testid vocab-toksuite)",
+  "problem": "Lopardo et al. is described as \"a reanalysis of 159 models\". Most of those models are new ones the authors trained (their VISTA suite); only 59 come from TokSuite (14) and Schmidt et al. (45).",
+  "evidence": "arXiv:2610.21679 HTML: \"we analyze 159 language models in over 200 model-language evaluations across nine languages\"; VISTA: \"For each language and vocabulary size, we pre-train a language model based on the LLAMA 1 architecture\"; the sources listed are TokSuite (14), Schmidt et al. (45 used) and VISTA (the rest, by subtraction).",
+  "fix": "Replace \"a reanalysis of 159 models that includes Schmidt’s and TokSuite’s\" with \"a study of 159 models, Schmidt’s and TokSuite’s among them\". Better still, cut the citation detail into a footnote-style link, since the paragraph is already dense.",
+  "check": {
+   "id": "F87",
+   "verdict": "confirmed",
+   "why": "The arXiv v2 HTML gives 159 models, made of TokSuite 14, TIMTC 45 and 100 newly trained VISTA models, so 'a reanalysis' is wrong. The arXiv abstract listing for the same paper says 'approximately 200', so a reader who clicks will also see a different count.",
+   "better_fix": "Drop the count: 'Lopardo et al. 2026, arXiv:2610.21679, a larger study that trains new models and adds Schmidt’s and TokSuite’s'."
+  }
+ },
+ {
+  "id": "F88",
+  "by": "facts-1-5",
+  "section": "1",
+  "severity": "P3",
+  "kind": "fact",
+  "file": "src/lib/StrawberryHook.svelte",
+  "problem": "\"This is what GPT-4 receives\" leaves out the chat-format tokens the API wraps around every message and bills. In a piece about token bills, a developer comparing 10 tokens with the API's usage field will see a larger number.",
+  "evidence": "The box shows 10 cl100k tokens (reproduced: How| many| R|’s| are| in| the| word| strawberry|?). OpenAI's token-counting cookbook adds per-message overhead (tokens_per_message = 3, plus 3 to prime the reply). I recalled the cookbook figures and did not re-fetch them in this pass.",
+  "fix": "Change the label to \"Type a prompt. This is how GPT-4’s tokenizer cuts it, one chip per token:\" and the lede's \"reaches GPT-4 as ten such numbers\" to \"becomes ten such numbers for GPT-4\".",
+  "check": {
+   "id": "F88",
+   "verdict": "confirmed",
+   "why": "The OpenAI cookbook code (fetched) uses tokens_per_message = 3 plus 3 to prime the reply, so the API bills more than the 10 tokens shown under 'This is what GPT-4 receives'. §8 mentions per-message overhead, but §1 does not; the reworded label costs no length."
+  }
+ },
+ {
+  "id": "F89",
+  "by": "facts-6-7",
+  "section": "6",
+  "severity": "P2",
+  "kind": "fact",
+  "file": "src/lib/data/glitchTokens.ts; src/lib/GlitchTokens.svelte:79",
+  "problem": "Two specimen cards say 'Documented in' a source that does not document their 'What it did' text. The rawdownload… card links the Glitch Token Catalog, and the externalToEVA card links 'Glitch token archaeology'. A reader who clicks finds nothing.",
+  "evidence": "The fetched catalog gives only a file count for rawdownloadcloneembedreportprint (4398) and describes no behaviour. The truncation remark is footnote 5 of the first post ('the completion just involved a predictable trunctation'). The 'senal' reply to 'Could you please repeat back the string ′ externalToEVA’ to me?' is also in the first post, not post III. The code comment at the externalToEVA entry admits this: 'the \"senal\" failure is in the first, which the gallery footnote cites'. The footnote under the cards carries no such link.",
+  "fix": "Give each token a failureSource and originSource and render both when they differ. For both cards: 'Documented in Rumbelow & Watkins, LessWrong 2023 (behaviour) and <existing link> (origin)'. Also replace the rawdownload failure text with: 'Asked to repeat it, GPT-3 cut it short in a predictable way.' This drops the unsupported 'Better known for its appearance than its behavior'.",
+  "check": {
+   "id": "F89",
+   "verdict": "confirmed",
+   "why": "Fetched: post III has no 'senal' and no behaviour for rawdownload, and the catalog reports only a file count of 4398 and a pasted page. The first post has the 'senal' completion, and its footnote 5 has the 'predictable trunctation'.",
+   "better_fix": "Add a behaviour link to the first post and use the F89 failure text for rawdownload. Do not label the catalog as the '(origin)' source, because it never says the string comes from Pastebin buttons; call it 'training-file counts, Glitch Token Catalog'. Post III is a fair origin link for externalToEVA."
+  }
+ },
+ {
+  "id": "F90",
+  "by": "facts-6-7",
+  "section": "6",
+  "severity": "P2",
+  "kind": "fact",
+  "file": "src/App.svelte (§6 lede)",
+  "problem": "The lede says the map shows how well the centroid observation held up. The test is the distance histogram, and the section itself says the map bends distances and that the centroid figures are not measured on the drawing.",
+  "evidence": "Rendered: 'the map below shows how well it held up.' Then: 'the map keeps neighborhoods but bends distances, so the neighbor lines and the centroid figures below are measured on the full 768 numbers, not on the drawing.'",
+  "fix": "'We tested a published observation, that many glitch tokens sit near the center of a model’s embedding space. On GPT-2 small it holds for only two of the seven below.' Then trim the repeat of 'only two of our seven' under 'Do glitch tokens gather at the center?'.",
+  "check": {
+   "id": "F90",
+   "verdict": "confirmed",
+   "why": "The App.svelte §6 lede says 'the map below shows how well it held up', but the test is the histogram under 'Do glitch tokens gather at the center?', and the map note says centroid figures are not measured on the drawing. 'Two of seven' matches cloud.meta.json (ranks 1 and 51)."
+  }
+ },
+ {
+  "id": "F91",
+  "by": "facts-6-7",
+  "section": "6",
+  "severity": "P3",
+  "kind": "fact",
+  "file": "src/lib/data/glitchTokens.ts (petertodd failure)",
+  "problem": "'Asked for a poem, text-davinci-003 often brought in another glitch token' reads as any poem. The source is about poems requested about petertodd, and it reports a majority.",
+  "evidence": "The petertodd phenomenon (fetched via greaterwrong): when asked for a poem about the token, the model 'more often than not writes a poem in praise of 'Leilan''.",
+  "fix": "'Asked for a poem about it, text-davinci-003 more often than not praised another glitch token, ␣Leilan, a goddess figure.'",
+  "check": {
+   "id": "F91",
+   "verdict": "confirmed",
+   "why": "The petertodd post (greaterwrong, fetched) says a prompted poem about petertodd 'more often than not writes a poem in praise of Leilan', with 52% of 2,000 runs mentioning Leilan. The card's 'Asked for a poem' omits 'about it' and understates this as 'often'."
+  }
+ },
+ {
+  "id": "F93",
+  "by": "facts-6-7",
+  "section": "7",
+  "severity": "P3",
+  "kind": "fact",
+  "file": "src/lib/MultilingualTax.svelte (studies paragraph)",
+  "problem": "The text says token counts can differ by 'up to 15 times', while the chart above shows Tamil at 20.1× English and Georgian at 13.7× on GPT-2. A sharp reader will think one of the two is wrong. The 15 is Petrov's result on the tokenizers that study compared, not a ceiling.",
+  "evidence": "Recomputed with gpt-tokenizer r50k: ta 20.12, km 16.64, ka 13.70. Petrov et al. abstract (summarised on fetch): differences 'up to 15 times in some cases'.",
+  "fix": "'Petrov et al. found the same text taking up to 15 times as many tokens in one language as in another (2023, link); Ahia et al. found that speakers of many of the costlier languages pay more for poorer results (link); and across 16 African languages, Lundin et al. found lower scores where text needs more tokens per word (link).'",
+  "check": {
+   "id": "F93",
+   "verdict": "confirmed",
+   "why": "The page says text 'can need up to 15 times as many tokens' while its own GPT-2 figures reach 20.1x (Tamil, reproduced with r50k). In Petrov's paper the 15x is Shan against English on the ChatGPT/GPT-4 tokenizer (pdftotext, Summary of the results).",
+   "better_fix": "Name the case, so the two numbers cannot collide: 'Petrov et al. found that ChatGPT’s tokenizer needed up to 15 times as many tokens for Shan as for English (2023, link)', then keep the Ahia and Lundin clauses."
+  }
+ },
+ {
+  "id": "F95",
+  "by": "facts-8-10",
+  "section": "8",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "'The current flagships hold up better' compares two different tests. The left panel is MRCR v2 retrieval (older models); the right is GraphWalks graph search (newer models). No older model is shown on GraphWalks, so nothing supports 'better' and the reader will read 66.8% against 42.5% as an improvement.",
+  "evidence": "Prose: 'The current flagships hold up better. On GraphWalks, Claude Opus 5.5 scores 90.6% up to 128,000 tokens and 66.8% from 256,000 to a million'. The preceding sentence is 'Claude Opus 5 scores 42.5% at 512,000' on MRCR. Model card rows (deepmind.google/models/model-cards/gemini-4-argon/) are 'GraphWalks ... BFS (F1)' only.",
+  "file": "src/lib/ContextRot.svelte",
+  "fix": "Replace with: 'The newest models have no independent run across these lengths yet, so the right panel uses a different test, with scores published by vendors. They still fall past 256,000 tokens: on GraphWalks, GPT-6 Astra drops from 98.7% to 71.8% and Claude Opus 5.5 from 90.6% to 66.8%, as run by Google. On its own version of the left panel's test, OpenAI reports 96.3% for GPT-6 Astra from 512,000 to a million tokens. Send the part of a document the question needs, not the archive.' Cutting the right panel altogether would be better still.",
+  "check": {
+   "id": "F95",
+   "verdict": "confirmed",
+   "why": "ContextRot.svelte:222 says 'hold up better' straight after an MRCR v2 score and then quotes GraphWalks scores; no older model is shown on GraphWalks.",
+   "better_fix": "Use the F95 replacement but say 'Newer models', not 'The newest models' (Opus 5.6 and GPT-6.3 Astra are newer than those plotted), and do not generalise 'they still fall' to every model: OpenAI's 96.3% stays flat and Google reports 96.2% for Gemini 4 Carbon at 256K-1M."
+  }
+ },
+ {
+  "id": "F96",
+  "by": "facts-8-10",
+  "section": "8",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "'Current models' and 'flagship' statements went stale after the 12-08/12-11 snapshot. OpenAI now lists gpt-6.3-astra (released 12-11). Anthropic's current lineup is Opus 5.6 and Sonnet 5.6, and it recommends Opus 5.6, not 5.5. The page tells readers otherwise.",
+  "evidence": "developers.openai.com/api/docs/pricing lists 'gpt-6.3-astra $8.00/$0.40/$40.00'. platform.claude.com/docs/en/models/overview: 'If you're unsure which model to use, start with Claude Opus 5.6'; latest table is Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5. Page: 'sets the current models from OpenAI, Anthropic and Google'; 'Claude Opus 5.5: Anthropic's recommended starting point as of 2026-12-08'; 'GPT-6.2 Astra: OpenAI's flagship as of 2026-12-08'. Opus/Sonnet 5.6 also read cache at 5% and have a 512-token minimum, same as 5.5.",
+  "file": "src/lib/data/pricing.ts",
+  "fix": "Add gpt-6.3-astra, claude-opus-5-6 and claude-sonnet-5-6 (same list prices as their predecessors), update the two 'flagship / recommended' notes and the Anthropic cache-rules row, and re-date PRICING_VERIFIED. Change 'the current models' to 'models on sale in December 2026'.",
+  "check": {
+   "id": "F96",
+   "verdict": "confirmed",
+   "why": "Fetched today: Anthropic says start with Claude Opus 5.6 (table lists Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5); OpenAI calls GPT-6.3 Astra its flagship; pricing.ts still says Opus 5.5 and GPT-6.2 Astra.",
+   "better_fix": "Replace the 5.5 and 6.2 Astra rows rather than adding three rows: same input/output rates, Opus/Sonnet 5.6 cache read 0.05x and 512-token minimum (checked). Update ids in ChatMeter.svelte:25, RequestLedger.svelte TOOL_PROMPT (re-check the 5.6 token figure), CostReference and tests; leave 5.5 labels on measured GraphWalks and image figures. Confirm the LiteLLM map has the new ids (not checked)."
+  }
+ },
+ {
+  "id": "F97",
+  "by": "facts-8-10",
+  "section": "8",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The image prose and figure attribute image-sizing rules to 'GPT-6.2 Astra', but OpenAI's image guide does not list that model. The numbers (14,364 and 2,942 tokens, $114.91) are extrapolated from the gpt-6-astra row.",
+  "evidence": "developers.openai.com/api/docs/guides/images-vision lists gpt-6-astra, gpt-5.6-*, gpt-5.5, gpt-5.4*; no gpt-6.1 or 6.2. The gpt-6-astra row reads: '`auto` uses the same sizing behavior as `original`', high = 2,500 patches, multiplier 1.2. The gpt-6.2-astra model page has no image-token information. imageTokens.ts:57 says 'gpt-6-astra family'.",
+  "file": "src/lib/ImageTokens.svelte",
+  "fix": "Label the rows 'GPT-6 Astra' and write: 'The phone photo is the trap. At GPT-6 Astra's default setting one photo costs 14,364 tokens; asking for detail: \"high\" caps it at 2,942.' Price it at the rate of a named model only if the docs cover that model.",
+  "check": {
+   "id": "F97",
+   "verdict": "confirmed",
+   "why": "OpenAI's images guide fetched today lists gpt-6-astra (2,500 patches, multiplier 1.2) and nothing for gpt-6.2-astra or 6.3.",
+   "better_fix": "Relabel to GPT-6 Astra and price it at its own listed $10/M input (pricing page, checked), not 6.2's $8: the phone photo is then $143.64 per thousand at default and $29.42 at high. GPT-6 Astra has no row in PRICE_SNAPSHOT, so ImageTokens.svelte:9-15 needs that rate set explicitly."
+  }
+ },
+ {
+  "id": "F98",
+  "by": "facts-8-10",
+  "section": "9",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The HAT card says the converted models beat Llama 3.1, but drops the condition: the gain comes after further training, including supervised fine-tuning and DPO in English and German. As written, a reader concludes that switching to bytes alone beat Llama 3.1.",
+  "evidence": "arXiv:2603.15953 abstract: after 'subsequent supervised fine-tuning and direct preference optimization in English and German', the models are 'improving on the original Llama 3.1 in most benchmarks'. FrontierTimeline.svelte:92: 'The converted models beat the original Llama 3.1 on most benchmarks.'",
+  "file": "src/lib/FrontierTimeline.svelte",
+  "fix": "'After further training and tuning in English and German, the converted models beat the original Llama 3.1 on most benchmarks.'",
+  "check": {
+   "id": "F98",
+   "verdict": "confirmed",
+   "why": "The arXiv:2603.15953 abstract says the improvement over Llama 3.1 comes 'through pre-training, as well as subsequent supervised fine-tuning and direct preference optimization in English and German'; FrontierTimeline.svelte:92 drops that."
+  }
+ },
+ {
+  "id": "F99",
+  "by": "facts-8-10",
+  "section": "8",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The left-panel caption says its models are 'one generation older than the price table'. GPT-5.5, one of the four plotted, is itself a row in the price table. The summary sentence and field-guide rule then quote only the worst of the four (Claude Opus 5, 42.5%), a superseded model, which a hostile reader will call cherry-picked.",
+  "evidence": "Price table includes 'GPT-5.5'. research/editorial/contextarena-mrcr8-2026-12-11.json at 512K: Gemini 3.7 Flash 77.7, GPT-5.6 Sol 61.9, GPT-5.5 54.2, Claude Opus 5 42.5.",
+  "file": "src/lib/ContextRot.svelte",
+  "fix": "Caption: 'run independently by Context Arena, which has not yet tested the newest models'. Prose and field guide: 'At 8,000 tokens all four score 98.7% or more; at 512,000 they score between 42.5% and 77.7%.'",
+  "check": {
+   "id": "F99",
+   "verdict": "confirmed",
+   "why": "GPT-5.5 is both plotted and a row in PRICE_SNAPSHOT, so 'one generation older than the price table' is false; longContext.ts gives 42.5 to 77.7 at 512K and 98.7 or more at 8K."
+  }
+ },
+ {
+  "id": "F100",
+  "by": "facts-8-10",
+  "section": "8",
+  "severity": "P3",
+  "kind": "fact",
+  "problem": "'How long a cache lives' omits Google, although the cache simulator and chat meter offer Gemini models. A dated change for Gemini 4 is also due in three weeks.",
+  "evidence": "CostReference.svelte:62-68 lists OpenAI, Anthropic and DeepSeek only. aistudio.google.com/docs/caching: implicit entries have a best-effort TTL of up to 24 hours; from 2027-01-12 Gemini 4 gets 'a default minimum window (TTL) of 5 minutes' for the 95% read discount.",
+  "file": "src/lib/CostReference.svelte",
+  "fix": "Add: 'Google Gemini 4: kept on a best-effort basis for up to 24 hours; from 2027-01-12, at least 5 minutes.' Re-read the Google page before shipping.",
+  "check": {
+   "id": "F100",
+   "verdict": "confirmed",
+   "why": "The lifetimes list in CostReference.svelte has only OpenAI, Anthropic and DeepSeek; Google's caching page states implicit TTL of up to 24 hours best-effort and, from 2027-01-12, a 5-minute minimum on Gemini 4."
+  }
+ },
+ {
+  "id": "F105",
+  "by": "pricing",
+  "section": "8",
+  "severity": "P3",
+  "kind": "fact",
+  "problem": "The source comment says deepseek-flash serves V4.1-Flash-1017. It has served 1214 since 2026-12-14. The token counts remain exact and the prices are unchanged.",
+  "evidence": "https://api-docs.deepseek.com/updates lists \"DeepSeek-V4.1-Flash-1214 released\" on 2026-12-14. tokenizer.json in HF deepseek-ai/DeepSeek-V4.1-Flash-1214 has oid 6a15814dd25c934028034531da744c689f87ff21, size 6367257, identical to the pinned revision 314113f8.",
+  "file": "src/lib/data/pricing.ts",
+  "fix": "Line 16 of the header comment: \"DeepSeek-V4.1-Flash-1214, an open-weight model whose tokenizer.json is byte-identical to the pinned V4.1 Flash one\". After the fixes above, bump PRICING_VERIFIED to 2026-12-22. PRICE_SNAPSHOT rates for the existing rows need no change.",
+  "check": {
+   "id": "F105",
+   "verdict": "confirmed",
+   "why": "DeepSeek's changelog shows V4.1-Flash-1214 served by deepseek-flash since 2026-12-14, and HF tokenizer.json for 1214 and the pinned 314113f8 share oid 6a15814d... and size 6367257; pricing.ts:16 still says 1017 (comment only)."
+  }
+ },
+ {
+  "id": "F108",
+  "by": "numbers",
+  "section": "7",
+  "severity": "P3",
+  "kind": "prose",
+  "problem": "\"The same text can need up to 15 times as many tokens in one language as in another (Petrov et al. 2023)\" sits under a chart on which GPT-2 needs about 20 times as many tokens for Tamil as for English, so the reader sees 'up to 15' contradicted.",
+  "evidence": "Recomputed with tiktoken r50k on src/lib/data/udhr.json: Tamil/English = 20.12 (the chart shows 20.1x; Khmer 16.6x). The sentence is at src/lib/MultilingualTax.svelte:423.",
+  "fix": "\"Across the tokenizers they tested, Petrov et al. (2023) found the same text needing up to 15 times as many tokens in one language as in another; speakers of many of the costlier languages ...\"",
+  "check": {
+   "id": "F108",
+   "verdict": "confirmed",
+   "why": "gpt-tokenizer r50k on udhr.json gives Tamil 20.12x and Khmer 16.64x, so 'up to 15 times' looks contradicted. The proposed rewording is false: Petrov's Table 1 has GPT-2 at 18.76x for Shan (Tamil 15.58x in the appendix), and the abstract's 15x is the ChatGPT/GPT-4 figure for Shan (15.05).",
+   "better_fix": "\"With ChatGPT’s tokenizer, Petrov et al. (2023) found that Shan, a language of Myanmar, needs 15 times as many tokens as English for the same text; speakers of many of the costlier languages ...\" Source: arXiv 2305.15425, introduction and Table 1. Add that quote to ledger C-035."
+  }
+ },
+ {
+  "id": "F109",
+  "by": "numbers",
+  "section": "8",
+  "severity": "P3",
+  "kind": "fact",
+  "problem": "The image paragraph says providers 'charge for each square', but GPT-6.2 Astra charges 1.2 tokens per square. A reader who checks the table gets a different number (512x512 is 256 squares of 32 px, the table says 308).",
+  "evidence": "src/lib/imageTokens.ts: MULTIPLIER = 1.2, return ceil(patches*1.2). 4032x3024 gives 126x95 = 11,970 squares against 14,364 tokens in the table. Claude's figures do equal the square counts (361, 2,691).",
+  "fix": "\"... cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge by the square, one token each on Claude and 1.2 on GPT-6.2 Astra; its default cap is so large that a phone photo goes through whole.\"",
+  "check": {
+   "id": "F109",
+   "verdict": "confirmed",
+   "why": "imageTokens.ts applies MULTIPLIER 1.2, so 512x512 is 256 squares but 308 tokens, while Claude is one token per 28 px square; a small precision fix.",
+   "better_fix": "Keep it short: '...and charge by the square (GPT-6 Astra adds 20%)', naming the model the OpenAI docs actually list (see F97)."
+  }
+ },
+ {
+  "id": "F111",
+  "by": "art-director",
+  "section": "10",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "The field guide's drop cap collides with rule 1. The lede is one line, so the floated N pushes \"1. Count tokens before you send\" about 20px to the right of rules 2 to 9.",
+  "evidence": "Desktop screenshot d-light-10: the '1.' marker and title sit visibly indented beside the cap, while items 2 to 9 are flush. This looks broken at the closing page of the atlas.",
+  "file": "src/app.css",
+  "fix": "Add `display: flow-root` to `section > .lede`, so the float is contained by the paragraph. This also protects any other short lede.",
+  "check": {
+   "id": "F111",
+   "verdict": "confirmed",
+   "why": "My 1440px screenshot shows '1. Count tokens before you send' pushed right of rules 2 to 9 by the floated drop cap; display:flow-root on the lede contains the float."
+  }
+ },
+ {
+  "id": "F112",
+  "by": "art-director",
+  "section": "6",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "The specimen thumbnails are tiny Carta Marina crops on a saturated teal matte. On sepia they read as mismatched postage stamps, are illegible at 60px high, and are the only saturated blocks on the page.",
+  "evidence": "Pixel (3,3) of cm-flyfish.jpg is rgb(0,103,102) and of cm-leviathan.jpg rgb(3,101,102), so the teal is baked into the files. In d-light-06 the seven stamps have different widths (about 45 to 140px) inside large, mostly empty cards. They appear again in the detail card (GlitchTokens.svelte:55-58).",
+  "file": "src/lib/GlitchTokens.svelte",
+  "fix": "Remove the creature crops and their captions from cards and detail, which is in keeping with 'no more creature pictures'. Set each card as a type specimen instead: the token string large, the GPT-2 ID in IM Fell, the No. tag. The catalog then fits in about half the height. If the crops must stay, cut out the teal matte to transparency.",
+  "check": {
+   "id": "F112",
+   "verdict": "confirmed",
+   "why": "Worse than stated: the cm-*.jpg files are detail composites with a teal matte (rgb 0,103,102 in four of five), orange oval frames and a corner locator inset with a magnifier line, which at thumbnail size reads as clutter.",
+   "better_fix": "Cutting out the teal is not enough because the ovals and insets remain. Either drop the crops (and their captions and Credits entry) in favour of type specimens, or re-crop just the creature from a plain Carta Marina scan; the owner said 'we have enough' creatures, which bars adding more but does not by itself order removal."
+  }
+ },
+ {
+  "id": "F113",
+  "by": "art-director",
+  "section": "8",
+  "severity": "P2",
+  "kind": "structure",
+  "problem": "Section 8, about 30% of the desktop page, has almost no hierarchy. Its subheads are barely larger than body text, so seven topics read as one long documentation page.",
+  "evidence": "Computed at 1440px: h3 is 22.23px against 21.28px body text. The section is 11,149px tall. 'What a request contains', 'The formatting tax', 'Prompt caching', 'The chat meter' and the others are separated only by bold weight.",
+  "file": "src/app.css",
+  "fix": "Give `section h3` a real chapter break: margin-top about 3.5rem, a short centred hairline with a diamond (reuse the hero rule) above it, and font-size 1.4rem. In section 8 also number them in IM Fell (8a, 8b and so on) so readers can see where they are.",
+  "check": {
+   "id": "F113",
+   "verdict": "confirmed",
+   "why": "Computed at 1440 px: section h3 is 22.23 px against 21.28 px body text, and §8 is 11,149 px tall.",
+   "better_fix": "Enlarge h3 and add space and the hairline rule; skip the 8a/8b numbering."
+  }
+ },
+ {
+  "id": "F115",
+  "by": "art-director",
+  "section": "5",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "The regex figure's colour key is web-app pastel: candy pink, cyan, yellow and mint chips. It is the most off-atlas object on the page and looks like a generic tokenizer playground.",
+  "evidence": "src/lib/PatternFigure.svelte:100-104 uses hsl(325 55% 55%), hsl(200 80% 55%), hsl(40 95% 50%) and hsl(160 70% 40%). Visible in the d-light-05 legend and chips. Section 7 already has a muted hand-tint family palette (MultilingualTax.svelte:457-471).",
+  "file": "src/lib/PatternFigure.svelte",
+  "fix": "Move section 7's six tints into app.css as --tint-* tokens, with their dark variants, and use them here at about 30% via color-mix. Both figures then share one map legend. Check any regex classes in the side expedition at the same time.",
+  "check": {
+   "id": "F115",
+   "verdict": "confirmed",
+   "why": "PatternFigure.svelte:100-104 uses saturated hsl pink, cyan, amber and mint fills, while section 7 uses muted map tints with dark variants.",
+   "better_fix": "Use muted tints at low opacity, but do not present them as one shared legend with section 7: the same hue would then mean a script family in one figure and a regex class in the other, against F149."
+  }
+ },
+ {
+  "id": "F116",
+  "by": "mobile",
+  "section": "7",
+  "severity": "P1",
+  "kind": "mobile",
+  "problem": "Tapping a language row on a phone shows no passage. The tokens and the read-out it drives are below the fold, so the tap only highlights the row and opens a ratio tooltip. The intro promises 'select a row to see its passage cut into tokens'.",
+  "evidence": "Driven at 390x844: with the first row 200 px below the top, tapping Swahili left scrollY unchanged and the first passage chip sat at viewport y=963 (screen height 844). The chart box is followed by an about 300 px caption before the chips. The tooltip also covers the rows above the tapped one, including part of the English baseline.",
+  "fix": "In src/lib/MultilingualTax.svelte, move the long chart caption below the passage and read-out, or move passage plus read-out directly under .box. On narrow screens also cap the box at about 40vh and the chip block's preview at a few lines, so the chips show in the same viewport. Skip the pinned tooltip on touch for rows, since the row already prints its ratio.",
+  "check": {
+   "id": "F116",
+   "verdict": "confirmed",
+   "why": "At 390x844 I put the box 200px from the top and tapped Swahili: scrollY barely moved, the first chip sat at y=989, and only a tooltip at y=181-279 appeared over the rows above.",
+   "better_fix": "Move the caption below the passage and readout and shrink the box, but do not just drop the touch tooltip: it is the only touch way to read the exact GPT-2 and GPT-4 ratios (added in a recent commit). Print those two values in the readout under the chart instead."
+  }
+ },
+ {
+  "id": "F117",
+  "by": "mobile",
+  "section": "7",
+  "severity": "P2",
+  "kind": "interaction",
+  "problem": "The 39-language chart is a nested vertical scroller with overscroll containment. A thumb swipe that starts on it scrolls the chart, not the page, and stops dead at either end. It fills about half the phone screen.",
+  "evidence": "Measured at 390: the .box element has clientHeight 403, scrollHeight 1165 and overscroll-behavior-y 'contain' (MultilingualTax.svelte:538-541: max-height min(26rem,55vh); overflow-y auto; overscroll-behavior contain). I did not simulate a touch swipe.",
+  "fix": "Under 600 px drop the inner scroll. Show about 10 rows (English, cheapest, costliest, the selected one, a spread) with a 'Show all 39 languages' button that expands in the page flow. At the least, remove overscroll-behavior: contain on touch.",
+  "check": {
+   "id": "F117",
+   "verdict": "confirmed",
+   "why": "Measured clientHeight 403, scrollHeight 1,165, overscroll-behavior-y contain on the .box at 390px.",
+   "better_fix": "An expand-to-39-rows button puts the passage over 1,100px below the chart again. Keep a short box and drop overscroll-behavior:contain on touch, or show about 10 rows with the passage directly under and accept that the full list is an opt-in."
+  }
+ },
+ {
+  "id": "F120",
+  "by": "mobile",
+  "section": "8",
+  "severity": "P2",
+  "kind": "mobile",
+  "problem": "The cost table is 1,535 px (almost two screens) for 18 models, because most rows carry a second or third line ('o200k stand-in', 'legacy' chip, wrapped names). The textarea and two selects above it push every price out of view while typing.",
+  "evidence": "At 390: table.models h=1535 (screenshot: each row about 62 px, 'o200k stand-in' repeated 9 times and 'Gemma 4 stand-in' 5 times). In a 390x450 viewport with the textarea focused, the screen shows the textarea, both selects and at most the first row.",
+  "fix": "Under 600 px hide the per-row encoding line (the ≈ already marks estimates; say the stand-ins once above the table) and fold the two legacy OpenAI rows and Sonnet 4.6. Put the two selects side by side above the textarea.",
+  "check": {
+   "id": "F120",
+   "verdict": "confirmed",
+   "why": "table.models is 1,535px tall at 390px with rows of 58 to 149px; the stand-in label repeats on most rows although the note below the table already names the stand-ins and the ≈ marks estimates."
+  }
+ },
+ {
+  "id": "F121",
+  "by": "mobile",
+  "section": "8",
+  "severity": "P2",
+  "kind": "prose",
+  "problem": "The long-context figure's caption and the paragraph under it say 'Left', 'Right' and 'at the left', but on a phone the two panels are stacked.",
+  "evidence": "ContextRot.svelte:219 'Left: how closely… Right: OpenAI’s graph-search test…'; line 222 'On OpenAI’s version of the retrieval test at the left'. The 390 screenshot shows 'Same test at eight lengths' above 'Current flagships, two lengths' (two .panel boxes at y=13113 and y=13403).",
+  "fix": "Caption: 'Same test at eight lengths: how closely each reply matches…' and 'Current flagships, two lengths: OpenAI’s graph-search test GraphWalks…'. Line 222: 'On OpenAI’s version of the eight-length retrieval test, OpenAI reports 96.3%…'.",
+  "check": {
+   "id": "F121",
+   "verdict": "confirmed",
+   "why": "Measured on the running page: the two .panel boxes are stacked at 390 and 600 px (same left edge, different tops) and side by side from 768 px. The caption's 'Left:/Right:' and 'at the left' are therefore wrong on phones.",
+   "better_fix": "Apply the two caption changes, and also fix ContextRot.svelte:125 'The left panel shows one retrieval test', which the finding misses (use 'The first chart shows'). In line 222 write 'On OpenAI’s own version of that retrieval test'."
+  }
+ },
+ {
+  "id": "F122",
+  "by": "mobile",
+  "section": "8",
+  "severity": "P2",
+  "kind": "mobile",
+  "problem": "The 'Prompt caching rules' table is cut off mid-word on a phone, with nothing to show it scrolls sideways. The write-price column is effectively hidden.",
+  "evidence": "At 390 the div.table-scroll is 299 px wide for 646 px of content (229 px at 320). The screenshot shows the third header truncated to 'Wr' and cells cut to '1.2', 'Im', 'Ge', 'No'.",
+  "fix": "Under 600 px lay each provider out as a stacked block with 'Reading' and 'Writing' labels (display:block on tr and td with a data-label prefix).",
+  "check": {
+   "id": "F122",
+   "verdict": "confirmed",
+   "why": "The 'Prompt caching rules' scroll box is 299px wide for 646px of content at 390px."
+  }
+ },
+ {
+  "id": "F123",
+  "by": "mobile",
+  "section": "5",
+  "severity": "P3",
+  "kind": "a11y",
+  "problem": "SVG chart labels in the vocabulary trade-off figures are too small to read at 320 px.",
+  "evidence": "Effective font size at 320: fig-tick, fig-dotlabel and fig-axislabel 8.3 px, fig-label and fig-pct 9.1 px (10.5 to 11.4 px at 390), measured from the viewBox scale in VocabTradeoff.svelte's figures.",
+  "fix": "Use a narrower viewBox (about 300 units) below 420 px, or raise the SVG font sizes in a media query so they render at 11 px or more. The table below repeats the numbers, so dropping the 'Tokens per word' scatter on phones is also fine.",
+  "check": {
+   "id": "F123",
+   "verdict": "confirmed",
+   "why": "At 320 px I measured effective SVG text of 8.3 px (fig-tick, fig-axislabel, fig-dotlabel) and 9.1 px (fig-label, fig-pct)."
+  }
+ },
+ {
+  "id": "F124",
+  "by": "a11y",
+  "section": "8",
+  "severity": "P2",
+  "kind": "a11y",
+  "file": "src/lib/CostCalculator.svelte",
+  "problem": "The main cost calculator changes its whole price table when you type or change the requests or output selects, and says nothing to a screen reader. It is the page's lead payoff. The number-splitting table (NumberTokens), the regex playground and the two token counts in section 5 (TokenizerInternals) are silent too.",
+  "evidence": "Grep for Announce, aria-live and role=status finds none in CostCalculator, NumberTokens, RegexPlayground or TokenizerInternals. The only sr-only text in them is captions and labels. ChatMeter, CachingSimulator and others already use Announce.svelte.",
+  "fix": "Add <Announce text={summary} baseline={liveOverlay.prices}/> to CostCalculator, with a summary such as \"{n} to {m} tokens; cheapest {model} {usd}, dearest {model} {usd}\". Do the same in NumberTokens and TokenizerInternals, e.g. \"GPT-4 {clCount} tokens, GPT-4o {oCount}\". In RegexPlayground, announce the chunk count.",
+  "check": {
+   "id": "F124",
+   "verdict": "confirmed",
+   "why": "grep finds no Announce, aria-live or role=status in CostCalculator, NumberTokens, RegexPlayground or TokenizerInternals; their only sr-only nodes are captions and labels."
+  }
+ },
+ {
+  "id": "F125",
+  "by": "a11y",
+  "section": "8",
+  "severity": "P2",
+  "kind": "a11y",
+  "file": "src/lib/ChatMeter.svelte",
+  "problem": "The exact values behind the new hover and tap readouts cannot be reached from a keyboard. This affects the chat curve, the caching curve, the context-rot panel and the glitch-token histogram. The tooltips are aria-hidden, the hit rects have no tabindex or key handler, and Escape does not dismiss a tooltip.",
+  "evidence": "ChatMeter.svelte:161-171, ContextRot.svelte:170-181 and CentroidChart.svelte:120-171 attach only onpointerenter and onclick, under svelte-ignore a11y_click_events_have_key_events. CachingSimulator.svelte:178-180 is the same. Only AtlasNav handles Escape. The Tab walk (217 stops) never lands inside these charts. PriceSpread and VocabTradeoff have tables; these four do not.",
+  "fix": "Make each plot wrapper focusable (tabindex=0, with an aria-label ending \"use arrow keys to read values\"). Left and Right move `pinned` by one turn, request, length or bar, Escape clears it, and an Announce speaks the tooltip text. Write this once as a small shared action. The context-rot panel should also get an sr-only table of model by length, as PriceSpread does, instead of one long aria-label string.",
+  "check": {
+   "id": "F125",
+   "verdict": "confirmed",
+   "why": "The hit rects have only pointer and click handlers, but 'exact values cannot be reached' is overstated: ChatMeter's turns slider drives an announced readout of length and billed tokens at T, and the caching curve has a requests input.",
+   "better_fix": "Skip the arrow-key action for the chat and caching curves. Add a small sr-only or details table only where no control yields the number: the context-rot panel and the glitch histogram."
+  }
+ },
+ {
+  "id": "F126",
+  "by": "a11y",
+  "section": "5",
+  "severity": "P2",
+  "kind": "a11y",
+  "file": "src/lib/PatternFigure.svelte",
+  "problem": "The superscript kind numbers on the regex figure are unreadable on their coloured chips in both themes, and worst in dark mode. These numbers are the colour-independent key to the chunk types. In dark mode the digit chunks also fail.",
+  "evidence": "Measured by computed-style blending: all 15 <sup> fail. The worst is 3.46:1 in light (#635b4c on rgb 227,171,190) and 2.02:1 in dark (rgb 169,157,131 on 138,99,22), at 11.4px. The dark .k-digits chunk and swatch are 3.99:1, below 4.5.",
+  "fix": "PatternFigure.svelte sup: change color: var(--ink-soft) to color: var(--ink). Lower .k-digits alpha from .45 to .35. Recheck that the dark digit chunk reaches at least 4.5:1.",
+  "check": {
+   "id": "F126",
+   "verdict": "confirmed",
+   "why": "I measured all 15 sup failing: minimum 3.47:1 in light and 2.03:1 in dark. With --ink the dark digit chunk is only 4.01:1, so the alpha drop to .35 is also needed (computed about 4.9:1)."
+  }
+ },
+ {
+  "id": "F127",
+  "by": "a11y",
+  "section": "global",
+  "severity": "P2",
+  "kind": "a11y",
+  "file": "src/app.css",
+  "problem": "Text inputs, selects and textareas are hard to find, especially in light mode: the border and the fill are both close to the page colour.",
+  "evidence": "Computed contrast of --line #b7a888 against --parchment #e8dcc6 is 1.73:1, and against --parchment-light 1.96:1. Dark: #6a5f49 gives 2.65:1 and 2.27:1. WCAG 1.4.11 asks 3:1 for the boundary that identifies a control. The field fill #f3ead9 is barely different from the page.",
+  "fix": "Add a --control-line token (light about #7d7052, dark about #8a7c5f; check both reach 3:1) and use it only on the textarea, input and select border in app.css:111-118. Decorative hairlines stay as they are.",
+  "check": {
+   "id": "F127",
+   "verdict": "confirmed",
+   "why": "Computed from app.css: #b7a888 on #e8dcc6 is 1.72:1 and #6a5f49 on #211e18 is 2.65:1; the proposed tokens give about 3.5:1."
+  }
+ },
+ {
+  "id": "F128",
+  "by": "a11y",
+  "section": "7",
+  "severity": "P3",
+  "kind": "a11y",
+  "file": "src/lib/MultilingualTax.svelte",
+  "problem": "The Arabic and Hebrew family colour, used on the script letters and samples, is just under text contrast in light mode.",
+  "evidence": "Measured 4.0:1 (rgb 140,98,18 on 232,220,198) at 16px: 13 of 40 .letter and 3 of 6 .sample elements. --fam-arabic-hebrew is #8c6212 at line 459.",
+  "fix": "Change the light value to --fam-arabic-hebrew: #7a5510.",
+  "check": {
+   "id": "F128",
+   "verdict": "confirmed",
+   "why": "Computed #8c6212 on #e8dcc6 is 4.0:1 at 16 px, below 4.5; #7a5510 gives about 4.9:1."
+  }
+ },
+ {
+  "id": "F129",
+  "by": "a11y",
+  "section": "5",
+  "severity": "P3",
+  "kind": "mobile",
+  "file": "src/lib/VocabTradeoff.svelte",
+  "problem": "At 320px (the 400% zoom reflow width) the text in the two vocabulary charts scales down with the viewBox and becomes very small.",
+  "evidence": "Measured rendered sizes at 320px: .fig-label and .fig-pct 9.1px; .fig-tick and .fig-dotlabel 8.3px. No other section's SVG text fell below 9.5px, and there is no horizontal page overflow at 320, 390 or 640.",
+  "fix": "Size the viewBox width from the container (bind:clientWidth, as CentroidChart does) so the text keeps its CSS pixel size.",
+  "check": {
+   "id": "F129",
+   "verdict": "matter-of-taste",
+   "why": "The 8.3 to 9.1px sizes at 320px are real, but the reflow framing is weak: at 400% zoom an 8.3 CSS px label renders about four times larger than at 100%, and at 390px the text scales to about 10px or more. Only true 320px phones are affected.",
+   "better_fix": "If touched at all, raise the figure font sizes in a max-width:360px media query and check for label overlap, instead of rewriting the layout around clientWidth."
+  }
+ },
+ {
+  "id": "F130",
+  "by": "a11y",
+  "section": "8",
+  "severity": "P3",
+  "kind": "a11y",
+  "file": "src/lib/FormatCost.svelte",
+  "problem": "The horizontally scrolling code samples cannot be scrolled from a keyboard in browsers that do not focus scroll containers on their own, such as Safari. One is about 24,000px wide.",
+  "evidence": "At 1440 and 390 the six PRE blocks have scrollWidth up to 24,224 against clientWidth 591/341, tabIndex -1 and no focusable children. Not tested in Safari.",
+  "fix": "Add tabindex=\"0\" role=\"region\" aria-label=\"{format name} sample\" to each <pre>.",
+  "check": {
+   "id": "F130",
+   "verdict": "confirmed",
+   "why": "Measured pre elements in #cost with scrollWidth 669, 806 and 24224 against clientWidth 341, all tabIndex -1; Safari does not focus scrollers by itself (not tested here).",
+   "better_fix": "Add tabindex=0 with role=\"group\" and an aria-label to each pre. role=\"region\" would add six landmarks."
+  }
+ },
+ {
+  "id": "F131",
+  "by": "perf",
+  "section": "4",
+  "severity": "P1",
+  "kind": "perf",
+  "problem": "Scrolling near the comparison section downloads and builds all seven tokenizers, even for a reader who never types. A reader going through the page once transfers 14.35 MB, about 13 MB of it tokenizer data. On a phone this is data cost, a long wait for counts and a memory spike.",
+  "evidence": "Server byte log, gzip as on Pages, mobile 390 px: the approach to section 3/4 fetches gemma4 4,758 KB, qwen35 3,232, llama3 1,770, deepseek4 1,700, plus r50k 195, on top of o200k 989 and cl100k 422. The total for one linear read is 14,350 KB, plus 341 KB of LiteLLM JSON. Chromium renderer RSS goes from 192 MB after load to 687 MB with section 4 on screen (3 workers) and 726 MB at section 7. At 1.6 Mbps, 13 MB is about 65 s. src/lib/TokenizerComparison.svelte loops over all COLUMNS as soon as the section is near (600 px margin, inView.ts).",
+  "fix": "Precompute tokens and byte pieces for the default text and the six presets for all seven encodings, and ship them as a small JSON. Do the same for the fixed strings in NumberTokens. Load a real tokenizer only when the reader edits the text or a ?text= parameter is present. Start the three Hugging Face vocabularies on an explicit button, 'Run Gemma, Qwen and DeepSeek on your text (10 MB download)', or at least when the textarea gets focus. Add a test that the baked tokens equal live tokenizer output.",
+  "check": {
+   "id": "F131",
+   "verdict": "confirmed",
+   "why": "TokenizerComparison.svelte:64-66 counts all COLUMNS as soon as the section is near, and the three HF .gz files total 9.9 MB. But §8's cost table also counts with gemma4 and deepseek4, so baking only §4 and §5 would not save those.",
+   "better_fix": "Bake counts and pieces for the default and preset texts in §4, NumberTokens and the §8 cost table (the three HF vocabularies are about 10 of the 13 MB, so bake those first). Fetch a vocabulary when the reader focuses or edits an input or arrives with ?text= or ?cost=, and test baked against live output."
+  }
+ },
+ {
+  "id": "F132",
+  "by": "perf",
+  "section": "global",
+  "severity": "P1",
+  "kind": "perf",
+  "problem": "The page freezes while the gpt-tokenizer and Llama tables are parsed on the main thread, in the middle of scrolling.",
+  "evidence": "PerformanceObserver longtask, 4x CPU, 390 px: 1,174 ms during section 1 (o200k arrives) and 2,530 ms during section 3 (Llama 3 arrives). Desktop unthrottled: 704 ms in section 3. Host load was 40-55, so absolute times are inflated. src/lib/tokenize.ts:72 and 151-162 import these on the main thread; only the HF three use hfWorker.ts.",
+  "fix": "Run gpt-tokenizer and llama3-tokenizer-js in the existing worker, using the same encodeWithBytes protocol. Together with the baked defaults, no main-thread task from tokenizer loading remains.",
+  "check": {
+   "id": "F132",
+   "verdict": "confirmed",
+   "why": "tokenize.ts imports gpt-tokenizer and llama3 on the main thread (only HF uses the worker); unthrottled at 390 px I saw a 563 ms long task in the comparison section, plus 760 ms at load from mounting."
+  }
+ },
+ {
+  "id": "F133",
+  "by": "perf",
+  "section": "global",
+  "severity": "P1",
+  "kind": "perf",
+  "problem": "Nothing renders until the whole app has been built by JavaScript. A shared link on a phone shows blank parchment for 3-4 s.",
+  "evidence": "Fast-4G-like (1.6 Mbps, 150 ms) with 4x CPU: FCP = LCP = 3,124 and 4,060 ms as built, against 1,636 and 1,956 ms when the same #app markup was inlined into index.html (alternating runs, two each). The inlined markup is 249 KB raw, 45 KB gzip. This measured first paint only; hydration was not implemented. 816 KB is transferred before any scrolling.",
+  "fix": "Prerender App at build time with svelte/server render() into index.html and use hydrate() in main.ts instead of mount(). Widgets already gate on visibility, so their server output is the placeholder state.",
+  "check": {
+   "id": "F133",
+   "verdict": "confirmed",
+   "why": "index.html holds only an empty #app and with JavaScript off body text length is 0. I did not re-time the FCP gain; prerendering needs a hydration-mismatch check because of todayIso, URL params and matchMedia."
+  }
+ },
+ {
+  "id": "F134",
+  "by": "perf",
+  "section": "global",
+  "severity": "P2",
+  "kind": "perf",
+  "problem": "Layout of the whole 37-54k px document is repeated during startup and is the largest removable part of the initial blocking time.",
+  "evidence": "3 runs each, mobile 4x CPU, CDP LayoutDuration: 1,067-2,053 ms as built against 524-572 ms with content-visibility:auto injected on sections 2-10. Total blocking time 2,692-3,902 ms against 1,984-2,504 ms. FCP 2,828-3,920 ms against 2,060-2,676 ms. The CPU profile also shows 1.5 s self time in the AtlasNav effect that reads window.scrollY (AtlasNav.svelte:59), which forces the first layout inside mount().",
+  "fix": "Add 'article > section:nth-of-type(n+2){content-visibility:auto;contain-intrinsic-size:auto 5000px}' and set lastY in AtlasNav inside requestAnimationFrame or from the first scroll event. Before shipping, check #hash jumps, the Contents menu targets and the scroll spy, because placeholder heights can shift anchor positions.",
+  "check": {
+   "id": "F134",
+   "verdict": "confirmed",
+   "why": "With content-visibility injected at 4x CPU (host load 42, noisy), layout fell from 2224 to 689 ms and from 1152 to 535 ms, TBT from 3945 to 2080 and 2356 to 1431; hash loads and anchor clicks to cost, frontier and multilingual still landed at top 0.",
+   "better_fix": "Apply only the CSS rule. Drop the AtlasNav rAF change: the layout that scrollY forces is needed for first paint anyway, so deferring the read only moves it."
+  }
+ },
+ {
+  "id": "F135",
+  "by": "perf",
+  "section": "1",
+  "severity": "P2",
+  "kind": "perf",
+  "problem": "Half of the first-load bytes are the full cl100k table, used to show one fixed sentence in the hook.",
+  "evidence": "Cold load, no scroll: 816 KB transferred (mobile), of which cl100k_base 422 KB and GptEncoding 21 KB. src/lib/StrawberryHook.svelte:21-25 tokenizes the default prompt on mount.",
+  "fix": "Bake the token pieces and ids of the default strawberry prompt into the component and load cl100k only when the prompt is changed. First load drops from about 816 to about 370 KB.",
+  "check": {
+   "id": "F135",
+   "verdict": "confirmed",
+   "why": "Cold load at 390 and 1440 requests cl100k and GptEncoding (429 KB gzipped for cl100k) and §2 is outside the 600 px margin, so only the hook needs it. The gain mostly helps readers who leave early, since §4 loads cl100k later."
+  }
+ },
+ {
+  "id": "F136",
+  "by": "perf",
+  "section": "8",
+  "severity": "P3",
+  "kind": "perf",
+  "problem": "The live price refresh costs 341 KB on the wire for every reader who gets near section 7/8, to update a handful of rows that already have a baked snapshot.",
+  "evidence": "model_prices_and_context_window.json: 341 KB encodedDataLength, fetched during the multilingual section on both mobile and desktop.",
+  "fix": "Keep the baked snapshot by default and fetch only when the reader opens the price table or presses 'Check current prices', or skip the automatic fetch when navigator.connection.saveData is set.",
+  "check": {
+   "id": "F136",
+   "verdict": "matter-of-taste",
+   "why": "The 341 KB transfer is real (I measured it), but the owner explicitly sanctioned this view-time fetch in CLAUDE.md. Skipping it under navigator.connection.saveData would be a cheap compromise."
+  }
+ },
+ {
+  "id": "F137",
+  "by": "interaction",
+  "section": "4",
+  "severity": "P1",
+  "kind": "mobile",
+  "problem": "Pasting an ordinary amount of your own text blows §4 up to dozens of screens, because chip rows have no height limit below 2,000 tokens. The comparison the reader pasted it for is pushed out of reach.",
+  "evidence": "Measured by filling compare-input with one support sentence repeated 20 times (about 1,900 characters, about 400 tokens). At 390x844 §4 grows from 5,199 to 49,183 px and the textarea-to-bars distance is 46,321 px (55 screens). At 1440x900 §4 goes from 3,348 to 25,275 px. 3,000 unspaced characters add 65,103 px. TokenizedText.svelte applies chips--capped (max-height 60vh) only when tokens.length > MAX_DRAWN (2,000), so a 100k paste is smaller (+2,564 px) than a 400-token one. The §5 regex playground has no cap at all: 100k characters make §5 723,818 px tall and the fill takes 2.7 s.",
+  "fix": "Give every chip box a height cap with inner scroll regardless of token count: in §4 about .column .chips {max-height: 14rem; overflow-y:auto} (keep 60vh for single rows), and the same in RegexPlayground, plus MAX_DRAWN there.",
+  "check": {
+   "id": "F137",
+   "verdict": "confirmed",
+   "why": "Pasting 1,920 characters (421 tokens) grew section 4 from 5,199 to 52,199px at 390px and put the bars 49,000px below the textarea; the cap applies only above MAX_DRAWN tokens."
+  }
+ },
+ {
+  "id": "F138",
+  "by": "interaction",
+  "section": "4",
+  "severity": "P1",
+  "kind": "visual",
+  "problem": "In the default state the point of §4 (GPT-2 needs 52 tokens, today's tokenizers 22 to 24) is nowhere near the controls. The bar chart sits below seven columns of chips, so pressing a preset or typing changes a chart the reader cannot see. This breaks the controls-within-one-screen preference.",
+  "evidence": "Textarea top to compare-bars top is 2,337 px at 390 wide (2.8 screens) and 1,336 px at 1440x900 (1.5 screens). On the phone the GPT-2 column starts 1,220 px below the textarea.",
+  "fix": "In TokenizerComparison.svelte move the figure.bars block with its summary caption to directly under the textarea, so it is both the legend and the result. Keep the chip columns below as detail. The bar rows can print the counts, and the 'Earlier generations' columns can be folded on phones.",
+  "check": {
+   "id": "F138",
+   "verdict": "confirmed",
+   "why": "Measured textarea-to-bars distance of 2,336px at 390px and 1,336px at 1440px, so presets and typing change a chart that is off screen."
+  }
+ },
+ {
+  "id": "F139",
+  "by": "interaction",
+  "section": "8",
+  "severity": "P1",
+  "kind": "interaction",
+  "problem": "A shared ?cost= link does not show the shared result, and on a phone neither does a shared ?text= link. The page scrolls to the section heading, and the restored input is off screen.",
+  "evidence": "Loaded /token-atlas/?cost=hello+world and waited 3 s: #cost top is 0 and cost-input top is 1,309 px (390x844) and 1,030 px (1440x900), both below the viewport. For ?text=hello+world at 390x844, compare-input top is 844 px, exactly the bottom edge. sharedLink.ts scrolls document.getElementById('cost'|'comparison').",
+  "fix": "In scrollToSharedSection, scroll to the input's wrapper ([data-testid=\"cost-input\"] / [data-testid=\"compare-input\"], its closest label) with scroll-margin-top of about 1rem, not to the section. Keep the #fragment rule.",
+  "check": {
+   "id": "F139",
+   "verdict": "confirmed",
+   "why": "With ?cost=hello+world the section top is at 0 and the input at 1,309px (390x844) and 1,030px (1440x900); with ?text= on the phone the input top is at 844, the bottom edge."
+  }
+ },
+ {
+  "id": "F140",
+  "by": "interaction",
+  "section": "8",
+  "severity": "P1",
+  "kind": "interaction",
+  "problem": "The cost calculator barely reacts to what the reader types. The default 20-token text with a 200-token reply and 1,000 requests is almost entirely reply cost, and the phone table hides the input/output split, so editing 'Text to send' looks broken or pointless.",
+  "evidence": "Replacing the whole default text with 'hi' changes input tokens from 20 to 1 and GPT-5.5 Total from $6.10 to $6.01 (GPT-5.4 mini $0.92 to $0.90, GPT-3.5 Turbo $0.32 to $0.30). CostCalculator.svelte:358 hides the .split columns (Input cost, Output cost) on narrow screens.",
+  "fix": "Add one readout between the controls and the table that updates live, for example: 'On GPT-5.5 your text costs $0.10 of the $6.10. The other $6.00 is the reply.' Also offer a default that makes input matter (a system-prompt-sized text, or 'No reply' as an option with the sentence showing the share).",
+  "check": {
+   "id": "F140",
+   "verdict": "confirmed",
+   "why": "Replacing the default with 'hi' took GPT-5.5 from $6.10 to $6.01 and input tokens from 20 to 1, and the input/output columns are hidden on phones. A live 'your text costs X of Y' line fixes it."
+  }
+ },
+ {
+  "id": "F141",
+  "by": "interaction",
+  "section": "8",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "The formatting-tax widget claims a saving for any shorter text the reader types, comparing unrelated text with the original JSON.",
+  "evidence": "Typing 'not json {' into struct-input shows '3 tokens (o200k)  −31 tokens (91% fewer)' (screenshot checked). StructuredTax.svelte computes saved = baseTokens − tokens with baseline = PRETTY, and renders whenever saved > 0 and the text is not blank.",
+  "fix": "Show .savings only when the box holds the same data as the baseline: JSON.stringify(JSON.parse(text)) === JSON.stringify(JSON.parse(baseline)) inside try/catch. Otherwise show only the token count.",
+  "check": {
+   "id": "F141",
+   "verdict": "confirmed",
+   "why": "Typing 'not json {' showed '3 tokens (o200k) −31 tokens (91% fewer)', and '{ \"a\": 1 }' showed −27.",
+   "better_fix": "In minify() set baseline = text before compacting, and show savings only when both strings parse to the same JSON. The equality check alone would never show a saving for the reader's own JSON."
+  }
+ },
+ {
+  "id": "F142",
+  "by": "interaction",
+  "section": "4",
+  "severity": "P3",
+  "kind": "a11y",
+  "problem": "Right-to-left text is laid out as left-to-right chips, so Arabic or Hebrew tokens read in reverse order.",
+  "evidence": "Typed 'مرحبا بالعالم שלום עולם' in §4 at 390 px: the first chip of the Arabic phrase is at the far left and the sequence runs rightward (screenshot checked).",
+  "fix": "In TokenChips, set dir=\"rtl\" on the chip container when the first strong character of the text is RTL (dir=\"auto\" on the container will not see through per-chip isolation, so compute it from the joined token text).",
+  "check": {
+   "id": "F142",
+   "verdict": "confirmed",
+   "why": "My screenshot of the o200k column for Arabic plus Hebrew input shows the first chip at the far left and the chips running rightward. §7 already sets dir=rtl, so only the §4 and §2 chip containers need it."
+  }
+ },
+ {
+  "id": "F143",
+  "by": "code",
+  "section": "8",
+  "severity": "P1",
+  "kind": "bug",
+  "problem": "The chat meter and the request ledger price long prompts at the base rate even where the page's own price notes give a higher tier. The meter's only warning starts at 200,000 tokens, but Haiku 5.5's rate is 5x above 100K, so prompts of 100K-200K are understated with no notice. The ledger has no long-context notice at all, including for GPT-6.2 above 272K.",
+  "evidence": "src/lib/data/pricing.ts:106: 'Rate for prompts up to 100K tokens; longer prompts cost $0.50 / $2.50' on a $0.10 / $0.50 row. ChatMeter.svelte:195-196 shows the note only when longPrompt (>LONG_CONTEXT_TOKENS = 200_000, data/longContext/chatCost). Scenario from the code: pick Claude Haiku 5.5 with default S=1000, U=300, R=700 and 150 turns. The last prompt is 150,300 tokens, turns from about 101 on are billed at $0.10 instead of $0.50, and no note appears. RequestLedger.svelte has no match for any long-context term; history=300000 with the 1M window on gpt-6.2-astra is priced at $8 instead of $16.",
+  "fix": "Add longAbove, longInputPerM and longOutputPerM (and cache rates where published) to ModelPrice for the rows whose notes state a tier. Have turnCost and the ledger use them when the prompt exceeds longAbove. If they stay at base rate instead, trigger the note from the selected model's own threshold in both widgets and name it: 'Past 100,000 tokens Haiku 5.5 charges five times more; this meter prices every turn at the lower rate.'",
+  "check": {
+   "id": "F143",
+   "verdict": "confirmed",
+   "why": "Anthropic's pricing page lists Haiku 5.5 at $0.50/$2.50 over 100,000 tokens; the ledger on Haiku with 108,000 history shows 111,326 tokens, '$0.01' and no notice, where about $0.058 is correct.",
+   "better_fix": "Implement the tier fields, and switch the whole request (input, output, cache read $0.05 and write $0.625 for Haiku) once the prompt exceeds the threshold."
+  }
+ },
+ {
+  "id": "F144",
+  "by": "code",
+  "section": "8",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "The request ledger labels Gemini rows 'o200k estimate' although it counts them with the Gemma 4 tokenizer. It also keeps the previous model's count while a new tokenizer loads.",
+  "evidence": "RequestLedger.svelte:64 uses `model.estimated ? 'o200k estimate' : model.tokenizerLabel`. All Gemini rows are estimated with encoding 'gemma4' (pricing.ts:110-115). Reproduced in the running page: selecting gemini-4-carbon shows 'User message (o200k estimate) 19'. The table above calls the same row 'Gemma 4 stand-in' (CostCalculator.svelte:65). userTokens is not reset in the effect at RequestLedger.svelte:35-44 when model.encoding changes.",
+  "fix": "Use the same rule as standInLabel: `model.estimated ? (model.encoding === 'gemma4' ? 'Gemma 4 estimate' : 'o200k estimate') : model.tokenizerLabel`, shared from one helper. Set userTokens = null when the encoding is not yet loaded (isEncodingLoaded), as TokenizedText does.",
+  "check": {
+   "id": "F144",
+   "verdict": "confirmed",
+   "why": "Selecting gemini-4-carbon in the ledger shows 'User message (o200k estimate)' although its encoding is gemma4, and the effect never resets userTokens."
+  }
+ },
+ {
+  "id": "F145",
+  "by": "code",
+  "section": "7",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "After switching tokenizer or language, the headline sentence keeps the old tokenizer's numbers until the new one has loaded. They sit under a chart and legend already naming the new tokenizer.",
+  "evidence": "Reproduced with the Gemma 4 vocabulary delayed 6 s: after clicking 'Gemma 4', the .ratio paragraph still read 'Hindi needs 54 tokens to English’s 33, 1.6 times as many', which are the o200k figures, while 'Loading the tokenizer…' showed elsewhere. MultilingualTax.svelte renders it under `{#if stats}` (around line 400), although a `fresh` flag (line 243: stats.code === selected && statsEncoding === encoding) already exists and only feeds the screen-reader text.",
+  "fix": "Gate the sentence on `fresh`. Otherwise keep its height (visibility hidden, or aria-busy with reduced opacity) or print 'Counting with Gemma 4…'.",
+  "check": {
+   "id": "F145",
+   "verdict": "confirmed",
+   "why": "With the Gemma file delayed 9 s, after clicking 'Gemma 4 (2026)' the .ratio sentence still showed the o200k figures 54, 33 and 1.6."
+  }
+ },
+ {
+  "id": "F146",
+  "by": "code",
+  "section": "8",
+  "severity": "P3",
+  "kind": "structure",
+  "problem": "Per-model billing facts are spread across widgets and matched by display name or id, so the next lineup change can silently break them. The §8 default message is also copied into two components that sync through a window CustomEvent.",
+  "evidence": "cost.ts minimumCacheTokens regex-matches model.name (/Fable 5\\.[12]|Opus 5\\.5|.../, /Gemini 4 |Gemini 3\\.8 Flash/), so an unmatched Anthropic row falls back to 1024 with no error. TOOL_PROMPT is a hard-coded id map in RequestLedger.svelte. The same DEFAULT string is declared in CostCalculator.svelte and RequestLedger.svelte, linked by 'atlas-cost-text' events that are only delivered because of mount and listener order.",
+  "fix": "Move minCacheTokens, toolPrompt and the long-context tier into the pricing.ts rows. Replace the event with a small costText.svelte.ts $state module (seeded from ?cost=) that both widgets import, like livePrices.svelte.ts.",
+  "check": {
+   "id": "F146",
+   "verdict": "confirmed",
+   "why": "cost.ts matches model names by regex and falls back to 1024, TOOL_PROMPT is an id map in RequestLedger, and DEFAULT is declared twice and linked by 'atlas-cost-text'. This is maintainability only, with no reader-visible defect today (cost.test.ts pins several rows).",
+   "better_fix": "Moving the per-model fields into pricing.ts rows is worth doing alongside F20 or F12, not as a separate change."
+  }
+ },
+ {
+  "id": "F147",
+  "by": "dataviz",
+  "section": "7",
+  "severity": "P1",
+  "kind": "visual",
+  "problem": "The language chart draws bars on a doubling (log) axis that starts at 0.5x, so bar length means nothing. English (1x) already has a long bar, and Amharic's 6.2x looks about 3.6 times as long as English.",
+  "evidence": "src/lib/taxStats.ts:78-83 (TAX_AXIS_MIN=0.5, position = log2(ratio/0.5)/log2(48)); MultilingualTax.svelte:329 style:width={taxAxisPosition}%. By that formula 1x is 17.9% wide and 6.2x is 65%. In the d-light and m-light shots every bar starts about one doubling left of the 1x gridline.",
+  "fix": "Anchor bars at the 1x line: left = taxAxisPosition(min(1,ratio)), width = the absolute difference from taxAxisPosition(1). The bar then shows the tax itself, cheaper-than-English rows (Qwen and DeepSeek Chinese) point left, and the log scale stays honest. Draw the 1x line darker and label it 'English'. On phones label only 1x, 4x and 16x, because the five labels now crowd into about 110 px. Caption: 'Each bar starts at English; every gridline doubles the cost.'",
+  "check": {
+   "id": "F147",
+   "verdict": "confirmed",
+   "why": "taxAxisPosition is log2(r/0.5)/log2(48), so the English bar is 17.9% wide and 6.2x is 65%, a 3.6 ratio; anchoring the bars at the 1x line makes length show the tax. Update the test that asserts the widths."
+  }
+ },
+ {
+  "id": "F148",
+  "by": "dataviz",
+  "section": "8",
+  "severity": "P1",
+  "kind": "visual",
+  "problem": "The two context-rot panels sit side by side with different vertical scales. The left runs 0-100% and the right 50-100, so the flagships' drops look twice as steep as they are next to the left panel, which undercuts 'The current flagships hold up better'.",
+  "evidence": "ContextRot.svelte:115 by = 1-(v-50)/50 against ticks 0/50%/100% on the left (lines 135-139). On screen, 99.7 to 66.8 on the right spans about the same height as 100 to 45 on the left. The only cue is a small '50' tick without a percent sign.",
+  "fix": "Use one 0-100% scale for both panels (by = 1-v/100), with the same tick labels, a '%' sign and aligned baselines. The end labels are already spread by spread(), so the three short-context values will not collide.",
+  "check": {
+   "id": "F148",
+   "verdict": "confirmed",
+   "why": "ContextRot.svelte uses ay=1-v/100 on the left and by=1-(v-50)/50 on the right, so right-panel drops are drawn at twice the scale; all current GRAPHWALKS values fit a 0-100 axis."
+  }
+ },
+ {
+  "id": "F149",
+  "by": "dataviz",
+  "section": "global",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "Colour does not keep one meaning from chart to chart. Rust marks the winner in one figure, the expensive thing in the next, and a company in a third. Within the context-rot figure rust is Claude on the left (also Gemini 3.7) and Gemini 4 Argon on the right, where Claude is grey dotted.",
+  "evidence": "ContextRot.svelte:34 opus5 and gemini37 are both var(--rust); line 191 gives the right panel rust, ink, ink-soft in GRAPHWALKS order (Argon first). Screenshots show rust as CSV (cheapest), visible text (cheapest), input billed (the cost), output price, reserved output, Claude Opus in the image chart, and a lighter rust for GPT detail-high, which reads as a Claude variant.",
+  "fix": "Set one rule. Where providers are compared, give each a fixed colour everywhere (Anthropic rust, OpenAI ink, Google a third palette hue such as the existing blue or green, dashed or dotted only for older generations), with GPT detail-high as hatched ink. Elsewhere, rust means 'what you pay' and the highlighted bar is never the cheap one by colour alone (format and HTML charts: ink for CSV and visible text).",
+  "check": {
+   "id": "F149",
+   "verdict": "confirmed",
+   "why": "In ContextRot, rust is Claude Opus 5 and Gemini 3.7 on the left and Gemini 4 Argon on the right, where Claude Opus 5.5 is grey dotted; FormatCost also paints the cheap bar rust.",
+   "better_fix": "Start with the cheap, concrete part: one colour per provider across both rot panels and the image chart, and no rust for the 'cheap' bar. A page-wide colour system is not needed to fix the confusion."
+  }
+ },
+ {
+  "id": "F150",
+  "by": "dataviz",
+  "section": "5",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "The vocabulary trade-off shows the same four numbers per tokenizer twice: two charts, then a table repeating them, then a sentence quoting them again. The table is 563 px tall on a phone.",
+  "evidence": "Desktop shot: left chart 5.6/11/13/19% and right chart 8.80/4.10/2.40/2.40 with vocabulary sizes on the x axis; the table below lists Vocabulary, Fertility, Vocabulary parameters and Share of the model. Only the parameter counts are new. Then 'GPT-4o (o200k) needs 2.40 tokens per word and GPT-2 (r50k) needs 8.80'.",
+  "fix": "Remove the table (keep it in an sr-only block or a closed 'figures' details) and print parameters on the share bars, for example '5.6% · 412 M'. Cut the first sentence of the paragraph below and keep: 'In GPT-2 small, o200k's vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.'",
+  "check": {
+   "id": "F150",
+   "verdict": "confirmed",
+   "why": "The rendered chart labels already give 5.6/11/13/19% and 8.80/4.10/2.40/2.40, and the table repeats them; only the parameter counts are new. It still applies if the block is folded."
+  }
+ },
+ {
+  "id": "F152",
+  "by": "dataviz",
+  "section": "8",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "The request ledger's two stacked bars reuse fills for different things. The dollar bar's solid grey means all input, but the same grey directly above means conversation history, so the dollar bar reads as 'history 40%, output 60%'. The bars also have no labels; the key is the table below them.",
+  "evidence": "RequestLedger.svelte:138 .usd-in is var(--ink-soft), the same as line 150 .slice-4 (history). Line 139 reuses the reserved-output hatch. The legend squares sit only in the table rows under the figure.",
+  "fix": "Draw two labelled bars on one layout, 'Tokens' and 'Dollars'. In both, colour input parts ink/grey and output rust, and in the dollar bar keep each input part's own slice fill in proportion, so the same fill always means the same part. Print 'output 23%' and 'output 60%' on the rust segments and shorten the caption to the two dollar amounts.",
+  "check": {
+   "id": "F152",
+   "verdict": "confirmed",
+   "why": "RequestLedger.svelte styles .usd-in with var(--ink-soft), identical to .slice-4 (conversation history), and the two stacked bars carry no labels."
+  }
+ },
+ {
+  "id": "F154",
+  "by": "dataviz",
+  "section": "6",
+  "severity": "P2",
+  "kind": "visual",
+  "problem": "The centroid histogram does not show its own finding. 'Only two of our seven sit there', but the only labelled line is SolidGoldMagikarp, which is one of the other five. The nearest specimen's line lies on the plot's left edge and reads as an axis.",
+  "evidence": "m-light and d-light shots: one label '␣SolidGoldMagikarp' mid-hump; rust lines at x of about 1.57 with no label; the names externalToEVA and RandomRedditor appear only in the caption.",
+  "fix": "Permanently label the left cluster 'externalToEVA, RandomRedditor: at the center', start the x domain lower (about 1.0) so those lines stand clear of the edge, and label the hump lines 'the other five'. Keep the selected-token label as it is.",
+  "check": {
+   "id": "F154",
+   "verdict": "confirmed",
+   "why": "The phone screenshot shows one label (SolidGoldMagikarp) in the hump, while the nearest specimen's line sits on the plot's left edge looking like an axis; the x domain starts at hist.edges[0]."
+  }
+ },
+ {
+  "id": "F155",
+  "by": "dataviz",
+  "section": "global",
+  "severity": "P3",
+  "kind": "visual",
+  "problem": "Most charts have no title stating what they show, so a shared screenshot of the price or caching chart says nothing on its own, and line charts are keyed only through 'Dashed/Solid' captions.",
+  "evidence": "The price dumbbell, section 4 bars, caching and chat-meter charts have no heading inside the figure. Captions read 'Cumulative cost by request number. Dashed: no caching. Solid: with caching.' The rot panel titles ('Same test at eight lengths') describe the method, not the result.",
+  "fix": "Add one finding line above each: 'Input prices span 80 times; output costs 3 to 8 times input'; 'Caching cuts this bill by 65%' (computed); 'You pay for 20 times the text in the chat' (computed); 'Every model loses accuracy as the context grows'. Label the line ends ('no cache', 'cached', 'billed', 'in the chat') and drop the Dashed/Solid sentences.",
+  "check": {
+   "id": "F155",
+   "verdict": "matter-of-taste",
+   "why": "Caching, chat meter and rot already sit under headings and state the result in captions or prose; finding titles such as '80 times' would restate facts again, against the owner's no-restating rule.",
+   "better_fix": "Take only the direct line-end labels ('no cache', 'cached', 'billed') and drop the Dashed/Solid sentences."
+  }
+ },
+ {
+  "id": "F156",
+  "by": "inspiration",
+  "section": "10",
+  "severity": "P1",
+  "kind": "visual",
+  "problem": "The page has no single takeaway figure. §10 is nine paragraphs that restate numbers already shown in §4, §7 and §8, so a reader has nothing to screenshot or cite, and the levers are never compared for size.",
+  "evidence": "§10 is 573 words. It repeats 80×, 551 vs 1,552, 41,000 vs 832,000, 98.7% vs 42.5%, 3.5×/6.2× and 1234567 = 3 vs 7 tokens, all from earlier sections (text.txt, ##### field-guide). The d-light-10 screenshot is solid text. Distill and The Pudding typically end on or build toward a summarizing visual; that is my reading of the genre, not a measured claim.",
+  "fix": "Replace the nine paragraphs with one map-legend chart, 'What moves the bill', with horizontal bars on a log scale. Rows: model choice 80× (input price); chat length at 40 turns 20× (input billed vs chat length); HTML vs its text 11.9×; prompt caching 10× or more (repeated prefix only); non-English text up to 6.2× (Amharic, o200k); XML vs CSV 2.8×. Each row is one imperative line ('Start a new chat when the topic changes.') plus its § link, with one footnote: 'Each bar changes one thing; the bars do not multiply.' Keep the two rules with no ratio (count output and hidden context; recount on a model switch) as two short lines under the chart. Draw the values from the same data the sections use.",
+  "check": {
+   "id": "F156",
+   "verdict": "confirmed",
+   "why": "Section 10 is 575 words of solid text that repeats 80 times, 551 vs 1,552, 41,000 vs 832,000, 98.7% vs 42.5%, 3.5x and 6.2x from earlier sections.",
+   "better_fix": "Cut each rule to its imperative line, one short sentence and the section link, and drop the repeated figures. If a chart is added, leave out the 80x model-price bar (the page does not measure quality, so it is not a like-for-like lever) and do not mix one-off ratios with a turn-count-dependent 20x without saying so."
+  }
+ },
+ {
+  "id": "F157",
+  "by": "inspiration",
+  "section": "1",
+  "severity": "P2",
+  "kind": "interaction",
+  "problem": "The reader is shown the cuts before having any expectation about them. No section asks for a guess, so the surprise that makes the strawberry hook work is only asserted in prose.",
+  "evidence": "§1 renders GPT-4's chips immediately under the textarea (d-light-01). Distill's 'Communicating with Interactive Articles' reports that prediction prompts (You Draw It; Kim et al.) encourage self-explanation and improve recall: https://distill.pub/2020/communicating-with-interactive-articles/ . The same article warns that many readers skip interaction, so the answer must stay reachable without playing.",
+  "fix": "Add 'Draw the borders first' to §1: the sentence appears uncut, the reader taps between letters to lay survey lines, then 'Show GPT-4's borders' overlays the real chips and reports 'You drew N tokens; GPT-4 has 10.' A 'just show me' link skips it, and keyboard users toggle borders with the arrow keys and space. It replaces the two helper lines ('Hover, tap or use the arrow keys...' and '␣ marks a space... alternating shades...') as the first thing under the box; put the ␣ key in a small legend. Do this once only.",
+  "check": {
+   "id": "F157",
+   "verdict": "matter-of-taste",
+   "why": "It is a large new interaction with tap targets between letters that would be hard to hit on a phone, placed in front of the hook that now shows the answer at once; nothing measured says readers miss the surprise.",
+   "better_fix": "If a prediction step is wanted, ask only for a number ('how many tokens?') with the chips still reachable in one tap."
+  }
+ },
+ {
+  "id": "F158",
+  "by": "inspiration",
+  "section": "global",
+  "severity": "P2",
+  "kind": "interaction",
+  "problem": "The reader's own text never travels. What they type in §1 is forgotten, and §4 and §8 each open on their own box and default, so the practical question (what does my text cost?) has to be re-entered.",
+  "evidence": "Only CostCalculator.svelte (?cost=), TokenizerComparison.svelte (?text=) and RequestLedger use urlState; StrawberryHook.svelte:60 binds a local `prompt`. §8's box defaults to the three-language support message, not the reader's sentence.",
+  "fix": "Keep a shared 'last text you typed' store. Once the reader has edited any box, show one button next to the §4 and §8 boxes, 'Use your text from §1', which fills the box. Leave the curated defaults untouched for readers who never type. This adds no prose.",
+  "check": {
+   "id": "F158",
+   "verdict": "matter-of-taste",
+   "why": "StrawberryHook does keep a local prompt, but the section 1 box is a toy sentence, not the reader's workload, and the fix adds more buttons to sections already crowded with controls."
+  }
+ },
+ {
+  "id": "F160",
+  "by": "inspiration",
+  "section": "global",
+  "severity": "P2",
+  "kind": "new",
+  "problem": "A piece meant to be cited offers no way to cite it and no visible way to link to one figure.",
+  "evidence": "grep for 'cite this|bibtex|citation' in src/App.svelte and src/lib/Credits.svelte returns nothing; index.html has only og tags. Distill articles end with a citation block and give headings their own links. The shareable ?text= and ?cost= URLs exist, but I saw no control in the §4 or §8 text that tells the reader so.",
+  "fix": "Add a short 'Cite this atlas' block beside the credits (author, title, year, URL and a BibTeX entry with a copy button), and a small 'copy link' control on each section heading and on the §4 and §8 boxes that copies the URL with its query and hash.",
+  "check": {
+   "id": "F160",
+   "verdict": "confirmed",
+   "why": "grep finds no cite, BibTeX, clipboard or copy-link control in App.svelte, the components or index.html, and the h2 headings are plain text."
+  }
+ },
+ {
+  "id": "F161",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P1",
+  "kind": "bug",
+  "problem": "The footer says nothing you type leaves the browser, but typed text is copied into the query string (?text= in §4, ?cost= in §8). On reload, or when the link is opened or shared, that text goes to GitHub's servers and stays in browser history. A journalist can show this in one minute.",
+  "evidence": "Playwright on the running page: typing into the §4 textarea changed the URL to /token-atlas/?text=SECRET2. src/lib/TokenizerComparison.svelte:29 and CostCalculator.svelte:33 call syncTextParam; src/lib/urlState.ts:39-47 uses url.searchParams. Credits.svelte: 'nothing you type leaves it'.",
+  "fix": "Keep shareable state in the fragment, which browsers never send: #s=4&text=... (still read old ?text= links once, then strip them; adjust sharedLink.ts so anchors and state coexist). Better, write it only when the reader presses a 'Copy link to this text' button, with the note 'The link contains your text.'",
+  "check": {
+   "id": "F161",
+   "verdict": "confirmed",
+   "why": "Typing updates the URL to ?text=..., and it is worse than stated: without any reload, three lazy same-origin requests (cloud.meta.json, cloud.f32.bin, figures.json) carried the typed word in their Referer header.",
+   "better_fix": "Do not write the URL while typing. Offer a 'Copy link to this text' button that puts the text in the fragment, which is never sent in requests or Referer, and keep reading old ?text= links."
+  }
+ },
+ {
+  "id": "F162",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The link preview describes an older page: it names four tokenizers, although §4 now compares seven, including the current Gemma, Qwen and DeepSeek ones. Practical cost, the piece's lead, comes last.",
+  "evidence": "index.html og:description: 'Paste your own text and see how GPT-2, GPT-4, GPT-4o and Llama 3 split it, ...'. Rendered §4 heading: 'The same text, seven mapmakers'. README line 5 has the same four-model list.",
+  "fix": "Set description and og:description to: 'Paste your own text, see where seven tokenizers cut it, and price the request on current OpenAI, Anthropic and Google models. Free, in your browser, no signup.' Set twitter:description to the same text. Update the README's first paragraph to 'see how GPT-4o, Gemma 4, Qwen, DeepSeek and older models split it'.",
+  "check": {
+   "id": "F162",
+   "verdict": "confirmed",
+   "why": "index.html:22 og:description and the README's first paragraph name only GPT-2, GPT-4, GPT-4o and Llama 3, while §4 compares seven. The proposed wording is accurate, since the cost calculator has a paste box."
+  }
+ },
+ {
+  "id": "F163",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P2",
+  "kind": "fact",
+  "problem": "The deployed site redistributes third-party code, tokenizer vocabularies and fonts without their licence texts or copyright notices. The footer only refers to 'the repository's vocabulary licence notes', with no link.",
+  "evidence": "I built with VITE_BASE=/token-atlas/: dist holds only 404.html, icons, assets, cloud, imagery, index.html and og-card.png. A grep for MIT, Apache, OFL or @license text finds one match, the credits sentence 'Open Font License 1.1,'. gpt-tokenizer and llama3-tokenizer-js are MIT; the HF tokenizers library and the Gemma and Qwen files are Apache-2.0.",
+  "fix": "Generate public/third-party-licenses.txt: the MIT notices for gpt-tokenizer, llama3-tokenizer-js, Svelte and DeepSeek; the Apache-2.0 text once, with the Gemma, Qwen and @huggingface/tokenizers attributions; the OFL text with the three font copyrights; and the Meta Llama 3 and GPT-2 terms that apply (I did not check those). Link it in the footer: 'Licences for the bundled code, vocabularies and type.'",
+  "check": {
+   "id": "F163",
+   "verdict": "confirmed",
+   "why": "A grep of the existing dist/ and public/ finds no MIT permission text, Apache licence or OFL text, although the bundle ships those libraries, fonts and vocabularies. Credits.svelte cites 'the repository’s vocabulary licence notes' without linking them; a static licence file and a footer link add no page length."
+  }
+ },
+ {
+  "id": "F164",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "Printing or saving as PDF gives a broken document. There is no print stylesheet, sections not yet scrolled into view print as ellipses, and fixed buttons repeat over the text.",
+  "evidence": "A4 PDF of a freshly loaded page: 30 pages, 107 '…' placeholders (e.g. '… tokens', empty cost-table cells), 'Skip to content' 26 times, Contents button on page 1. grep finds no '@media print' under src/.",
+  "fix": "Add @media print: hide the skip link, Contents button, sliders and buttons; open the main text on white with page breaks kept off figures; on beforeprint, force every inView loader to run. If that is too much, print a one-line note in place of each unloaded widget: 'Interactive figure: see the web page.' and never '…'.",
+  "check": {
+   "id": "F164",
+   "verdict": "confirmed",
+   "why": "My A4 PDF of a fresh load is 30 pages with 26 'Skip to content' and 107 ellipses, and grep finds no @media print under src/."
+  }
+ },
+ {
+  "id": "F166",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P2",
+  "kind": "cut",
+  "problem": "The public repository, linked from the footer as the 'editorial record', also exposes internal agent working files: handoffs with local paths and host names, a compiled .pyc, a stray root script and TODO notes quoting the owner. A journalist who clicks through meets these first.",
+  "evidence": "gh repo view: visibility PUBLIC. Tracked: docs/handoffs/*.md (6), research/editorial/image-token-rules-2026-12-11/__pycache__/img_tokens.cpython-314.pyc, verify_tokens.py at root, TODO.md ('owner: \"please do 1., 2. ...\"'), .claude/agents/. A grep for /home/jsvoboda, pulsar and qwen-gateway hits handoffs, research files and the .pyc (6 path hits, 3 host hits).",
+  "fix": "git rm the .pyc and add __pycache__/ to .gitignore; delete docs/handoffs and move verify_tokens.py into scripts/; replace TODO.md with issues or remove it. Keep research/editorial (the claims ledger is an asset) with a short README saying what a reader will find. Deleting files leaves them in history; rewriting history is the owner's decision.",
+  "check": {
+   "id": "F166",
+   "verdict": "confirmed",
+   "why": "gh reports the repo PUBLIC; it tracks the .pyc, root verify_tokens.py, TODO.md with owner quotes, six handoffs and .claude/agents, and several of these contain local paths or host names.",
+   "better_fix": "git rm the .pyc and ignore __pycache__ now. Do not delete handoffs or TODO.md unasked: the owner's standing rule keeps handoffs and backlog in project docs, so put that choice to him."
+  }
+ },
+ {
+  "id": "F167",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P3",
+  "kind": "new",
+  "problem": "Nothing helps someone cite the piece or lets a search engine identify its author and date: no author meta, no structured data, no CITATION file.",
+  "evidence": "index.html head has no meta author, article:published_time or application/ld+json; git ls-files has no CITATION.cff. The page byline reads 'By Jaromír Svoboda and Claude · December 2026'.",
+  "fix": "Add <meta name=\"author\" content=\"Jaromír Svoboda\">, article:published_time and article:modified_time, and a JSON-LD Article (headline, author, datePublished, dateModified, image og-card.png, url). Add CITATION.cff and one footer line: 'Cite as: Svoboda, J. (2026). Token Atlas. https://jaromirsvoboda.github.io/token-atlas/'.",
+  "check": {
+   "id": "F167",
+   "verdict": "confirmed",
+   "why": "index.html has og tags but no meta author, article dates or JSON-LD, and no CITATION.cff is tracked.",
+   "better_fix": "Do the visible 'Cite as' block once with F160; this item adds only the metadata and CITATION.cff."
+  }
+ },
+ {
+  "id": "F168",
+  "by": "share-seo",
+  "section": "global",
+  "severity": "P3",
+  "kind": "new",
+  "problem": "The requested password-protected version history needs care before launch: on a static site with a public repository a password check in JavaScript hides nothing, and old drafts with since-corrected claims could be read or quoted. I did not inspect the versions builder's implementation.",
+  "evidence": "Deploy is static GitHub Pages from a PUBLIC repo (.github/workflows/deploy.yml, gh repo view).",
+  "fix": "Either encrypt the version snapshots with a key derived from the password (WebCrypto PBKDF2 and AES-GCM), keeping plaintext out of the repo, or serve them only from a local or private build. Mark them noindex and label each 'superseded draft'.",
+  "check": {
+   "id": "F168",
+   "verdict": "confirmed",
+   "why": "In the pass-13-revisions worktree the change log is already sealed (PBKDF2 600k, AES-GCM), but buildVersions.ts publishes old pages in plaintext at dist/versions/<id>/ with only noindex.",
+   "better_fix": "Encrypting the snapshots gains little while the repo history is public. Add a visible 'superseded draft, facts may since have been corrected' banner to each old version, and tell the owner the password protects only the log, not the old pages."
+  }
+ },
+ {
+  "id": "F169",
+  "by": "codex-technical",
+  "section": "8",
+  "severity": "P1",
+  "kind": "bug",
+  "problem": "The chat meter overstates what caching saves on Gemini 4. It assumes a warm cache covers the whole previous prompt, but Google says Gemini 4 always bills at least the last 2,050 tokens at the full input rate, and caches the full previous request only if the new turn adds 2,050 tokens or more. The default turn adds 1,000.",
+  "evidence": "https://aistudio.google.com/docs/caching.md?generate-content=true, line 44: \"Gemini 4 always processes at least the last 2,050 tokens of every request at the standard input rate... For smaller additions, Gemini reprocesses the last 2,050 tokens of the previous request\". src/lib/chatCost.ts turnCost prices prompt(t-1) at cachedInputPerM. My script at the defaults (Neon, S=1000, U=300, R=700, 40 turns) gives $0.679 as the page computes it and about $0.89 with the rule applied, 31% higher.",
+  "fix": "In chatCost.turnCost, for Gemini 4 models use cached = min(prompt(t-1), prompt(t) - 2050) when U+R < 2050, and bill the rest at input price. Apply the same cap in cacheEstimate. Add a test with Google's rule.",
+  "check": {
+   "id": "F169",
+   "verdict": "confirmed",
+   "why": "Google's caching doc says smaller additions reprocess the last 2,050 tokens of the previous request. The proposed formula min(prompt(t-1), prompt(t)-2050) gives $0.787 in my script, not the $0.89 that rule implies; the page gives $0.679. The same doc announces 1.25x Gemini 4 cache writes from 2027-01-12.",
+   "better_fix": "When U+R < 2050 use cached = max(0, prompt(t-1) - 2050) and bill the rest at input price. In cacheEstimate cap the cached prefix at min(prefix, prefix+unique-2050). Also record the 2027-01-12 write surcharge as a pending change."
+  }
+ },
+ {
+  "id": "F170",
+  "by": "codex-technical",
+  "section": "8",
+  "severity": "P1",
+  "kind": "fact",
+  "problem": "From 12 January 2027, three weeks away, cache writes on every Gemini 4 model cost 1.25x the input rate. The page has no Gemini write price and no dated change for it, so its caching figures and write-price reference will be wrong in three weeks.",
+  "evidence": "https://aistudio.google.com/docs/caching.md: \"Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate... a default minimum 5-minute TTL\". src/lib/data/pricing.ts Gemini 4 rows have no cacheWritePerM, and a grep of src for 'January 12' and '2027-01-12' finds nothing.",
+  "fix": "Extend priceChange to carry cacheWritePerM. Add {from:'2027-01-12', cacheWritePerM: 1.25 x input} to the three Gemini 4 rows. Update the write-price line in the reference panel and the chat meter's cache-lifetime sentence, naming the 5-minute Gemini TTL from that date.",
+  "check": {
+   "id": "F170",
+   "verdict": "confirmed",
+   "why": "Google's caching page: 'Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x'; the Gemini rows have no write price and CostReference.svelte says nothing about it.",
+   "better_fix": "Do not put this into priceChange: it requires input/output rates, so CostCalculator.svelte:191 would print a false 'rises to' the same price, and livePricing would freeze the three rows out of live refresh. Either add a separate dated cache-write field used by chatCost.ts:43, or at minimum change the Google Writing cell to '1.25x input on Gemini 4 from 2027-01-12, not yet in our estimates' and add the 5-minute TTL to the lifetimes list. ChatMeter has no cache-lifetime sentence to update."
+  }
+ },
+ {
+  "id": "F173",
+  "by": "codex-technical",
+  "section": "6",
+  "severity": "P2",
+  "kind": "bug",
+  "problem": "The glitch specimens are displayed without their leading space, next to the GPT-2 ID that belongs to the spaced string. A reader who types the displayed name into the comparison gets two or more other tokens and concludes the page is wrong.",
+  "evidence": "glitchTokens.ts: string ' SolidGoldMagikarp' but display 'SolidGoldMagikarp' (the same for petertodd, TheNitromeFan, davidjl, externalToEVA and RandomRedditor). r50k gives 'SolidGoldMagikarp' = 46933,42202 and ' SolidGoldMagikarp' = 43453. text.txt:370 reads 'SolidGoldMagikarp · GPT-2 ID 43453', while line 378 of the same section reads '␣SolidGoldMagikarp'.",
+  "fix": "Use the ␣ form in display for the six spaced specimens on the cards, detail heading and picker buttons, matching the notation already used in the neighbor list.",
+  "check": {
+   "id": "F173",
+   "verdict": "confirmed",
+   "why": "glitchTokens.ts has string ' SolidGoldMagikarp' with display 'SolidGoldMagikarp' (likewise five others); the rendered card and heading put ID 43453 beside the unspaced name with no note about the space."
+  }
+ },
+ {
+  "id": "F174",
+  "by": "codex-technical",
+  "section": "7",
+  "severity": "P3",
+  "kind": "fact",
+  "problem": "'Normalize yours before you count or send it' is stated as universal advice, but NFC can increase the token count.",
+  "evidence": "MultilingualTax.svelte tax-nfc paragraph (text.txt:741). Measured with o200k: decomposed 'ni\\u030c ha\\u030co' is 5 tokens and its NFC form is 6. The Vietnamese gain (112 to 50) does not generalise to every input.",
+  "fix": "Replace the last two sentences with: \"Every passage here is normalized to NFC. On your own text, count both forms before you choose.\"",
+  "check": {
+   "id": "F174",
+   "verdict": "confirmed",
+   "why": "Measured with o200k: decomposed 'nǐ hǎo' is 5 tokens and 6 after NFC, and Hindi क़िला goes from 2 to 3 (NFC decomposes U+0958). NFC usually saves tokens but not always, so the replacement is correct and no longer than the original."
+  }
+ },
+ {
+  "id": "F175",
+  "by": "codex-technical",
+  "section": "4",
+  "severity": "P3",
+  "kind": "bug",
+  "problem": "The comparison treats typed special-token strings inconsistently. The GPT tokenizers encode them as ordinary characters, while other paths recognise them as one control token, so the same input differs sevenfold for a reason the page never gives.",
+  "evidence": "tokenize.ts passes disallowedSpecial: empty only on the tiktoken path, under the comment 'Text a reader types is never a control sequence'. My script: '<|eot_id|>' is 1 token (128009) in llama3-tokenizer-js and 7 in o200k. Codex reports the same for Qwen <|endoftext|> and Gemma <bos>; I did not rerun those two.",
+  "fix": "Encode typed text as ordinary text on every path (split on special strings, or disable special-token matching in the Llama and HF encoders), with one test per tokenizer.",
+  "check": {
+   "id": "F175",
+   "verdict": "confirmed",
+   "why": "In node, '<|eot_id|>' (Llama), '<bos>' (Gemma), '<|endoftext|>' (Qwen) and DeepSeek's BOS each encode to 1 token, unlike the plain-text GPT path.",
+   "better_fix": "Verified in node: pass specialTokenRegex: /(?!)/g to llama.encode (7 tokens), and build the HF tokenizers with added_tokens filtered to drop special:true (Gemma 3, Qwen 7, DeepSeek 12; 'Hello world 123' unchanged)."
+  }
+ }
+]

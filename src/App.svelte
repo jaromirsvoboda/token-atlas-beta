@@ -14,7 +14,6 @@
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
   import RequestLedger from './lib/RequestLedger.svelte'
-  import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import CostReference from './lib/CostReference.svelte'
   import ImageTokens from './lib/ImageTokens.svelte'
@@ -24,7 +23,6 @@
   import { O200K_BAND } from './lib/taxStats'
   import { priceSpread } from './lib/data/pricing'
   import { livePriceRows } from './lib/data/livePrices.svelte'
-  import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
   import Plate from './lib/Plate.svelte'
   import Credits from './lib/Credits.svelte'
@@ -244,7 +242,6 @@
       <CostCalculator />
       <RequestLedger />
       <ImageTokens />
-      <StructuredTax />
       <FormatCost />
       <CachingSimulator />
       <ChatMeter />
@@ -264,7 +261,6 @@
         >).
       </p>
       <FrontierTimeline />
-      <ByteVsSubword />
     </section>
 
     <section id="field-guide" data-testid="section-field-guide">
