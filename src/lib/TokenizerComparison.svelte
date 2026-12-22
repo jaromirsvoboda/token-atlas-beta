@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import SectionRef from './SectionRef.svelte'
   import TokenizedTextComponent from './TokenizedText.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import Announce from './Announce.svelte'
   import CopyTextLink from './CopyTextLink.svelte'
-  import { countTokens, type EncodingName, type Token } from './tokenize'
+  import { countTokens, isEncodingLoaded, type EncodingName, type Token } from './tokenize'
+  import { COMPARE_PRESETS as PRESETS } from './data/defaultTexts'
+  import { downloadBytes, formatMegabytes, pendingVocabularies } from './loadState.svelte'
+  import { intent, preloadOnScreen } from './intent'
   import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
   import { sharedPin } from './sharedPin.svelte'
@@ -16,14 +20,6 @@
     TokenizedText = TokenizedTextComponent
   }, 'text'))
 
-  const PRESETS = [
-    { name: 'Three languages', text: '¿Cómo cancelo mi suscripción? 購読を解約したい。Отменить подписку 🙏' },
-    { name: 'Python code', text: 'def normalize(name):\n    if name == "":\n        return None\n    return name.strip().lower()' },
-    { name: 'IDs and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
-    { name: 'Emoji sequences', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },
-    { name: 'Strawberry', text: 'How many R’s are in the word strawberry?' },
-    { name: 'JSON', text: '{"user_id":42,"active":true,"tags":["atlas","tokens"],"note":"hello world"}' },
-  ] as const
   const DEFAULT = PRESETS[0].text
   // Seeded from a shared link; CopyTextLink writes one only on request.
   let text = $state(readTextParam('text') ?? DEFAULT)
@@ -51,6 +47,7 @@
     { id: 'cl100k', label: 'GPT-4', group: 'earlier' },
     { id: 'llama3', label: 'Llama 3', group: 'earlier' },
   ]
+  const ORDER = COLUMNS.map((c) => c.id) // o200k first
   const GROUPS: { id: Group; label: string }[] = [
     { id: 'today', label: 'In use today' },
     { id: 'earlier', label: 'Earlier generations' },
@@ -65,6 +62,10 @@
     const current = text
     let cancelled = false
     for (const col of COLUMNS) {
+      if (!isEncodingLoaded(col.id, current)) {
+        const { [col.id]: _old, ...rest } = untrack(() => counts)
+        counts = rest
+      }
       countTokens(current, col.id).then(
         (n) => {
           if (cancelled) return
@@ -110,7 +111,26 @@
   // The bars under the text box: each tokenizer's count against the largest.
   // All seven rows are there from the start ("…" until a tokenizer answers),
   // so the chips below do not jump as the counts arrive.
-  const barMax = $derived(Math.max(1, ...COLUMNS.map((c) => counts[c.id] ?? 0)))
+  // While a table is still on its way the bars keep the last full scale, so
+  // the ones already drawn do not move as each further column arrives.
+  const arrivedMax = $derived(Math.max(1, ...COLUMNS.map((c) => counts[c.id] ?? 0)))
+  let fullMax = 1
+  const barMax = $derived.by(() => {
+    if (COLUMNS.some((c) => counts[c.id] === undefined)) return Math.max(fullMax, arrivedMax)
+    return (fullMax = arrivedMax)
+  })
+
+  // One announcement for all the downloads an edit sets off.
+  const waitingBytes = $derived(
+    COLUMNS.filter((c) => counts[c.id] === undefined && pendingVocabularies.has(c.id))
+      .reduce((sum, c) => sum + downloadBytes(c.id), 0),
+  )
+  let announced = $state('')
+  $effect(() => {
+    if (!waitingBytes) announced = ''
+    else if (!untrack(() => announced))
+      announced = `Loading the tokenizers for your text, ${formatMegabytes(waitingBytes)}, once`
+  })
   const barsLabel = $derived(
     COLUMNS.map((c) => {
       const n = counts[c.id]
@@ -150,14 +170,14 @@
 </script>
 
 <div class="compare">
-  <div class="presets" role="group" aria-label="Example texts">
+  <div class="presets" role="group" aria-label="Example texts" use:intent={ORDER}>
     {#each PRESETS as preset (preset.name)}
       <button type="button" aria-pressed={text === preset.text} data-testid={`preset-${preset.name}`} onclick={() => (text = preset.text)}>{preset.name}</button>
     {/each}
   </div>
   <label class="field">
     <span class="label">Type some text to compare how the tokenizers split it.</span>
-    <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
+    <textarea data-testid="compare-input" rows="2" bind:value={text} use:intent={ORDER} use:preloadOnScreen={'o200k'}></textarea>
   </label>
   {#if text !== ''}
     <figure class="bars" data-testid="compare-bars">
@@ -210,6 +230,7 @@
           inspector={false}
           label={col.label}
           {pin}
+          quiet
           onhover={(t) => (active = t)}
         />
       </div>
@@ -218,6 +239,7 @@
   {/each}
   <TokenInspector token={active} />
   <Announce text={spoken} />
+  <span class="sr-only" aria-live="polite" aria-atomic="true" data-testid="compare-loading">{announced}</span>
   <p class="legend muted">
     Byte fragments (<SectionRef n={2} />) are drawn as hatched
     <span class="chip-demo">◌</span> segments under the character they spell.
@@ -361,6 +383,10 @@
   }
   .bars {
     margin: 0.5rem 0 0.6rem;
+  }
+  /* Room for the summary while it waits for the last count. */
+  .bars figcaption {
+    min-height: 2.8em;
   }
   .bar-row {
     display: grid;

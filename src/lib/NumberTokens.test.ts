@@ -175,7 +175,8 @@ describe('NumberTokens (§ arithmetic)', () => {
     await fireEvent.input(getByTestId('number-input'), { target: { value: '12' } })
     await waitFor(
       () => expect(status()).toBe('GPT-4o/GPT-5 1 token, Gemma 4 2 tokens, Qwen 3.5+ 2 tokens, DeepSeek V4 1 token, GPT-2 1 token, GPT-4 1 token, Llama 3 1 token'),
-      { timeout: 4000 },
+      // The first typed number is what brings the seven vocabularies in.
+      { timeout: 25000 },
     )
-  }, 30000)
+  }, 60000)
 })

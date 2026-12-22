@@ -26,6 +26,7 @@
     "test:ui": "vitest --ui",
     "gen:bpe": "node --experimental-strip-types scripts/genBpe.ts",
     "gen:udhr": "node --experimental-strip-types scripts/genUdhr.ts",
+    "gen:baked": "node --experimental-strip-types scripts/genBaked.ts",
     "gen:tokenizers": "python3 scripts/genTokenizers.py"
   },
   "devDependencies": {

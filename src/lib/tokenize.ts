@@ -2,6 +2,9 @@
 // open tokenizer lookup tables. NO API calls — tokenizers are not models;
 // this is a pure local function (see DESIGN.md §2).
 //
+// Precomputed: the page's own default texts are answered from data/baked (see
+// baked.ts), so a reader who types nothing downloads no tokenizer.
+//
 // Lazy-loaded: each tokenizer's tables are pulled in via dynamic import() the
 // first time it is used, so Vite code-splits them into separate chunks and the
 // initial page load only pays for the encodings it touches (cached after load).
@@ -23,6 +26,8 @@ import {
   type TokenizerRequest,
   type TokenizerSpec,
 } from './hfCore'
+import { bakedCount, bakedEntries, bakedTokens, hasBaked } from './baked'
+import { pendingVocabularies } from './loadState.svelte'
 export { gunzipIfNeeded } from './hfCore'
 
 /**
@@ -155,16 +160,50 @@ async function inWorker(name: EncodingName): Promise<Loaded> {
 const cache = new Map<EncodingName, Loaded>()
 const inflight = new Map<EncodingName, Promise<Loaded>>()
 
+// The o200k table goes first and alone, so the count the reader is likeliest to
+// look at has the connection to itself. Everything else waits until it is built
+// and then loads together: the small tables finish first by their size.
+let firstQueued: (() => Promise<unknown>) | undefined
+let firstRunning = false
+const held: (() => void)[] = []
+
+function release() {
+  if (firstQueued) {
+    const start = firstQueued
+    firstQueued = undefined
+    firstRunning = true
+    start().finally(() => {
+      firstRunning = false
+      // After the callers waiting on it have sent their text to it.
+      setTimeout(release)
+    })
+  } else if (!firstRunning) {
+    for (const start of held.splice(0)) start()
+  }
+}
+
+function inOrder(name: EncodingName, load: () => Promise<Loaded>): Promise<Loaded> {
+  return new Promise<Loaded>((resolve, reject) => {
+    const start = () => load().then(resolve, reject)
+    if (name === 'o200k') firstQueued = start
+    else held.push(start)
+    // Not at once: everything one action asks for is queued before any starts.
+    setTimeout(release)
+  })
+}
+
 function ensure(name: EncodingName): Promise<Loaded> {
   const cached = cache.get(name)
   if (cached) return Promise.resolve(cached)
   let pending = inflight.get(name)
   if (!pending) {
-    pending = (typeof Worker === 'undefined' ? inThread(name) : inWorker(name)).then((loaded) => {
+    pendingVocabularies.add(name)
+    pending = inOrder(name, () => (typeof Worker === 'undefined' ? inThread(name) : inWorker(name))).then((loaded) => {
       cache.set(name, loaded)
       return loaded
     }).finally(() => {
       inflight.delete(name)
+      pendingVocabularies.delete(name)
     })
     inflight.set(name, pending)
   }
@@ -176,9 +215,16 @@ export function loadEncoding(name: EncodingName): Promise<void> {
   return ensure(name).then(() => undefined)
 }
 
-/** Whether a tokenizer's tables are already loaded (a call would be instant). */
-export function isEncodingLoaded(name: EncodingName): boolean {
-  return cache.has(name)
+/** Whether a tokenizer's tables are already loaded, or the answer for `text`
+ *  is in memory without them (a call would be instant). */
+export function isEncodingLoaded(name: EncodingName, text?: string): boolean {
+  return cache.has(name) || (text !== undefined && hasBaked(name, text))
+}
+
+/** Start the download a figure's input will need, when the reader reaches for
+ *  it. A failure is left to the call that needs the tokenizer. */
+export function preload(...names: EncodingName[]): void {
+  for (const name of names) loadEncoding(name).catch(() => {})
 }
 
 export interface Token {
@@ -198,8 +244,8 @@ export async function tokenize(
   text: string,
   encoding: EncodingName,
 ): Promise<Token[]> {
-  const loaded = await ensure(encoding)
-  const { ids, bytes: all } = await loaded.encode(text)
+  const baked = cache.has(encoding) ? undefined : await bakedTokens(encoding, text)
+  const { ids, bytes: all } = baked ?? (await (await ensure(encoding)).encode(text))
   const decoder = new TextDecoder('utf-8', { fatal: true })
   return ids.map((id, i) => {
     const bytes = all[i]
@@ -218,7 +264,8 @@ export async function countTokens(
   text: string,
   encoding: EncodingName,
 ): Promise<number> {
-  return (await ensure(encoding)).count(text)
+  const baked = cache.has(encoding) ? undefined : await bakedCount(encoding, text)
+  return baked ?? (await ensure(encoding)).count(text)
 }
 
 /**
@@ -227,6 +274,7 @@ export async function countTokens(
  */
 export async function tokenTexts(ids: number[], encoding: EncodingName): Promise<string[]> {
   const decoder = new TextDecoder()
-  const all = await (await ensure(encoding)).bytes(ids)
+  const baked = cache.has(encoding) ? undefined : await bakedEntries(encoding, ids)
+  const all = baked ?? (await (await ensure(encoding)).bytes(ids))
   return all.map((bytes) => decoder.decode(Uint8Array.from(bytes)))
 }

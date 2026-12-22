@@ -291,6 +291,9 @@ describe('RequestLedger: the month and what would cut it', () => {
 
   it('labels a Gemini row with the tokenizer it is counted with', async () => {
     const { getByTestId, container } = await ready()
+    // A typed message: no precomputed count, so Gemma 4's table has to load.
+    window.dispatchEvent(new CustomEvent('atlas-cost-text', { detail: 'typed by a reader, over and over' }))
+    await waitFor(() => expect(getByTestId('ledger-user-tokens').textContent).toMatch(/^[1-9]/))
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gemini-4-neon' } })
     expect(container.textContent).toContain('User message (Gemma 4 estimate)')
     // The o200k count must not stand under the Gemma label while it loads.

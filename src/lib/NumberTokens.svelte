@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { tokenize, type EncodingName, type Token } from './tokenize'
+  import { untrack } from 'svelte'
+  import { isEncodingLoaded, tokenize, type EncodingName, type Token } from './tokenize'
+  import { intent } from './intent'
+  import { NUMBER_DEFAULT, withCommas } from './data/defaultTexts'
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import { whenSectionNear } from './inView'
@@ -11,7 +14,7 @@
   $effect(() => whenSectionNear('comparison', () => (visible = true)))
 
   // §4: how tokenizers chop numbers, and why it hurts arithmetic.
-  let raw = $state('1234567')
+  let raw = $state(NUMBER_DEFAULT)
   let commas = $state(false)
 
   // Pure-digit guard; thousands separators inserted right-to-left.
@@ -22,7 +25,7 @@
       .join(', '),
   )
   const shown = $derived(
-    commas ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : digits,
+    commas ? withCommas(digits) : digits,
   )
 
   // The §4 order: tokenizers in use today, then earlier generations.
@@ -47,6 +50,10 @@
     // Each row fills in as soon as its own tokenizer answers (Gemma 4's takes
     // seconds to load), and one blocked chunk leaves the other rows intact.
     for (const e of ENCODINGS) {
+      if (!isEncodingLoaded(e.id, t)) {
+        const { [e.id]: _old, ...rest } = untrack(() => groups)
+        groups = rest
+      }
       tokenize(t, e.id).then(
         (tokens) => {
           if (cancelled) return
@@ -97,7 +104,7 @@
   </p>
 
   <div class="controls">
-    <input data-testid="number-input" inputmode="numeric" aria-label="Digits to tokenize" placeholder="Type digits (0-9)" bind:value={raw} />
+    <input data-testid="number-input" inputmode="numeric" aria-label="Digits to tokenize" placeholder="Type digits (0-9)" bind:value={raw} use:intent={ENCODINGS.map((e) => e.id)} />
     {#if ignored}<small data-testid="number-ignored">Ignored characters: {ignored}</small>{/if}
     <label class="toggle">
       <input type="checkbox" data-testid="commas-toggle" bind:checked={commas} />

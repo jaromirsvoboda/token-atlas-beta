@@ -1,6 +1,10 @@
 <script lang="ts">
   import { clampCount, estimateCost, formatUsd, type CostEstimate } from './cost'
   import { readTextParam } from './urlState'
+  import { COST_DEFAULT } from './data/defaultTexts'
+  import { isEncodingLoaded } from './tokenize'
+  import { intent } from './intent'
+  import { untrack } from 'svelte'
   import Announce from './Announce.svelte'
   import CopyTextLink from './CopyTextLink.svelte'
   import { bill } from './billState.svelte'
@@ -31,7 +35,7 @@
   // older cl100k each chop it into a different number of tokens, so the count
   // column actually varies. (Plain English would read as ~the same count for
   // every model, since most share o200k.)
-  const DEFAULT = '¿Cómo cancelo mi suscripción? 購読を解約したい。Спасибо! 🙏'
+  const DEFAULT = COST_DEFAULT
   // A shared link seeds the text; CopyTextLink builds one on request.
   let text = $state(readTextParam('cost') ?? DEFAULT)
   // The reply length is shared with the other §8 figures (billState). "Custom"
@@ -121,6 +125,11 @@
     const atRates = rows.map(priced) // tracks liveOverlay
     let cancelled = false
     for (const m of atRates) {
+      // Another text whose tokenizer is still on its way: no old numbers under it.
+      if (!isEncodingLoaded(m.encoding, current)) {
+        const { [m.id]: _old, ...rest } = untrack(() => estimates)
+        estimates = rest
+      }
       estimateCost(current, m, output).then(
         (e) => {
           if (cancelled) return
@@ -197,7 +206,7 @@
 
   <label class="field">
     <span class="label">Text to send:</span>
-    <textarea data-testid="cost-input" rows="3" bind:value={text}></textarea>
+    <textarea data-testid="cost-input" rows="3" bind:value={text} use:intent={[...new Set(rows.map((m) => m.encoding))]}></textarea>
   </label>
   <CopyTextLink param="cost" section="cost" value={text} />
 

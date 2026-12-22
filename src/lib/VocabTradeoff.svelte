@@ -1,6 +1,7 @@
 <script lang="ts">
   import SectionRef from './SectionRef.svelte'
   import { countTokens, type EncodingName } from './tokenize'
+  import { FERTILITY_SAMPLES } from './data/defaultTexts'
   import { whenSectionNear } from './inView'
 
   let visible = $state(false)
@@ -16,14 +17,8 @@
     { id: 'o200k', label: 'GPT-4o (o200k)', vocab: 200_019 },
   ]
 
-  const SAMPLES: Record<string, string> = {
-    English: 'All human beings are born free and equal in dignity and rights.',
-    German: 'Alle Menschen sind frei und gleich an Würde und Rechten geboren.',
-    Arabic: 'يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق.',
-    Korean: '모든 인간은 태어날 때부터 자유로우며 그 존엄과 권리에 있어 동등하다.',
-  }
   let sampleKey = $state('Korean') // non-English shows the effect most clearly
-  const sample = $derived(SAMPLES[sampleKey])
+  const sample = $derived(FERTILITY_SAMPLES[sampleKey])
   const words = $derived(sample.trim().split(/\s+/).filter(Boolean).length)
 
   // Real models to put the vocabularies in (ledger C-156). Widths and totals
@@ -197,7 +192,7 @@
       <figure class="fig" data-testid="fert-fig">
         <div class="samples" role="group" aria-label="Sample text">
           <span aria-hidden="true">Sample:</span>
-          {#each Object.keys(SAMPLES) as k (k)}
+          {#each Object.keys(FERTILITY_SAMPLES) as k (k)}
             <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
           {/each}
         </div>

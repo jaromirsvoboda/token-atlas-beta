@@ -2,14 +2,13 @@
   import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
   import { isEncodingLoaded, tokenize, type Token } from './tokenize'
+  import { intent } from './intent'
+  import { STRAWBERRY_PROMPT } from './data/defaultTexts'
 
-  // The famous prompt. "strawberry" appears mid-sentence (preceded by a
-  // space) so it is the single cl100k token #73700 — see DESIGN.md §1.
-  const DEFAULT_PROMPT = 'How many R’s are in the word strawberry?'
+  let prompt = $state(STRAWBERRY_PROMPT)
 
-  let prompt = $state(DEFAULT_PROMPT)
-
-  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change.
+  // Tokenizing is async (the default prompt is precomputed, typed text loads
+  // cl100k); recompute on prompt change.
   // Until the tokens are known (`ready`), and if the tokenizer fails to
   // load, no callout shows: it would describe the previous prompt or claim
   // a split nobody has computed. The chip row below says which it is.
@@ -18,7 +17,7 @@
   $effect(() => {
     const current = prompt
     let cancelled = false
-    if (!isEncodingLoaded('cl100k')) {
+    if (!isEncodingLoaded('cl100k', current)) {
       tokens = []
       ready = false
     }
@@ -57,7 +56,7 @@
 <section class="hook">
   <label class="field">
     <span class="label">Type a prompt. This is how GPT-4’s tokenizer cuts it, one chip per token:</span>
-    <textarea data-testid="prompt-input" rows="2" bind:value={prompt}></textarea>
+    <textarea data-testid="prompt-input" rows="2" bind:value={prompt} use:intent={['cl100k']}></textarea>
   </label>
 
   <div class="display">

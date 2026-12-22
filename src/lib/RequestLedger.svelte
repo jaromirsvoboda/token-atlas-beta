@@ -1,5 +1,6 @@
 <script lang="ts">
   import { countTokens, isEncodingLoaded } from './tokenize'
+  import { COST_DEFAULT } from './data/defaultTexts'
   import { MAX_COUNT, cacheEstimate, clampCount, formatUsd } from './cost'
   import { bill, billModel } from './billState.svelte'
   import { countLabel, priceAt, pricesOn, todayIso } from './data/pricing'
@@ -7,7 +8,7 @@
   import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
 
-  const DEFAULT = '¿Cómo cancelo mi suscripción? 購読を解約したい。Спасибо! 🙏'
+  const DEFAULT = COST_DEFAULT
   let message = $state(readTextParam('cost') ?? DEFAULT)
   let system = $state(800)
   let tools = $state(1200)
@@ -48,7 +49,7 @@
     let cancelled = false
     // A tokenizer that still has to load must not leave the old count beside
     // the new model's name.
-    if (!isEncodingLoaded(encoding)) { userTokens = null; userFailed = false }
+    if (!isEncodingLoaded(encoding, current)) { userTokens = null; userFailed = false }
     countTokens(current, encoding).then(
       n => { if (!cancelled) { userTokens = n; userFailed = false } },
       () => { if (!cancelled) { userTokens = null; userFailed = true } },

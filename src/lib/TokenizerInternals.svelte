@@ -3,7 +3,9 @@
   import TokenizedTextComponent from './TokenizedText.svelte'
   import { whenSectionNear } from './inView'
   import TokenInspector from './TokenInspector.svelte'
-  import { countTokens, type Token } from './tokenize'
+  import { countTokens, isEncodingLoaded, type Token } from './tokenize'
+  import { intent } from './intent'
+  import { INTERNALS_DEFAULT } from './data/defaultTexts'
   import { sharedPin } from './sharedPin.svelte'
   import PatternFigure from './PatternFigure.svelte'
   import WholeVsPieces from './WholeVsPieces.svelte'
@@ -25,7 +27,7 @@
   // Default: a short multilingual string (Cyrillic word + emoji + CJK) chosen
   // because it makes the mechanism vivid — cl100k falls back to raw bytes where
   // o200k has whole tokens.
-  let text = $state('Спасибо! 🙏 購読を解約')
+  let text = $state(INTERNALS_DEFAULT)
 
   // One shared inspector strip for both splits (see TokenizedText), and
   // so one pin across them.
@@ -43,6 +45,8 @@
     if (!visible) return
     const t = text
     let cancelled = false
+    if (!isEncodingLoaded('cl100k', t)) clCount = null
+    if (!isEncodingLoaded('o200k', t)) oCount = null
     Promise.allSettled([countTokens(t, 'cl100k'), countTokens(t, 'o200k')]).then(([cl, o]) => {
       if (cancelled) return
       clCount = cl.status === 'fulfilled' ? cl.value : null
@@ -64,7 +68,7 @@
 
   <label class="field">
     <span class="sr-only">Text to tokenize</span>
-    <textarea data-testid="internals-input" rows="2" bind:value={text}></textarea>
+    <textarea data-testid="internals-input" rows="2" bind:value={text} use:intent={['o200k', 'cl100k']}></textarea>
   </label>
 
   <div class="split">

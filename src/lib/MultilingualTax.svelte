@@ -13,6 +13,7 @@
     type LangStats,
   } from './taxStats'
   import { UDHR_ARTICLE1 } from './data/udhr'
+  import { PASSAGE_ENCODINGS } from './data/defaultTexts'
   import NfcFigure from './NfcFigure.svelte'
   // Scripts where one character is a syllable or a word (Han, kana, Hangul,
   // Ethiopic): characters per token would not compare with English there.
@@ -35,14 +36,15 @@
   // The three GPT generations, then three tokenizers of models in use today
   // from other labs. Only the GPT generations become marks: they carry the
   // section's story of a shrinking gap, and six glyphs a row would bury it.
-  const ENCODINGS: { id: EncodingName; label: string; mark: boolean }[] = [
-    { id: 'gpt2', label: 'GPT-2 (2019)', mark: true },
-    { id: 'cl100k', label: 'GPT-4 (2023)', mark: true },
-    { id: 'o200k', label: 'GPT-4o/GPT-5 (since 2024)', mark: true },
-    { id: 'gemma4', label: 'Gemma 4 (2026)', mark: false },
-    { id: 'qwen35', label: 'Qwen 3.5+ (2026)', mark: false },
-    { id: 'deepseek4', label: 'DeepSeek V4 (2026)', mark: false },
-  ]
+  const LABELS: Record<(typeof PASSAGE_ENCODINGS)[number], { label: string; mark: boolean }> = {
+    gpt2: { label: 'GPT-2 (2019)', mark: true },
+    cl100k: { label: 'GPT-4 (2023)', mark: true },
+    o200k: { label: 'GPT-4o/GPT-5 (since 2024)', mark: true },
+    gemma4: { label: 'Gemma 4 (2026)', mark: false },
+    qwen35: { label: 'Qwen 3.5+ (2026)', mark: false },
+    deepseek4: { label: 'DeepSeek V4 (2026)', mark: false },
+  }
+  const ENCODINGS: { id: EncodingName; label: string; mark: boolean }[] = PASSAGE_ENCODINGS.map((id) => ({ id, ...LABELS[id] }))
 
   // Each language's ratio vs English, per tokenizer. The selected tokenizer
   // loads first (its ratios rank the rows and size the bars); the other GPT

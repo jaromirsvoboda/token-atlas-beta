@@ -1,30 +1,11 @@
 <script lang="ts" module>
-  // The opening words of the shipped (NFC) Vietnamese passage, and the same
-  // words with each tone mark split off as its own character, as the
-  // Unicode UDHR project stores it. Applied to the whole shipped passage,
-  // `splitTones` reproduces the upstream text byte for byte (checked
-  // 2026-12-09 against udhr.json before 7f04dd8: 112 vs 50 o200k tokens).
-  const TONE = /[\u0300\u0301\u0303\u0309\u0323]/g
-  export function splitTones(s: string): string {
-    return [...s]
-      .map((c) => {
-        const d = c.normalize('NFD')
-        const tones = (d.match(TONE) ?? []).join('')
-        return d.replace(TONE, '').normalize('NFC') + tones
-      })
-      .join('')
-  }
+  export { splitTones } from './data/defaultTexts'
 </script>
 
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
-  import { UDHR_ARTICLE1 } from './data/udhr'
-
-  const vi = UDHR_ARTICLE1.find((l) => l.code === 'vi')?.text ?? ''
-  // Ten words keep both rows short enough for a phone.
-  const nfc = vi.split(' ').slice(0, 10).join(' ')
-  const stored = splitTones(nfc)
+  import { NFC_STORED as stored, NFC_TEXT as nfc } from './data/defaultTexts'
 
   let counts = $state<[number, number] | null>(null)
   $effect(() => {

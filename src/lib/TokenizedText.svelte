@@ -7,6 +7,7 @@
 <script lang="ts">
   import { isEncodingLoaded, tokenize, type EncodingName, type Token } from './tokenize'
   import TokenChips from './TokenChips.svelte'
+  import { TOKENIZER_NAMES, downloadSize, pendingVocabularies } from './loadState.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import type { SharedPin } from './sharedPin.svelte'
 
@@ -24,6 +25,7 @@
     label,
     pin,
     onhover,
+    quiet = false,
   }: {
     text: string
     encoding?: EncodingName
@@ -33,6 +35,8 @@
     /** The pin shared by rows that report to one inspector (forwarded). */
     pin?: SharedPin
     onhover?: (token: Token | null) => void
+    /** Do not announce the loading line: the parent speaks for all its rows. */
+    quiet?: boolean
   } = $props()
 
   // Tokenizing is now async (encodings lazy-load on first use). Recompute
@@ -47,7 +51,7 @@
     const currentText = text
     const currentEncoding = encoding
     let cancelled = false
-    if (!isEncodingLoaded(currentEncoding)) {
+    if (!isEncodingLoaded(currentEncoding, currentText)) {
       tokens = []
       status = 'loading'
     }
@@ -76,9 +80,11 @@
 
 <div class="wrap">
   {#if status !== 'ready'}
-    <p class="note" data-testid="tokenizer-status" role="status">
+    <p class="note" data-testid="tokenizer-status" role={quiet && status === 'loading' ? undefined : 'status'}>
       {status === 'loading'
-        ? 'Loading the tokenizer…'
+        ? pendingVocabularies.has(encoding)
+          ? `Loading ${TOKENIZER_NAMES[encoding]}’s tokenizer, ${downloadSize(encoding)}, once`
+          : 'Loading the tokenizer…'
         : 'The tokenizer could not be loaded. Reload the page to try again.'}
     </p>
   {/if}

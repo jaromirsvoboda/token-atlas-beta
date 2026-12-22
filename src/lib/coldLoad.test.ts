@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/svelte'
+import { fireEvent, render, waitFor } from '@testing-library/svelte'
 import App from '../App.svelte'
 import { isEncodingLoaded } from './tokenize'
 
@@ -43,26 +43,31 @@ function approach(id: string) {
 }
 
 describe('top-of-page cold load', () => {
-  it('loads only cl100k for §1 and defers o200k, GPT-2, Llama, cloud artifacts and prices', async () => {
+  it('loads no vocabulary, and defers cloud artifacts and prices', async () => {
     vi.stubGlobal('IntersectionObserver', WaitingObserver)
     const fetchFn = vi.fn()
     vi.stubGlobal('fetch', fetchFn)
     try {
-      const { getByTestId } = render(App)
-      await waitFor(() => expect(isEncodingLoaded('cl100k')).toBe(true))
+      const { getByTestId, container } = render(App)
+      // §1 shows its chips from the baked tokens.
+      await waitFor(() => expect(container.querySelector('.token')).not.toBeNull())
       // Let any other mount-time work start before judging what it requested.
       await new Promise((resolve) => setTimeout(resolve, 300))
       expect(requested.o200k).toBe(false)
+      expect(isEncodingLoaded('cl100k')).toBe(false)
       expect(isEncodingLoaded('gpt2')).toBe(false)
       expect(isEncodingLoaded('llama3')).toBe(false)
       expect(fetchFn).not.toHaveBeenCalled()
 
-      // §2 approaches: now its counts and chips arrive.
+      // §2 approaches: its counts and chips arrive, still with no vocabulary.
       approach('what-is-a-token')
-      await waitFor(() => expect(isEncodingLoaded('o200k')).toBe(true))
       await waitFor(() => expect(Number(getByTestId('tokens-count').textContent)).toBe(9))
-      expect(isEncodingLoaded('gpt2')).toBe(false)
-      expect(isEncodingLoaded('llama3')).toBe(false)
+      expect(requested.o200k).toBe(false)
+      expect(isEncodingLoaded('o200k')).toBe(false)
+
+      // Typing is what brings the tokenizer in.
+      await fireEvent.input(getByTestId('what-input'), { target: { value: 'typed by a reader' } })
+      await waitFor(() => expect(isEncodingLoaded('o200k')).toBe(true))
     } finally {
       vi.unstubAllGlobals()
     }

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CostCalculator from './CostCalculator.svelte'
 import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
+import { pricesOn, todayIso } from './data/pricing'
 import { keptAtPublishedRate, liveOverlay } from './data/livePrices.svelte'
 import { bill } from './billState.svelte'
 import { LITELLM_URL } from './data/livePricing'
@@ -134,8 +135,9 @@ describe('CostCalculator (§8)', () => {
     await new Promise((r) => setTimeout(r, 1500))
     expect(status.textContent).toBe('')
     await fireEvent.input(getByTestId('cost-input'), { target: { value: 'hi' } })
-    await waitFor(() => expect(status.textContent).toMatch(/tokens; cheapest .+ dearest /), { timeout: 5000 })
-  }, 30000)
+    // Typed text is what brings the tokenizers in.
+    await waitFor(() => expect(status.textContent).toMatch(/tokens; cheapest .+ dearest /), { timeout: 25000 })
+  }, 60000)
 
   it('shows a dated price disclaimer', () => {
     const { getByTestId } = render(CostCalculator)
@@ -328,8 +330,9 @@ describe('CostCalculator (§8)', () => {
     }) as typeof fetch
     const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
     const note = await findByTestId('live-prices-note')
-    // The fixture lists all 18; the dated-change row is held back, not refreshed.
-    expect(note.textContent).toMatch(/Rates for 16 of our 17 models were refreshed/)
+    // The fixture lists them all; the dated-change row is held back, not refreshed.
+    const listed = pricesOn(todayIso()).length
+    expect(note.textContent).toContain(`Rates for ${listed - 1} of our ${listed} models were refreshed`)
     // Codex review P3-4: the dated-change row the overlay skips is named.
     expect(note.textContent).toContain('Gemini 3.8 Flash keeps its verified rate')
     expect(urls).toEqual([LITELLM_URL])

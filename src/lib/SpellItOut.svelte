@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { tokenize, type Token } from './tokenize'
+  import { isEncodingLoaded, tokenize, type Token } from './tokenize'
+  import { intent } from './intent'
+  import { SPELL_DEFAULT } from './data/defaultTexts'
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import { MAX_DRAWN } from './TokenizedText.svelte'
@@ -22,7 +24,7 @@
   // contexts (leading-space → quoted → comma). Putting the single-token
   // ␣strawberry row first makes the connection to StrawberryHook's #73700
   // hero visible immediately; rows 2-3 then show the same word re-split.
-  let word = $state(' strawberry\n"strawberry"\n,strawberry\ns t r a w b e r r y')
+  let word = $state(SPELL_DEFAULT)
 
   let lineTokens = $state<Token[][]>([])
   // The tokenizer chunk could not be fetched (a redeploy renamed it, the
@@ -31,6 +33,7 @@
   $effect(() => {
     const lines = word.split('\n')
     let cancelled = false
+    if (!lines.every((l) => l === '' || isEncodingLoaded('cl100k', l))) lineTokens = []
     Promise.all(
       lines.map((l) =>
         l === '' ? Promise.resolve([] as Token[]) : tokenize(l, 'cl100k'),
@@ -87,6 +90,7 @@
       data-testid="spell-word"
       rows="4"
       bind:value={word}
+      use:intent={['cl100k']}
       spellcheck="false"
     ></textarea>
   </label>

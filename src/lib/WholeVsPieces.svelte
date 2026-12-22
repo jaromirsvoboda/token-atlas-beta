@@ -1,10 +1,11 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
+  import { PARTS_DEFAULT, WHOLE_DEFAULT } from './data/defaultTexts'
 
   // The same text counted whole and in two pieces, by the cl100k tokenizer.
   // The pieces are cut where the text is cut, not where the regex would cut.
-  let { whole = 'Yes.\n\nNo', parts = ['Yes.', '\n\nNo'] }: { whole?: string; parts?: string[] } = $props()
+  let { whole = WHOLE_DEFAULT, parts = PARTS_DEFAULT }: { whole?: string; parts?: string[] } = $props()
 
   let wholeCount = $state<number | null>(null)
   let partCounts = $state<number[] | null>(null)

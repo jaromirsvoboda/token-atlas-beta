@@ -2,24 +2,24 @@
   import SectionRef from './SectionRef.svelte'
   import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
-  import { countTokens } from './tokenize'
+  import { countTokens, isEncodingLoaded } from './tokenize'
+  import { intent } from './intent'
+  import { WHAT_DEFAULT, WHAT_EXAMPLES as EXAMPLES } from './data/defaultTexts'
   import { livePriceRows } from './data/livePrices.svelte'
   import { formatUsd } from './cost'
   import { whenSectionNear } from './inView'
 
   // §2: build the core intuition — a token is neither a letter nor a word; it
   // is a chunk a tokenizer learned, and underneath everything is bytes.
-  let text = $state('café 🍓 𠜎')
-
-  const EXAMPLES = ['café 🍓 𠜎', 'the', 'strawberry', '価格', '🇺🇦', '\t  if x:']
+  let text = $state(WHAT_DEFAULT)
 
   const chars = $derived([...text].length)
   const bytes = $derived(new TextEncoder().encode(text).length)
 
-  // o200k is the largest table on the page (about 1 MB gzipped) and §2 sits
-  // below the fold, so it loads when the section approaches, not at first
-  // paint (pass 11, design P2-5). Until then, or if it fails to load, the
-  // count reads … or ? rather than a wrong 0.
+  // The count arrives when the section approaches, not at first paint (pass
+  // 11, design P2-5): precomputed for the examples, from the o200k table for
+  // typed text. Until then, or if it fails to load, it reads … or ? rather
+  // than a wrong 0.
   let near = $state(false)
   $effect(() => whenSectionNear('what-is-a-token', () => (near = true)))
 
@@ -29,6 +29,7 @@
     if (!near) return
     const t = text
     let cancelled = false
+    if (!isEncodingLoaded('o200k', t)) tokens = null
     countTokens(t, 'o200k').then(
       (n) => {
         if (cancelled) return
@@ -68,7 +69,7 @@
 
   <label class="field">
     <span class="field-label">Type any text, or pick an example:</span>
-    <input data-testid="what-input" bind:value={text} />
+    <input data-testid="what-input" bind:value={text} use:intent={['o200k']} />
   </label>
   <!-- Named group (a11y P3-2); the Japanese example carries its language and
        the tab example says its whitespace aloud (a11y P3-9, P3-11). -->
