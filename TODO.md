@@ -1,10 +1,31 @@
 # token-atlas — TODO
 
 The single source of truth for open work. (CLAUDE.md's "Current status" is the
-snapshot; this is the action list.) Last updated 2026-12-11.
+snapshot; this is the action list.) Last updated 2026-12-22.
 
-**State:** pass 11 nearly done (see below); launching to GitHub Pages is authorised
-once the remaining fixes pass their checks.
+## Pass 13 (2026-12-22)
+
+**Done** (branch `pass-13`): page frame, ledes and print; §1 to §10 revised, then a regrade
+with fixes in packages A to F; all tokenizers in the worker, defaults precomputed (a plain read
+downloads 1.7 MB, was 14.8 MB); §8 prices of 2026-12-22 with GPT-6.1 Terra and Gemini Helium,
+long-prompt tiers; link preview, citation, credits, licences; revision browser; ledger to C-213.
+
+**Owner decisions (2026-12-22):**
+- The cost section keeps its structure and order.
+- Claude counts stay estimates.
+- Working handoffs stay off the public repo.
+- Licences are shipped in full.
+- Beta site first; live only after the owner's review.
+
+**Open:**
+- [ ] Owner's Keep / Undo / Discuss decisions in the revision browser.
+- [ ] Deploy to `main` after that review.
+- [ ] Re-verify prices before deploying (`PRICING_VERIFIED`).
+- [ ] §8 ledger statements marked "being re-checked 2026-12-22" (C-198, C-209, C-211, the
+      Helium write charge in C-201).
+- [ ] Safari and Firefox on a phone.
+- [ ] A real screen reader.
+- [ ] Context Arena figure: add newer models when it covers them.
 
 ---
 
@@ -24,7 +45,7 @@ From `research/editorial/everyday-user-proposals-2026-12-11.md`; ledger C-177…
 - [x] §10 Field Guide: nine rules (new "Start a new chat…", "Send the leanest form…" replaces "Compact JSON").
 - [ ] Re-check the long-context figure when Context Arena (or another independent board) covers Opus 5.5,
       Fable 5.2, GPT-6.x or Gemini 4; numbers are volatile.
-- [ ] Deploy waits for the owner (push to main deploys Pages).
+- Deploy waits for the owner (push to main deploys Pages): see Pass 13.
 
 ## Beta changes integrated (2026-12-11)
 
@@ -36,7 +57,7 @@ From `research/editorial/everyday-user-proposals-2026-12-11.md`; ledger C-177…
       full page text: both SUPPORTED, essay unchanged.
 - [x] Pricing re-verified 2026-12-11 (all 18 rows match).
 - [ ] Open: `research/editorial/addition-proposals-2026-12-10.md` (qwen's proposals, unreviewed).
-- [ ] Decide whether to keep or delete the beta repo and the local orphan branch `beta-deploy`.
+- [x] Beta repo kept: the beta site comes first (owner, 2026-12-22).
 
 ## Recent tokenizers (2026-12-09)
 
@@ -51,9 +72,9 @@ Owner: readers should see tokenizers they use day to day. Research and decisions
 - [x] Editor round 1 on the new prose (B− to C+; two fact errors fixed); qwen refute-checks.
 - [x] Editor round 2 (no fact errors; one overreach narrowed; style fixes applied).
 - [x] Editor round 3 (A to B+ on wording; two stale facts in §8 fixed: Gemini "o200k stand-in" label, "All three providers" batch line).
-- [ ] Optional: Claude counts for §7 precomputed offline with ctok (not exact; see research note).
-- [ ] Watch: §4 now downloads ~9.5 MB more (lazy, in a worker); o200k/Llama 3 setup still has a
-      ~1.5 s main-thread task (pre-existing).
+- Dropped: offline Claude counts for §7 (owner, 2026-12-22: Claude counts stay estimates).
+- [x] §4 download weight and the main-thread tokenizer setup: defaults precomputed, all
+      tokenizers in the worker (pass 13).
 
 ## Pass 12 (2026-12-08): fewer technicalities, more figures (deployed)
 
@@ -183,25 +204,16 @@ fast-forward `main` to `pass-10` and push; make the repo public; enable Pages
 
 ## Now
 
-- **Visual QA pass on the new features** — run the app, check AtlasNav
-  positioning, the embedding cloud rendering (50K points, dark mode too),
-  Field Guide styling, the details-disclosure. Screenshot before/after.
-  (User is reviewing via the private preview.)
-- **Mobile / responsive pass, part 2** — overflow bugs fixed; still untested
-  by a human on a real phone. Tap targets + the §7 canvas cloud on touch.
+- **Mobile:** still untested by a human on a real phone (tap targets, the canvas cloud on touch).
 - ~~Weekly pricing routine~~: the cloud routine "token-atlas weekly pricing
   drift check" was **disabled 2026-10-18** (owner's request); its issue #2 is
   closed. Pricing is now re-verified by hand (or with the `pricing-freshness`
   agent) before a deploy; the live LiteLLM overlay covers the gap in between.
 
-## Before launch (deploy is on hold)
+## Launch
 
-- GitHub Pages: Vite `base: '/token-atlas/'` + deploy workflow (none exists).
-- OG / Twitter-card meta tags + preview image (index.html has none).
-- Re-verify pricing within a day or two of launch (volatile; no automatic
-  check runs any more, so run the `pricing-freshness` agent or check by hand).
-- HN post draft per DESIGN §11 (Tuesday 8-10am US Pacific; title with the
-  cost hook).
+- [x] Pages `base` and deploy workflow; link-preview meta tags and image.
+- No HN post for now (owner, 2026-10-18); DESIGN §11 has the plan if that changes.
 
 ## Smaller / parked
 

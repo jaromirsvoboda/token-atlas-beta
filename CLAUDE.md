@@ -32,10 +32,12 @@
 Volatile state lives in [TODO.md](./TODO.md) (the action list) and git; do not copy counts here.
 
 - Ten sections in `src/App.svelte` (§1 Strawberry … §10 Field Guide; since pass 10, §6 is glitch tokens and §7 the multilingual tax). `src/lib/AtlasNav.svelte` mirrors the order (guarded by its test).
-- Tokenizers shipped client-side and lazy-loaded per section (`src/lib/inView.ts`): `gpt-tokenizer` (gpt2/cl100k/o200k) + `llama3-tokenizer-js`, plus Gemma 4, Qwen 3.5+ and DeepSeek V4 as pinned Hugging Face `tokenizer.json` files (`src/lib/data/vocab/`, regenerate with `scripts/fetchVocabs.py`) run by `@huggingface/tokenizers` in a Web Worker (`hfWorker.ts`). Claude and GPT-6 rows in §8 are o200k-proxy **estimates**, Gemini rows Gemma-4-proxy estimates (see `src/lib/data/pricing.ts`). No exact open Claude tokenizer exists (see `research/recent-tokenizers-2026-12.md`).
+- Default texts, presets and examples show precomputed results (`src/lib/data/baked`; run `npm run gen:baked` after changing a default text, preset, UDHR passage, cloud data or tokenizer version); tokenizers load when the reader reaches for a control (`src/lib/intent.ts`, `inView.ts`). Shipped: `gpt-tokenizer` (gpt2/cl100k/o200k) + `llama3-tokenizer-js`, plus Gemma 4, Qwen 3.5+ and DeepSeek V4 as pinned Hugging Face `tokenizer.json` files (`src/lib/data/vocab/`, regenerate with `scripts/fetchVocabs.py`) run by `@huggingface/tokenizers` in a Web Worker (`hfWorker.ts`). Claude and GPT-6 rows in §8 are o200k-proxy **estimates**, Gemini rows Gemma-4-proxy estimates (see `src/lib/data/pricing.ts`; `FEATURED` there names the model widgets open on). No exact open Claude tokenizer exists (see `research/recent-tokenizers-2026-12.md`).
 - **Editorial discipline:** the claims ledger `research/editorial/claims-ledger.md` tracks every factual claim with a verbatim-quote verdict; update it when you change a fact-bearing line. Pass 10 (2026-10-17/18) reviews and synthesis: `research/editorial/pass-10/`.
 - **Pricing is VOLATILE**: `PRICING_VERIFIED` in `pricing.ts`. Re-verify before any deploy (the weekly cloud routine was disabled 2026-10-18).
-- Checks: `npm run check`, `npx vitest run`, and `VITE_BASE=/token-atlas/ npm run build` for the Pages build.
+- Checks: `npm run check`, `npx vitest run`, and `VITE_BASE=/token-atlas/ npm run build:site` for the Pages build (site, revisions page and older versions listed in `revisions/versions.json`; needs full git history).
+- Revision browser (`revisions/`, `src/revisions/`): the log is committed only sealed (`npm run revisions:seal`). The password lives outside the repo (see `scripts/revisions.ts`); never print or commit it.
+- Licences of everything shipped are in full in `public/third-party-licenses.txt`; `src/lib/licenses.test.ts` checks them, so update both when a shipped tokenizer, font, image or package changes.
 
 ## Build commands
 

@@ -2,6 +2,8 @@
 
 An interactive, Distill-style web explainer about how large language models tokenize text. This is the full build spec. For always-loaded operating context see [CLAUDE.md](./CLAUDE.md).
 
+Status: the original spec. The page has since changed (ten sections, not the seven in §5 below); current state is in [CLAUDE.md](./CLAUDE.md) and [TODO.md](./TODO.md).
+
 ---
 
 ## 1. Concept & positioning
