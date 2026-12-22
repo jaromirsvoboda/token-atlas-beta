@@ -127,7 +127,7 @@
 </script>
 
 <div class="meter">
-  <h3>The chat meter</h3>
+  <h3 id="cost-chat">The chat meter</h3>
   <p data-testid="chat-intro">A chat model remembers nothing between messages, so each message goes in with the whole conversation, as the ledger showed. The chat grows by one exchange per turn, but the input you pay for grows with the square of the turns: with the starting settings below, a 40-turn chat holds 41,000 tokens and you have paid for 832,000 input tokens. The cache from the figure above helps only while it is warm, five minutes by default on Anthropic and 30 on GPT-5.6 and later; the first message after a longer pause writes the whole conversation into the cache again, at 1.25 times the input rate.</p>
 
   <div class="controls">
@@ -223,6 +223,7 @@
 </div>
 
 <style>
+  h3 { scroll-margin-top: 4rem; }
   .meter p {
     line-height: 1.6;
   }

@@ -58,7 +58,7 @@
   const chart = $derived.by(() => {
     const at = (k: number) => cacheEstimate(model, prefix, unique, k, hits / 100)
     const first = at(1), last = at(calls)
-    const top = Math.max(last.naiveUsd, last.cachedUsd, first.cachedUsd, 1e-12)
+    const top = Math.max(last.naiveUsd, last.cachedUsd, first.cachedUsd) || 0.01
     const x = (k: number) => L + (k / calls) * (W - L - R)
     const y = (usd: number) => T + (1 - usd / top) * (H - T - B)
     let breakEven: number | null = null
@@ -125,6 +125,9 @@
   )
   // Before GPT-5.6 OpenAI's minimum varies by request settings; 1,024 is an assumption.
   const openAiAssumed = $derived(model.provider === 'OpenAI' && model.cacheWritePerM === undefined)
+  // The OpenAI rows with a write price (GPT-6) write unique tokens by default,
+  // which cacheEstimate does not bill.
+  const openAiWrites = $derived(model.provider === 'OpenAI' && model.cacheWritePerM !== undefined)
   const eligibility = $derived.by(() => {
     const min = minimumCacheTokens(model)
     const assumed = openAiAssumed ? ' (our assumption; OpenAI’s varies)' : ''
@@ -152,7 +155,7 @@
 </script>
 
 <div class="cache">
-  <h3>Prompt caching</h3>
+  <h3 id="cost-caching">Prompt caching</h3>
   <p>Providers bill a repeated prompt prefix {discount}. The cache matches the exact token sequence, so a timestamp near the top breaks it; put stable instructions and tool schemas first.</p>
 
   <div class="controls">
@@ -226,10 +229,11 @@
   </figure>
   <Announce text={spoken} baseline={liveOverlay.prices} />
 
-  <p class="note muted" data-testid="cache-note">A miss pays the write price again; the provider rules at the end of this section give it for each.</p>
+  <p class="note muted" data-testid="cache-note">A miss pays the cache-write price again. Each provider’s write price is under “How to count exactly, and each provider’s cache rules” below.{#if openAiWrites}{' '}The estimate bills each call’s unique tokens as plain input. On GPT-6 that takes explicit cache mode, with the breakpoint at the end of the shared prefix; by default OpenAI writes them to the cache too, at 1.25× input.{/if}</p>
 </div>
 
 <style>
+  h3 { scroll-margin-top: 4rem; }
   .cache p {
     line-height: 1.6;
   }

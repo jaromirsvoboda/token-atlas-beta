@@ -7,14 +7,40 @@ import CachingSimulator from './CachingSimulator.svelte'
 import CostReference from './CostReference.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
 import { MODEL_PRICES } from './data/pricing'
-import { formatUsd } from './cost'
+import { formatUsd, MAX_COUNT } from './cost'
 
 import { bill } from './billState.svelte'
+import { isEncodingLoaded } from './tokenize'
 
 // The model and reply length are shared by the figures, so reset them.
 beforeEach(() => {
   bill.modelId = null
   bill.replyTokens = 200
+})
+
+describe('RequestLedger: live prices landing', () => {
+  afterEach(() => {
+    liveOverlay.prices = null
+  })
+
+  // The default text's count is precomputed, so no tokenizer is loaded: new
+  // prices must not set off a recount, which would blank the totals and speak.
+  it('keeps the count and stays silent when the live prices arrive', async () => {
+    const { getByTestId, getByRole } = render(RequestLedger)
+    const total = getByTestId('ledger-total-tokens')
+    await waitFor(() => expect(total.textContent).toBe('5,525'))
+    expect(isEncodingLoaded('o200k')).toBe(false)
+    getByTestId('ledger-system').focus()
+    const seen: string[] = []
+    const observer = new MutationObserver(() => seen.push(total.textContent ?? ''))
+    observer.observe(total, { characterData: true, childList: true, subtree: true })
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
+    liveOverlay.prices = { [opus.id]: { inputPerM: opus.inputPerM, outputPerM: opus.outputPerM } }
+    await new Promise((r) => setTimeout(r, 900))
+    observer.disconnect()
+    expect(seen).not.toContain('…')
+    expect(getByRole('status').textContent).toBe('')
+  })
 })
 
 describe('RequestLedger', () => {
@@ -218,10 +244,15 @@ describe('RequestLedger: the month and what would cut it', () => {
     expect(usd(getByTestId('ledger-cut-reply'))).toBeCloseTo(100 * 10_000 * 20 / 1e6, 9)
     const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     const input = Number(getByTestId('ledger-total-usd').getAttribute('data-input-tokens'))
-    const prefix = 800 + 1200 + 285
+    const prefix = 800 + 1200 + 285 + 3000
     const cache = cacheEstimate(opus, prefix, input - prefix, 10_000, 0.8)
     expect(usd(getByTestId('ledger-cut-cache'))).toBeCloseTo(cache.naiveUsd - cache.cachedUsd, 6)
     expect(getByTestId('ledger-cut-model').textContent).toContain('Claude Sonnet 5.6')
+    // By hand at Opus 5.6: $213.00 uncached less $62.93 cached.
+    expect(usd(getByTestId('ledger-cut-cache'))).toBeCloseTo(150.07, 2)
+    const first = getByTestId('ledger-cuts').querySelector('li')!
+    expect(first).toBe(getByTestId('ledger-cut-cache'))
+    expect(first.querySelector('span')!.textContent).toBe('Cache everything before the new message (80% hits)')
     await fireEvent.input(getByTestId('ledger-monthly'), { target: { value: '100' } })
     expect(usd(getByTestId('ledger-month-usd'))).toBeCloseTo(one * 100, 6)
   })
@@ -298,5 +329,84 @@ describe('RequestLedger: the month and what would cut it', () => {
     expect(container.textContent).toContain('User message (Gemma 4 estimate)')
     // The o200k count must not stand under the Gemma label while it loads.
     expect(getByTestId('ledger-user-tokens').textContent).not.toMatch(/^[1-9]/)
+  })
+})
+
+describe('RequestLedger: notes, fields and what a screen reader hears', () => {
+  async function ready() {
+    const view = render(RequestLedger)
+    await waitFor(() => expect(Number(view.getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+    return view
+  }
+
+  it('says how to spend less on thinking', () => {
+    const { getByTestId } = render(RequestLedger)
+    expect(getByTestId('ledger-thinking').textContent).toContain('To spend less on thinking, lower the effort or thinking-level setting your provider offers, and check that the answers hold up.')
+  })
+
+  it('leaves the reply key to the swatches and bar labels', async () => {
+    const { getByTestId } = await ready()
+    const caption = getByTestId('ledger-bars').querySelector('figcaption')!.textContent!
+    expect(caption).not.toContain('Rust')
+    expect(caption.trim()).toMatch(/^In dollars the input comes to/)
+  })
+
+  it('announces the totals after a change, and nothing on load', async () => {
+    const { getByTestId, getByRole } = await ready()
+    const live = getByRole('status')
+    // Past the announcer's delay: counting the message must not speak.
+    await new Promise((r) => setTimeout(r, 900))
+    expect(live.textContent).toBe('')
+    getByTestId('ledger-system').focus()
+    await fireEvent.input(getByTestId('ledger-system'), { target: { value: '1800' } })
+    await waitFor(() => expect(live.textContent).toBe('6,525 tokens in all, $0.0293 for one request, $293.00 a month.'), { timeout: 2000 })
+  })
+
+  // The model and reply length are shared, and their figures announce their own.
+  it('leaves changes made in another figure unannounced', async () => {
+    const { getByTestId, getByRole } = await ready()
+    const live = getByRole('status')
+    const pause = () => new Promise((r) => setTimeout(r, 900))
+    bill.modelId = 'claude-sonnet-5-6'
+    await pause()
+    expect(live.textContent).toBe('')
+    // Coming into the ledger says nothing either; a change there does.
+    getByTestId('ledger-system').focus()
+    await pause()
+    expect(live.textContent).toBe('')
+    await fireEvent.input(getByTestId('ledger-system'), { target: { value: '1800' } })
+    // Leaving before the delay is out does not drop the reader's own change.
+    getByTestId('ledger-system').blur()
+    await waitFor(() => expect(live.textContent).toContain('6,525 tokens in all'), { timeout: 2000 })
+    const said = live.textContent
+    bill.replyTokens = 900
+    await pause()
+    expect(live.textContent).toBe(said)
+  })
+
+  it('puts the tool-use note under the table and names its subject', async () => {
+    const { getByTestId, getByRole } = await ready()
+    const note = getByTestId('ledger-tool-note')
+    expect(getByRole('table').contains(note)).toBe(false)
+    expect(getByRole('table').compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(note.textContent).toMatch(/^Tool-use prompt: 285 tokens/)
+  })
+
+  it('shows the clamped figure it bills once a field is left', async () => {
+    const { getByTestId } = await ready()
+    for (const id of ['system', 'tools', 'framing', 'history', 'monthly']) {
+      const box = getByTestId(`ledger-${id}`) as HTMLInputElement
+      expect(box.max, id).toBe(String(MAX_COUNT))
+      for (const [typed, held] of [['1e15', String(MAX_COUNT)], ['-500000', '0']]) {
+        await fireEvent.input(box, { target: { value: typed } })
+        await fireEvent.change(box)
+        await waitFor(() => expect(box.value, `${id} ${typed}`).toBe(held))
+      }
+    }
+  })
+
+  it('gives its heading the id the section contents link to', () => {
+    const { container } = render(RequestLedger)
+    expect(container.querySelector('h3#cost-request')?.textContent).toBe('What a request contains')
   })
 })

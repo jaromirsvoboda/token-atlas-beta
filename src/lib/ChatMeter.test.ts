@@ -216,3 +216,10 @@ describe('ChatMeter (§8)', () => {
     }
   })
 })
+
+describe('ChatMeter anchor', () => {
+  it('gives its heading the id the section contents link to', () => {
+    const { container } = render(ChatMeter)
+    expect(container.querySelector('h3#cost-chat')?.textContent).toBe('The chat meter')
+  })
+})

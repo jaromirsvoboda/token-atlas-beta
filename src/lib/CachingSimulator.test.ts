@@ -52,7 +52,7 @@ describe('CachingSimulator (§8 companion)', () => {
     // Cache reads are percentages in the reference panel, never "0.1 times".
     expect(allText).not.toMatch(/0\.\d+ times/)
     // Pass 12: the note says only what the figure cannot show.
-    expect(getByTestId('cache-note').textContent?.trim()).toBe('A miss pays the write price again; the provider rules at the end of this section give it for each.')
+    expect(getByTestId('cache-note').textContent?.trim()).toBe('A miss pays the cache-write price again. Each provider’s write price is under “How to count exactly, and each provider’s cache rules” below.')
     expect(allText).toMatch(/exact token sequence/i)
   })
 
@@ -90,7 +90,7 @@ describe('CachingSimulator (§8 companion)', () => {
   // the simulator points there and no longer repeats them.
   it('points to the reference panel instead of repeating the provider rules', () => {
     const text = render(CachingSimulator).container.textContent ?? ''
-    expect(text).toContain('rules at the end of this section')
+    expect(text).toContain('each provider’s cache rules” below')
     expect(text).not.toContain('512 tokens on')
     expect(text).not.toMatch(/Argon|Fable 5\.1/)
   })
@@ -243,5 +243,33 @@ describe('CachingSimulator (§8 companion)', () => {
     await fireEvent.input(getByTestId('cache-unique'), { target: { value: '120' } })
     await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '25' } })
     await waitFor(() => expect(container.querySelector('.even-label')?.textContent).toContain('break-even: 6'))
+  })
+})
+
+describe('CachingSimulator: the note, the empty chart and the anchor', () => {
+  const gpt6 = 'The estimate bills each call’s unique tokens as plain input. On GPT-6 that takes explicit cache mode, with the breakpoint at the end of the shared prefix; by default OpenAI writes them to the cache too, at 1.25× input.'
+
+  it('states what it assumes about unique tokens on the GPT-6 rows only', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    const note = () => getByTestId('cache-note').textContent ?? ''
+    for (const m of MODEL_PRICES.filter((r) => r.cachedInputPerM != null)) {
+      await fireEvent.change(getByTestId('cache-model'), { target: { value: m.id } })
+      await waitFor(() => expect(note().includes(gpt6), m.id).toBe(m.id.startsWith('gpt-6')))
+    }
+  })
+
+  it('labels the empty chart’s axis in cents', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '0' } })
+    await fireEvent.input(getByTestId('cache-unique'), { target: { value: '0' } })
+    await waitFor(() => {
+      const ticks = [...getByTestId('cache-curve').querySelectorAll('text.tick')].map((t) => t.textContent)
+      expect(ticks[1]).toBe('$0.01')
+    })
+  })
+
+  it('gives its heading the id the section contents link to', () => {
+    const { container } = render(CachingSimulator)
+    expect(container.querySelector('h3#cost-caching')?.textContent).toBe('Prompt caching')
   })
 })

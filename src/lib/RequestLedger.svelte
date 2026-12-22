@@ -4,8 +4,9 @@
   import { MAX_COUNT, cacheEstimate, clampCount, formatUsd } from './cost'
   import { bill, billModel } from './billState.svelte'
   import { countLabel, priceAt, pricesOn, todayIso } from './data/pricing'
-  import { priced } from './data/livePrices.svelte'
   import { readTextParam } from './urlState'
+  import Announce from './Announce.svelte'
+  import { liveOverlay, priced } from './data/livePrices.svelte'
   import { whenSectionNear } from './inView'
 
   const DEFAULT = COST_DEFAULT
@@ -41,11 +42,12 @@
   // Same rates as the table above: live when the refresh loaded.
   const model = $derived(billModel(rows))
   // Count with the model's own tokenizer, as the table does (o200k stands in
-  // where none is published).
+  // where none is published). The encoding is derived on its own, so that new
+  // prices for the same model do not start a recount.
+  const encoding = $derived(model.encoding)
   $effect(() => {
     if (!near) return
     const current = message
-    const encoding = model.encoding
     let cancelled = false
     // A tokenizer that still has to load must not leave the old count beside
     // the new model's name.
@@ -85,7 +87,7 @@
   // Exact figures for the provider tool-use prompt row, shown under its label.
   const toolPromptNote = $derived.by(() => {
     const [auto, any] = model.toolPromptTokens ?? [null, null]
-    if (auto === null) return 'No published figure for this model; the row is zero and the real total can be higher.'
+    if (auto === null) return 'no published figure for this model; the row is zero and the real total can be higher.'
     return `${auto} tokens with tool choice auto or none; ${any === null ? 'no published figure for any or tool, entered as zero, so the real total can be higher' : `${any} with any or tool`}.`
   })
   // Until the user message is counted, the totals would leave it out and
@@ -102,6 +104,12 @@
   // is worked alone, from the same rates and token counts as the table.
   const calls = $derived(clampCount(monthly))
   const monthUsd = $derived(totalUsd * calls)
+  // Spoken after a change; empty, so silent, while the message is uncounted.
+  const spoken = $derived(totalPending ? '' :
+    `${totalTokens.toLocaleString('en-US')} tokens in all, ${money(totalUsd)} for one request, ${formatUsd(monthUsd)} a month.`)
+  // The model and reply length are shared with other figures, which announce
+  // their own changes: the ledger speaks only for one made while focus is in it.
+  let inside = $state(false)
   // The step down is named per row in pricing.ts; it is offered only when it
   // costs less for this request.
   const cheaper = $derived.by(() => {
@@ -113,10 +121,12 @@
     return usd < totalUsd ? { name: m.name, usd } : undefined
   })
   const cuts = $derived.by(() => {
-    const prefix = clampCount(system) + clampCount(tools) + toolPrompt
+    // Everything sent before the new message can be read back from a cache,
+    // the history included.
+    const prefix = clampCount(system) + clampCount(tools) + toolPrompt + clampCount(history)
     const cache = cacheEstimate(model, prefix, inputTokens - prefix, calls, 0.8)
     const list: { id: string; label: string; usd: number }[] = []
-    if (cache.eligible) list.push({ id: 'cache', label: 'Cache the system prompt and tools (80% hits)', usd: cache.naiveUsd - cache.cachedUsd })
+    if (cache.eligible) list.push({ id: 'cache', label: 'Cache everything before the new message (80% hits)', usd: cache.naiveUsd - cache.cachedUsd })
     // DeepSeek publishes no batch rate.
     if (model.provider !== 'DeepSeek') list.push({ id: 'batch', label: 'Send it through the Batch API, if it can wait', usd: monthUsd / 2 })
     list.push({ id: 'reply', label: 'Get replies half as long', usd: (parts[6].tokens / 2) * calls * rates.outputPerM / 1e6 })
@@ -125,8 +135,8 @@
   })
 </script>
 
-<div class="ledger">
-  <h3>What a request contains</h3>
+<div class="ledger" onfocusin={() => (inside = true)} onfocusout={(e) => (inside = false)}>
+  <h3 id="cost-request">What a request contains</h3>
   <p>The table priced your message and its reply, nothing else. The ledger below takes one illustrative request, with figures you can edit, and sets the message beside a system prompt, the definitions of any tools (functions the model may call) and the conversation so far. All of those parts are sent, and billed, again on each call.</p>
   <div class="controls">
     <label>Model <select data-testid="ledger-model" value={model.id} onchange={(e) => (bill.modelId = e.currentTarget.value)}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
@@ -135,22 +145,24 @@
   <!-- The inputs come first, so every result they drive sits under them. -->
   <table><caption class="sr-only">Tokens in each part of the request</caption><thead><tr><th scope="col">Request part</th><th scope="col">Tokens</th></tr></thead><tbody>
     {#each parts as part, i}
-      <tr><th scope="row"><span class="swatch slice-{i}" aria-hidden="true"></span>{part.label}{#if i === 2}<small class="tp" data-testid="ledger-tool-note">{toolPromptNote}</small>{/if}</th><td>
-        {#if part.editable === 'system'}<input aria-label="System prompt tokens" data-testid="ledger-system" type="number" min="0" bind:value={system} />
-        {:else if part.editable === 'tools'}<input aria-label="Tool definition tokens" data-testid="ledger-tools" type="number" min="0" bind:value={tools} />
-        {:else if part.editable === 'framing'}<input aria-label="Message framing tokens" data-testid="ledger-framing" type="number" min="0" bind:value={framing} />
-        {:else if part.editable === 'history'}<input aria-label="History tokens" data-testid="ledger-history" type="number" min="0" bind:value={history} />
+      <tr><th scope="row"><span class="swatch slice-{i}" aria-hidden="true"></span>{part.label}</th><td>
+        {#if part.editable === 'system'}<input aria-label="System prompt tokens" data-testid="ledger-system" type="number" min="0" max={MAX_COUNT} bind:value={system} onchange={() => (system = clampCount(system))} />
+        {:else if part.editable === 'tools'}<input aria-label="Tool definition tokens" data-testid="ledger-tools" type="number" min="0" max={MAX_COUNT} bind:value={tools} onchange={() => (tools = clampCount(tools))} />
+        {:else if part.editable === 'framing'}<input aria-label="Message framing tokens" data-testid="ledger-framing" type="number" min="0" max={MAX_COUNT} bind:value={framing} onchange={() => (framing = clampCount(framing))} />
+        {:else if part.editable === 'history'}<input aria-label="History tokens" data-testid="ledger-history" type="number" min="0" max={MAX_COUNT} bind:value={history} onchange={() => (history = clampCount(history))} />
         {:else if part.editable === 'output'}<input aria-label="Reply tokens" data-testid="ledger-output" type="number" min="0" max={MAX_COUNT} bind:value={rawReply} oninput={() => { seenReply = bill.replyTokens = clampCount(rawReply) }} onchange={() => (rawReply = bill.replyTokens)} />
         {:else}<span data-testid={part.label.startsWith('User') ? 'ledger-user-tokens' : undefined}>{part.shown ?? part.tokens.toLocaleString()}</span>{/if}
       </td></tr>
     {/each}
   </tbody></table>
+  <!-- Under the table, so its length does not push the totals down on a phone. -->
+  <p class="tp" data-testid="ledger-tool-note">Tool-use prompt: {toolPromptNote}</p>
   <!-- The total and the month come first, to stay within a screen of the inputs. -->
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalPending ?? totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{totalPending ?? money(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
   {#if isLong && !totalPending}<p class="longnote" data-testid="ledger-long-note">Past {model.longContext!.above.toLocaleString('en-US')} input tokens, {model.name} charges its long-prompt rate on the whole request: {formatUsd(rates.inputPerM)} in and {formatUsd(rates.outputPerM)} out per million.</p>{/if}
   <div class="month">
-    <p class="monthly"><label>Requests a month <input type="number" min="0" max={MAX_COUNT} data-testid="ledger-monthly" bind:value={monthly} /></label> <span>cost <strong data-testid="ledger-month-usd" data-usd={monthUsd}>{totalPending ?? formatUsd(monthUsd)}</strong></span></p>
+    <p class="monthly"><label>Requests a month <input type="number" min="0" max={MAX_COUNT} data-testid="ledger-monthly" bind:value={monthly} onchange={() => (monthly = calls)} /></label> <span>cost <strong data-testid="ledger-month-usd" data-usd={monthUsd}>{totalPending ?? formatUsd(monthUsd)}</strong></span></p>
   </div>
   <!-- The bars repeat the table above, which is their key: one swatch per
        row, the same fill in both, so a fill always means the same part. -->
@@ -170,7 +182,7 @@
         </div>
         <span class="bar-share">reply {outputShare.toFixed(0)}%</span>
       </div>
-      <figcaption>Rust is the reply. In dollars the input comes to {money(inputUsd)} and the reply to {money(outputUsd)}.</figcaption>
+      <figcaption>In dollars the input comes to {money(inputUsd)} and the reply to {money(outputUsd)}.</figcaption>
     {/if}
   </figure>
   <div class="capacity" role="progressbar" aria-labelledby="ledger-capacity-label" aria-valuenow={totalPending ? undefined : Math.min(totalTokens, windowSize)} aria-valuemin={0} aria-valuemax={windowSize} aria-valuetext={`${totalPending ?? totalTokens.toLocaleString('en-US')} of ${windowSize.toLocaleString('en-US')} tokens`}><div style={`width: ${totalPending ? 0 : Math.min(100, totalTokens / windowSize * 100)}%`}></div></div>
@@ -181,14 +193,17 @@
       {#each cuts as cut}<li data-testid={`ledger-cut-${cut.id}`} data-usd={cut.usd}><span>{cut.label}</span> <strong>−{formatUsd(cut.usd)}</strong></li>{/each}
     </ul>
   {/if}
+  <!-- Outside, each new text is its own baseline, so it goes unspoken. -->
+  <Announce text={spoken} baseline={inside ? liveOverlay.prices : spoken} />
 
-  <p data-testid="ledger-thinking">The reply row matters most on a reasoning model, whose thinking comes out of the same allowance as its answer; Anthropic’s <code>max_tokens</code> also caps both together. OpenAI says a model may use “anywhere from a few hundred to tens of thousands” of reasoning tokens on one request, and if the allowance runs out first the request can end “before any visible output tokens are produced”, with the thinking billed anyway. OpenAI recommends reserving at least 25,000 tokens for both while you learn what your tasks need.</p>
+  <p data-testid="ledger-thinking">The reply row matters most on a reasoning model, whose thinking comes out of the same allowance as its answer; Anthropic’s <code>max_tokens</code> also caps both together. OpenAI says a model may use “anywhere from a few hundred to tens of thousands” of reasoning tokens on one request, and if the allowance runs out first the request can end “before any visible output tokens are produced”, with the thinking billed anyway. OpenAI recommends reserving at least 25,000 tokens for both while you learn what your tasks need. To spend less on thinking, lower the effort or thinking-level setting your provider offers, and check that the answers hold up.</p>
   <p>Providers also add a few tokens per message for role markers. Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure.</p>
   <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking">Anthropic adaptive thinking</a>.</p>
 </div>
 
 <style>
   .ledger { margin: 2rem 0; }
+  h3 { scroll-margin-top: 4rem; }
   .ledger p { line-height: 1.55; }
   .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
   .controls label { display: grid; gap: .25rem; }
@@ -205,7 +220,7 @@
   .cuts { list-style: none; margin: 0 0 .5rem; padding: 0; font-size: .9rem; }
   .cuts li { display: flex; justify-content: space-between; gap: .8rem; padding: .25rem 0; border-top: 1px dotted var(--line); line-height: 1.35; }
   .cuts strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .tp { display: block; font-weight: normal; font-size: .75rem; color: var(--ink-soft); line-height: 1.35; }
+  .ledger .tp { margin: .3rem 0 0; font-size: .75rem; color: var(--ink-soft); line-height: 1.35; }
   .capacity { height: .35rem; background: var(--parchment-light); border: 1px solid var(--line); margin-top: .4rem; }
   .capacity div { height: 100%; background: var(--ink); }
   .capacity-label { margin: .2rem 0 0; font-size: .8rem; color: var(--ink-soft); }
@@ -227,4 +242,10 @@
   select { font: inherit; color: inherit; background: var(--parchment-light); border: 1px solid var(--line); padding: .25rem; }
   .totals { font-size: 1.1rem; margin: .6rem 0 0; }
   .sources { font-size: .8rem; color: var(--ink-soft); }
+  /* The narrowest phones: keep the inputs and the total on one screen. */
+  @media (max-width: 359px) {
+    th, td { padding-block: .2rem; }
+    th[scope='row'] { font-size: .8rem; padding-inline: .15rem; }
+    input[type='number'] { width: 5rem; }
+  }
 </style>
