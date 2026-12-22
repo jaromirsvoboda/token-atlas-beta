@@ -43,8 +43,8 @@ describe('NumberTokens (§ arithmetic)', () => {
   // claim must be what the rows show once separators are on.
   it('intro states what the token 123 is worth, as the figure draws it', async () => {
     const { container, getByTestId, findByTestId } = render(NumberTokens)
-    const intro = (container.querySelector('.numbers > p')!.textContent ?? '').replace(/\s+/g, ' ')
-    expect(intro).toMatch(/123 is worth 123 in 123 but 1,230,000 in 1234567/)
+    const intro = (container.querySelector('.numbers details p')!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(intro).toMatch(/123 is worth 123 on its own but 1,230,000 at the front of 1234567/)
     await findByTestId('pv-token')
     const first = getByTestId('pv-token').querySelector('.cell')!
     await waitFor(() => expect(first.querySelector('.chip')?.textContent).toBe('123'))
@@ -67,9 +67,9 @@ describe('NumberTokens (§ arithmetic)', () => {
   // threes and Gemma 4 and Qwen give each digit a token of its own.
   it('backs the intro: threes for GPT-4, GPT-4o, DeepSeek and Llama 3, one token per digit for Gemma 4 and Qwen', async () => {
     const { container, getByTestId, findByTestId } = render(NumberTokens)
-    const intro = (container.querySelector('.numbers > p')!.textContent ?? '').replace(/\s+/g, ' ')
+    const intro = (container.querySelector('.numbers details p')!.textContent ?? '').replace(/\s+/g, ' ')
     expect(intro).toMatch(/GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut a run of digits into groups of up to three/)
-    expect(intro).toMatch(/Gemma 4 and Qwen give each digit a token of its own: a long number costs more tokens, but the cuts always follow place value/)
+    expect(intro).toMatch(/Gemma 4 and Qwen give every digit its own token, so long numbers cost more, but no cut depends on how many digits follow/)
     await findByTestId('groups-o200k')
     for (const e of ['o200k', 'cl100k', 'llama3', 'deepseek4'])
       await waitFor(() => expect(boundaries(getByTestId(`groups-${e}`)), e).toBe('123|456|7'))
@@ -146,4 +146,36 @@ describe('NumberTokens (§ arithmetic)', () => {
     const { container } = render(NumberTokens)
     expect(container.querySelector('a[href="https://arxiv.org/abs/2402.14903"]')?.textContent).toBe('arXiv:2402.14903')
   })
+
+  // Pass 13 D3: one sentence on the path, the widget in a closed disclosure.
+  it('keeps one sentence on the path and the rest in a closed side expedition', async () => {
+    const { container, getByTestId } = render(NumberTokens)
+    const box = container.querySelector('details')!
+    expect(box.open).toBe(false)
+    expect(box.querySelector('summary')!.textContent).toBe('Side expedition: how numbers are cut, and why sums suffer')
+    for (const inside of [getByTestId('number-input'), getByTestId('number-note'), getByTestId('groups-o200k')])
+      expect(box.contains(inside)).toBe(true)
+    const path = [...container.querySelector('.numbers')!.children].filter((el) => el !== box)
+    expect(path.map((el) => el.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      'Numbers are cut differently too: 1234567 is three tokens on most of these and seven on Gemma 4 and Qwen.',
+    ])
+    // "Most of these" and "seven", as the rows count the default number.
+    const n = (id: string) => getByTestId(`groups-${id}`).querySelectorAll('.token').length
+    await waitFor(() => {
+      for (const id of ['o200k', 'deepseek4', 'gpt2', 'cl100k', 'llama3']) expect(n(id), id).toBe(3)
+      for (const id of ['gemma4', 'qwen35']) expect(n(id), id).toBe(7)
+    }, { timeout: 25000 })
+  }, 30000)
+
+  // D5: the counts are spoken after an edit.
+  it('announces the counts after the number changes', async () => {
+    const { container, getByTestId } = render(NumberTokens)
+    const status = () => container.querySelector('span[role="status"][aria-live="polite"]')!.textContent
+    await waitFor(() => expect(getByTestId('groups-count-gemma4').textContent).toMatch(/^7/), { timeout: 25000 })
+    await fireEvent.input(getByTestId('number-input'), { target: { value: '12' } })
+    await waitFor(
+      () => expect(status()).toBe('GPT-4o/GPT-5 1 token, Gemma 4 2 tokens, Qwen 3.5+ 2 tokens, DeepSeek V4 1 token, GPT-2 1 token, GPT-4 1 token, Llama 3 1 token'),
+      { timeout: 4000 },
+    )
+  }, 30000)
 })

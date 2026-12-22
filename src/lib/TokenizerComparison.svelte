@@ -3,8 +3,9 @@
   import TokenizedTextComponent from './TokenizedText.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import Announce from './Announce.svelte'
+  import CopyTextLink from './CopyTextLink.svelte'
   import { countTokens, type EncodingName, type Token } from './tokenize'
-  import { readTextParam, syncTextParam } from './urlState'
+  import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
   import { sharedPin } from './sharedPin.svelte'
 
@@ -24,9 +25,11 @@
     { name: 'JSON', text: '{"user_id":42,"active":true,"tags":["atlas","tokens"],"note":"hello world"}' },
   ] as const
   const DEFAULT = PRESETS[0].text
-  // Seeded from ?text= so a tokenization result is a shareable link.
+  // Seeded from a shared link; CopyTextLink writes one only on request.
   let text = $state(readTextParam('text') ?? DEFAULT)
-  $effect(() => syncTextParam('text', text, DEFAULT))
+
+  // Phones fold the earlier generations' chip columns (see the media query).
+  let earlierShown = $state(false)
 
   // One shared inspector strip under all the columns (see TokenizedText),
   // and so one pin across them.
@@ -82,9 +85,9 @@
   })
 
   // The bars' caption: which tokenizer needs the most tokens for this text,
-  // which the fewest, and the ratio. The counts themselves are printed once,
-  // in the column headers. Computed only once every count is in, so it
-  // never compares a stale column with a fresh one.
+  // which the fewest, and the ratio. The counts themselves are printed on the
+  // bars. Computed only once every count is in, so it never compares a stale
+  // column with a fresh one.
   const listNames = (names: string[]) =>
     names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
   const summary = $derived.by(() => {
@@ -104,13 +107,33 @@
     return `${listNames(most)} ${need} ${ratio} times as many tokens as ${listNames(fewest)} for this text.`
   })
 
-  // The bars under the columns: each tokenizer's count against the largest,
-  // unlabelled (the column headers carry the numbers).
-  const barMax = $derived(Math.max(0, ...COLUMNS.map((c) => counts[c.id] ?? 0)))
-  const barsReady = $derived(barMax > 0 && COLUMNS.every((c) => counts[c.id] !== undefined))
+  // The bars under the text box: each tokenizer's count against the largest.
+  // All seven rows are there from the start ("…" until a tokenizer answers),
+  // so the chips below do not jump as the counts arrive.
+  const barMax = $derived(Math.max(1, ...COLUMNS.map((c) => counts[c.id] ?? 0)))
   const barsLabel = $derived(
-    COLUMNS.map((c) => `${c.label} ${counts[c.id] ?? '?'} token${counts[c.id] === 1 ? '' : 's'}`).join(', '),
+    COLUMNS.map((c) => {
+      const n = counts[c.id]
+      if (n === undefined) return `${c.label} ${failed[c.id] ? 'unavailable' : 'still loading'}`
+      return `${c.label} ${n} token${n === 1 ? '' : 's'}`
+    }).join(', '),
   )
+
+  // Shade a column's chips only when they overflow: on a box that fits, the
+  // shading's cover layers show as flat bars on the dotted parchment. The box
+  // stops growing at its cap, so the chip row inside is watched too.
+  // Run as an attachment, so it runs again once the chip rows are there.
+  function scrollShade(column: HTMLElement) {
+    if (!TokenizedText || typeof ResizeObserver === 'undefined') return
+    const box = column.querySelector('[data-testid="chips-box"]')
+    const chips = box?.querySelector('[data-testid="tokenized"]')
+    if (!box || !chips) return
+    const observer = new ResizeObserver(() =>
+      column.toggleAttribute('data-scrolls', box.scrollHeight > box.clientHeight))
+    observer.observe(box)
+    observer.observe(chips)
+    return () => observer.disconnect()
+  }
 
   // Spoken after an edit: the counts in column order, once all are in.
   const spoken = $derived(
@@ -136,12 +159,44 @@
     <span class="label">Type some text to compare how the tokenizers split it.</span>
     <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
   </label>
+  {#if text !== ''}
+    <figure class="bars" data-testid="compare-bars">
+      <div class="bar-rows" role="img" aria-label={`Tokens for this text: ${barsLabel}`}>
+        {#each COLUMNS as col (col.id)}
+          {@const n = counts[col.id]}
+          <div class="bar-row">
+            <span class="bar-name">{col.label}</span>
+            <span class="bar-track">
+              <span class="bar" class:bar--none={n === undefined} data-testid={`bar-${col.id}`} style:--share={(n ?? 0) / barMax} style:--reserve={labelReserve}></span>
+              <span class="bar-count" data-testid={`bar-count-${col.id}`}>{n?.toLocaleString('en-US') ?? (failed[col.id] ? '?' : '…')}</span>
+            </span>
+          </div>
+        {/each}
+      </div>
+      <figcaption data-testid={summary ? 'compare-summary' : undefined}>{summary ?? ''}</figcaption>
+    </figure>
+  {/if}
+  <CopyTextLink param="text" section="comparison" value={text} />
 
   {#each GROUPS as g (g.id)}
   <h3 class="group-label" data-testid={`group-${g.id}`}>{g.label}</h3>
-  <div class="columns" class:earlier={g.id === 'earlier'}>
+  {#if g.id === 'earlier'}
+    <button
+      type="button"
+      class="unfold"
+      data-testid="toggle-earlier"
+      aria-expanded={earlierShown}
+      aria-controls="compare-earlier"
+      onclick={() => (earlierShown = !earlierShown)}>{earlierShown ? 'Hide their chips' : 'Show their chips'}</button>
+  {/if}
+  <div
+    class="columns"
+    class:earlier={g.id === 'earlier'}
+    class:folded={g.id === 'earlier' && !earlierShown}
+    id={`compare-${g.id}`}
+  >
     {#each COLUMNS.filter((c) => c.group === g.id) as col (col.id)}
-      <div class="column" data-testid={`col-${col.id}`}>
+      <div class="column" data-testid={`col-${col.id}`} {@attach scrollShade}>
         <header class="col-head">
           <span class="model">{col.label}</span>
           <span class="count">
@@ -163,28 +218,9 @@
   {/each}
   <TokenInspector token={active} />
   <Announce text={spoken} />
-  {#if barsReady}
-    <figure class="bars" data-testid="compare-bars">
-      <div class="bar-rows" role="img" aria-label={`Tokens for this text: ${barsLabel}`}>
-        {#each COLUMNS as col (col.id)}
-          {@const n = counts[col.id] ?? 0}
-          {@const label = n.toLocaleString('en-US')}
-          <div class="bar-row">
-            <span class="bar-name">{col.label}</span>
-            <span class="bar-track">
-              <span class="bar" data-testid={`bar-${col.id}`} style:--share={n / barMax} style:--reserve={labelReserve}></span>
-              <span class="bar-count" data-testid={`bar-count-${col.id}`}>{label}</span>
-            </span>
-          </div>
-        {/each}
-      </div>
-      {#if summary}<figcaption data-testid="compare-summary">{summary}</figcaption>{/if}
-    </figure>
-  {/if}
   <p class="legend muted">
-    A column that seems to drop letters has cut a character into byte
-    fragments, the hatched <span class="chip-demo">◌</span> chips from <SectionRef n={2} />,
-    which have no letter to show.
+    Hatched <span class="chip-demo">◌</span> chips are pieces of a character
+    (<SectionRef n={2} />), so some letters seem to be missing.
     {#if text.includes('\u200d')}Chips labelled <span class="zwj-demo">ZWJ</span> hold a zero-width
       joiner, an invisible character that glues neighboring emoji into one: it is what makes
       👨 👩 👧 👦 a single family.{/if}
@@ -276,8 +312,55 @@
     color: var(--ink-soft);
     white-space: nowrap;
   }
+  /* Tighter chips than elsewhere, so each column holds the default text.
+     A block, so its height can be observed (see scrollShade). */
+  .column :global(.tokenized) {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.75;
+  }
+  /* A pasted page must not stretch §4: every column scrolls in its own box.
+     The cap clears the longest default column (GPT-2, 52 tokens). */
+  .column :global([data-testid='chips-box']) {
+    max-height: 22rem;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  /* The box clips whatever leaves it, so a chip's focus ring goes inside. */
+  .column :global([role='option']:focus-visible) {
+    outline-offset: -2px;
+  }
+  /* The shading at the edges of an overflowing column shows there is more to
+     scroll to. */
+  .column:global([data-scrolls]) :global([data-testid='chips-box']) {
+    background:
+      linear-gradient(var(--parchment), transparent) top / 100% 1.4rem no-repeat local,
+      linear-gradient(transparent, var(--parchment)) bottom / 100% 1.4rem no-repeat local,
+      linear-gradient(var(--line), transparent) top / 100% 0.5rem no-repeat scroll,
+      linear-gradient(transparent, var(--line)) bottom / 100% 0.5rem no-repeat scroll;
+  }
+  .unfold {
+    display: none;
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.3rem 0.55rem;
+    margin-top: 0.4rem;
+    cursor: pointer;
+  }
+  @media (max-width: 600px) {
+    .unfold {
+      display: inline-block;
+    }
+    .columns.folded {
+      display: none;
+    }
+  }
   .bars {
-    margin: 0.9rem 0 0;
+    margin: 0.5rem 0 0.6rem;
   }
   .bar-row {
     display: grid;
@@ -303,6 +386,9 @@
     box-sizing: border-box;
     flex-shrink: 0;
   }
+  .bar--none {
+    visibility: hidden;
+  }
   .bar-count {
     font-family: var(--serif);
     font-size: 0.7rem;
@@ -313,10 +399,17 @@
     color: var(--ink-soft);
   }
   .bars figcaption {
-    margin-top: 0.4rem;
+    margin-top: 0.3rem;
+    min-height: 1.45em;
     font-size: 0.85rem;
     line-height: 1.45;
     color: var(--ink-soft);
+  }
+  /* On a phone the summary takes two lines: hold both while loading. */
+  @media (max-width: 600px) {
+    .bars figcaption {
+      min-height: 2.9em;
+    }
   }
   .legend {
     font-size: 0.85rem;

@@ -5,6 +5,7 @@
   import { whenSectionNear } from './inView'
   import { sharedPin } from './sharedPin.svelte'
   import PlaceValueFigure from './PlaceValueFigure.svelte'
+  import Announce from './Announce.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('comparison', () => (visible = true)))
@@ -65,6 +66,13 @@
     }
   })
 
+  // Spoken after an edit: the counts in row order, once all are in.
+  const spoken = $derived(
+    ENCODINGS.every((e) => groups[e.id])
+      ? ENCODINGS.map((e) => `${e.label} ${groups[e.id].length} token${groups[e.id].length === 1 ? '' : 's'}`).join(', ')
+      : '',
+  )
+
   // One shared inspector strip under the table: whichever chip is hovered,
   // in any tokenizer's row, reports here, and the rows share one pin.
   let active = $state<Token | null>(null)
@@ -72,14 +80,20 @@
 </script>
 
 <div class="numbers">
-  <h3>How numbers are cut</h3>
+  <p>
+    Numbers are cut differently too: <code>1234567</code> is three tokens on
+    most of these and seven on Gemma 4 and Qwen.
+  </p>
+
+  <details class="expedition" ontoggle={(e) => e.currentTarget.open && (visible = true)}>
+  <summary>Side expedition: how numbers are cut, and why sums suffer</summary>
   <p>
     GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut a run of digits into groups of
-    <strong>up to three</strong>, counting from the left, so what a token is
-    worth depends on how many digits follow it: the token <code>123</code> is
-    worth 123 in 123 but 1,230,000 in 1234567. Gemma 4 and Qwen give each
-    digit a token of its own: a long number costs more tokens, but the cuts
-    always follow place value.
+    <strong>up to three</strong>, counting from the left, so the same token can
+    stand for different amounts: <code>123</code> is worth 123 on its own but
+    1,230,000 at the front of 1234567. Gemma 4 and Qwen give every digit its
+    own token, so long numbers cost more, but no cut depends on how many digits
+    follow.
   </p>
 
   <div class="controls">
@@ -120,11 +134,31 @@
     right-to-left grouping, GPT-3.5 and GPT-4 did much better at arithmetic
     (<a href="https://arxiv.org/abs/2402.14903">arXiv:2402.14903</a>).
   </p>
+  <Announce text={spoken} />
+  </details>
 </div>
 
 <style>
   .numbers p {
     line-height: 1.6;
+  }
+  /* The same disclosure frame as App.svelte's side expeditions. */
+  .expedition {
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 1rem;
+  }
+  .expedition summary {
+    padding: 0.7rem 0;
+    font-family: var(--display, serif);
+    color: var(--rust);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .expedition[open] summary {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.8rem;
   }
   .controls {
     display: flex;
@@ -162,6 +196,13 @@
   .cnt {
     font-size: 0.78rem;
     margin-left: 0.4rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .rows th {
+      font-size: 0.85rem;
+      padding-right: 0.5rem;
+    }
   }
   .muted {
     color: var(--ink-soft);

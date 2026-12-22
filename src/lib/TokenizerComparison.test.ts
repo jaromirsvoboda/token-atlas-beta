@@ -1,6 +1,17 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import TokenizerComparison from './TokenizerComparison.svelte'
+
+// Lets one test make every count fail, as a lost tokenizer chunk would.
+const chunks = vi.hoisted(() => ({ lost: false }))
+vi.mock('./tokenize', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./tokenize')>()
+  return {
+    ...actual,
+    countTokens: (...args: Parameters<typeof actual.countTokens>) =>
+      chunks.lost ? Promise.reject(new Error('chunk 404')) : actual.countTokens(...args),
+  }
+})
 
 const IDS = ['o200k', 'gemma4', 'qwen35', 'deepseek4', 'gpt2', 'cl100k', 'llama3'] as const
 const TODAY = ['o200k', 'gemma4', 'qwen35', 'deepseek4'] as const
@@ -10,10 +21,9 @@ const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequ
 afterEach(() => window.history.replaceState({}, '', '/'))
 
 describe('TokenizerComparison (§4)', () => {
-  // The §4 lede (App.svelte) says that on the default text "today's four are
-  // within two tokens of each other, and GPT-2, the oldest, needs more than
-  // twice as many" (22 to 24 against 52), and that today's four part ways on
-  // emoji sequences and IDs full of digits.
+  // The §4 lede (App.svelte) says that on the default text today's four "land
+  // within two tokens of each other" and "the three older ones need more", and
+  // that today's four part ways on emoji sequences and IDs full of digits.
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
     const count = (id: string) => Number(getByTestId(`count-${id}`).textContent)
@@ -22,7 +32,7 @@ describe('TokenizerComparison (§4)', () => {
     }, { timeout: 25000 })
     const today = TODAY.map(count)
     expect(Math.max(...today) - Math.min(...today)).toBeLessThanOrEqual(2)
-    for (const n of today) expect(count('gpt2')).toBeGreaterThan(2 * n)
+    for (const id of ['gpt2', 'cl100k', 'llama3']) expect(count(id)).toBeGreaterThan(Math.max(...today))
 
     // Emoji sequences and IDs full of digits spread today's four apart.
     for (const [preset, atLeast] of [['Emoji sequences', 1.5], ['IDs and Base64', 1.4]] as const) {
@@ -64,7 +74,7 @@ describe('TokenizerComparison (§4)', () => {
 
   it('draws a bar per tokenizer, sized against the largest count', async () => {
     const { getByTestId } = render(TokenizerComparison)
-    await waitFor(() => expect(getByTestId('compare-bars')).toBeInTheDocument())
+    await waitFor(() => expect(getByTestId('compare-summary')).toBeInTheDocument())
     expect(getByTestId('bar-gpt2').style.getPropertyValue('--share')).toBe('1')
     expect(parseFloat(getByTestId('bar-o200k').style.getPropertyValue('--share'))).toBeCloseTo(23 / 52, 5)
     expect(getByTestId('compare-bars').querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(
@@ -86,7 +96,7 @@ describe('TokenizerComparison (§4)', () => {
 
   it("prints each bar's token count as a label at the bar's end", async () => {
     const { getByTestId } = render(TokenizerComparison)
-    await waitFor(() => expect(getByTestId('compare-bars')).toBeInTheDocument())
+    await waitFor(() => expect(getByTestId('compare-summary')).toBeInTheDocument())
     for (const id of IDS) {
       const n = Number(getByTestId(`count-${id}`).textContent)
       const label = getByTestId(`bar-count-${id}`)
@@ -234,5 +244,90 @@ describe('TokenizerComparison (§4)', () => {
     await fireEvent.click(b)
     expect(selected()).toEqual([])
     expect(shown()).toBeNull()
+  })
+
+  // Pass 13 D1: the bars answer the textarea, so they sit directly under it,
+  // before the chip columns, and are there while the tokenizers load.
+  it('puts the bar chart between the text box and the chips', () => {
+    const { getByTestId } = render(TokenizerComparison)
+    const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    const bars = getByTestId('compare-bars')
+    expect(after(getByTestId('compare-input'), bars)).toBe(true)
+    expect(after(bars, getByTestId('group-today'))).toBe(true)
+    expect(bars.previousElementSibling?.contains(getByTestId('compare-input'))).toBe(true)
+  })
+
+  // D1: on phones the earlier generations' chips fold behind a button (the
+  // hiding itself is a media query; the bars keep their counts).
+  it('offers a button that unfolds the earlier generations on phones', async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    const button = getByTestId('toggle-earlier')
+    const columns = getByTestId('col-gpt2').parentElement!
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(button.getAttribute('aria-controls')).toBe(columns.id)
+    expect(columns.classList.contains('folded')).toBe(true)
+    await fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(columns.classList.contains('folded')).toBe(false)
+  })
+
+  // D4
+  it('says once, short, why hatched chips seem to drop letters', () => {
+    const { container } = render(TokenizerComparison)
+    const note = container.querySelector('.legend')!.textContent!.replace(/\s+/g, ' ').trim()
+    expect(note).toMatch(/^Hatched ◌ chips are pieces of a character \(.*2.*\), so some letters seem to be missing\./)
+    expect(note).not.toMatch(/billed|byte fragments/)
+  })
+
+  // D6: the link is written only on request (CopyTextLink, package C).
+  it('mounts the copy-link button and leaves the URL alone while typing', async () => {
+    const { getByTestId, getByRole } = render(TokenizerComparison)
+    expect(getByRole('button', { name: /copy link/i })).toBeInTheDocument()
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: 'something private' } })
+    expect(window.location.href).not.toContain('private')
+  })
+
+  // Repair: the edge shading is for a box that overflows; on one that fits it
+  // shows as flat bars on the dotted parchment.
+  it('shades only a column whose chips overflow', async () => {
+    const observers: { run: () => void; seen: Element[] }[] = []
+    vi.stubGlobal('ResizeObserver', class {
+      seen: Element[] = []
+      constructor(run: () => void) { observers.push({ run, seen: this.seen }) }
+      observe(el: Element) { this.seen.push(el) }
+      disconnect() {}
+    })
+    const { getByTestId } = render(TokenizerComparison)
+    const column = getByTestId('col-gpt2')
+    await waitFor(() => expect(observers.length).toBeGreaterThan(0))
+    const box = column.querySelector('[data-testid="chips-box"]')!
+    const mine = observers.find((o) => o.seen.includes(box))!
+    // The box stops growing at its cap, so the chips inside are watched too.
+    expect(mine.seen).toContain(box.querySelector('[data-testid="tokenized"]'))
+    const heights = (scroll: number, client: number) => {
+      Object.defineProperty(box, 'scrollHeight', { value: scroll, configurable: true })
+      Object.defineProperty(box, 'clientHeight', { value: client, configurable: true })
+      mine.run()
+    }
+    heights(900, 350)
+    expect(column.hasAttribute('data-scrolls')).toBe(true)
+    heights(200, 200)
+    expect(column.hasAttribute('data-scrolls')).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  // Repair: the chart is drawn while the tokenizers load, so its spoken name
+  // must not sound like the "?" of a failure.
+  it('names the chart loading or unavailable, never "?"', async () => {
+    const chart = (r: { container: Element }) =>
+      r.container.querySelector('[data-testid="compare-bars"] [role="img"]')!.getAttribute('aria-label')
+    const a = render(TokenizerComparison)
+    expect(chart(a)).toContain('GPT-2 still loading,')
+    expect(chart(a)).not.toContain('?')
+    a.unmount()
+    chunks.lost = true
+    const b = render(TokenizerComparison)
+    await waitFor(() => expect(chart(b)).toContain('GPT-2 unavailable,'))
+    chunks.lost = false
   })
 })
