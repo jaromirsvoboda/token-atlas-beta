@@ -1,9 +1,9 @@
 {
   "generatedBy": "scripts/genUdhr.ts (npm run gen:udhr)",
   "source": "Universal Declaration of Human Rights, Article 1",
-  "provenance": "Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.",
+  "provenance": "Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, the Thai passage carries the correction its source marks in brackets, and a stray full stop after the first Hungarian word is removed.",
   "dataset": "https://github.com/unicode-org/udhr",
-  "retrieved": "2026-12-08",
+  "retrieved": "2026-12-22",
   "languages": [
     {
       "code": "en",
@@ -128,7 +128,7 @@
       "script": "Latin",
       "scriptCode": "Latn",
       "fileKey": "hun",
-      "text": "Minden. emberi lény szabadon születik és egyenlő méltósága és joga van. Az emberek, ésszel és lelkiismerettel bírván, egymással szemben testvéri szellemben kell hogy viseltessenek.",
+      "text": "Minden emberi lény szabadon születik és egyenlő méltósága és joga van. Az emberek, ésszel és lelkiismerettel bírván, egymással szemben testvéri szellemben kell hogy viseltessenek.",
       "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hun.xml"
     },
     {

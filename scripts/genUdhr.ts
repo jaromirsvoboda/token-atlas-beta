@@ -4,8 +4,8 @@
 // typed from memory: every passage comes straight from the authoritative
 // Unicode UDHR dataset, and each entry records the exact source file URL.
 // Two mechanical steps sit between the source and the JSON, both below:
-// Unicode NFC normalization of every passage, and the source's own bracketed
-// corrections applied (one, in Thai).
+// Unicode NFC normalization of every passage, and two corrections (the Thai
+// source's own bracketed one, and a stray full stop in the Hungarian).
 //
 // Regenerate with:  npm run gen:udhr   (needs network access)
 //
@@ -116,16 +116,18 @@ function extractArticle1(xml: string): string {
   return text
 }
 
-// Editorial corrections the source marks inline as `typo[correction]`. Shipped
-// as-is, the brackets render in the token chips and add tokens (Thai: 72 o200k
+// Corrections applied to the source text. Thai marks its own inline as
+// `typo[correction]`. Shipped as-is, the brackets render in the token chips and add tokens (Thai: 72 o200k
 // tokens instead of 63). We keep the corrected word, as the source intends.
-// Keyed by dataset file; a bracket in any other passage fails the run, so a new
-// correction upstream is noticed rather than shipped.
+// Hungarian has a stray full stop after its first word ("Minden. emberi"),
+// which reads as this page's error. Keyed by dataset file; a bracket in any
+// other passage, or a correction that no longer matches, fails the run.
 const CORRECTIONS: Record<string, [from: string, to: string][]> = {
   tha: [['เกียรติศักด[เกียรติศักดิ์]', 'เกียรติศักดิ์']],
+  hun: [['Minden. emberi', 'Minden emberi']],
 }
 
-/** NFC-normalize a passage and apply its file's bracketed corrections. The
+/** NFC-normalize a passage and apply its file's corrections. The
  *  Vietnamese file stores tone marks as combining marks; o200k only has whole-word
  *  tokens for the precomposed (NFC) form, so the decomposed passage costs 112
  *  tokens instead of 50. NFC is canonically equivalent: no visible change. */
@@ -164,7 +166,7 @@ const out = {
   generatedBy: 'scripts/genUdhr.ts (npm run gen:udhr)',
   source: 'Universal Declaration of Human Rights, Article 1',
   provenance:
-    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.',
+    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, the Thai passage carries the correction its source marks in brackets, and a stray full stop after the first Hungarian word is removed.',
   dataset: 'https://github.com/unicode-org/udhr',
   retrieved: new Date().toISOString().slice(0, 10),
   languages,
