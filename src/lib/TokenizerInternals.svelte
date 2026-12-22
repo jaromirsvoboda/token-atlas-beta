@@ -7,7 +7,7 @@
   import { sharedPin } from './sharedPin.svelte'
   import PatternFigure from './PatternFigure.svelte'
   import WholeVsPieces from './WholeVsPieces.svelte'
-  import MissingTokens from './MissingTokens.svelte'
+  import Announce from './Announce.svelte'
 
   let visible = $state(false)
   let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
@@ -38,6 +38,7 @@
   // Per tokenizer: one blocked chunk must not blank the other's count.
   let failed = $state<{ cl100k?: boolean; o200k?: boolean }>({})
   const shownCount = (n: number | null, enc: 'cl100k' | 'o200k') => n ?? (failed[enc] ? '?' : '…')
+  const spoken = $derived(clCount === null || oCount === null ? '' : `GPT-4 ${clCount} tokens, GPT-4o ${oCount} tokens`)
   $effect(() => {
     if (!visible) return
     const t = text
@@ -56,10 +57,9 @@
 
 <div class="internals">
   <p>
-    GPT-3.5 and GPT-4 use <code>cl100k_base</code>; GPT-4o and the GPT-5
-    family use <code>o200k_base</code>. On the sample below cl100k needs almost
-    twice as many tokens, and the hatched chips show where each ran out of
-    whole tokens. Edit the text to compare.
+    On the sample below, GPT-4’s tokenizer needs almost twice as many tokens as
+    GPT-4o’s, and the hatched chips show where each ran out of whole tokens.
+    Edit the text to compare.
   </p>
 
   <label class="field">
@@ -90,21 +90,25 @@
     </div>
   </div>
   <TokenInspector token={active} />
+  <Announce text={spoken} />
 
-  <p class="legend muted">
-    Hatched <span class="chip-demo">◌</span> chips are byte fragments: tokens
-    that hold only part of a character (see <SectionRef n={2} />).
+  <p data-testid="vocab-sizes">
+    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')} tokens to
+    <code>cl100k_base</code>’s {VOCAB.cl100k.toLocaleString('en-US')}. Of the
+    tokens only <code>o200k_base</code> has, about half are in the Latin
+    alphabet, and much of the rest is Cyrillic, Chinese, Japanese, Korean,
+    Arabic and other scripts, so the unpublished text it was trained on was
+    probably more multilingual. Plain English barely changes.
   </p>
 
   <h3>How both work: a regex, then merges</h3>
   <p>
     First, a handwritten <strong>pre-tokenization regex</strong> cuts the text
-    into chunks (words, digit groups, punctuation runs), and no merge ever
-    crosses from one chunk into the next. Then, inside each chunk, the
-    tokenizer applies the merges it learned in training (the process <SectionRef n={3} />
-    animates), earliest-learned first, until no learned pair is left to fuse. That merge table, the 256
-    single bytes it starts from and a few special tokens make up the
-    vocabulary.
+    into chunks (words, digit groups, punctuation runs). Then the merges learned
+    in training (the process <SectionRef n={3} /> animates) are applied inside
+    each chunk, so no merge ever crosses from one chunk into the next. The
+    tokens those merges build, the 256 single bytes they start from and a few
+    special tokens make up the vocabulary.
   </p>
   {#if visible}<PatternFigure />{/if}
   <p>
@@ -113,28 +117,6 @@
     it, can cost more than the same document counted whole.
   </p>
   {#if visible}<WholeVsPieces />{/if}
-
-  <h3>Difference 1: where the vocabulary budget went</h3>
-  <p data-testid="vocab-sizes">
-    <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString('en-US')} tokens and
-    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')}. o200k
-    spent its nearly 100,000 extra slots on whole tokens cl100k never formed,
-    among them Cyrillic words, more CJK (Chinese, Japanese and Korean)
-    characters and common emoji.
-    Its unpublished training corpus was probably more multilingual. Plain
-    English barely differs between the two, because both vocabularies cover
-    Latin text densely.
-  </p>
-  {#if visible}<MissingTokens />{/if}
-
-  <h3>Difference 2: the pre-tokenization regex</h3>
-  <p>
-    The regexes differ less. Both cap digit runs at three, which is where
-    <SectionRef n={4} />’s <code>123|456|7</code> comes from. They part ways on
-    letters: o200k starts a new chunk at a capital that follows a lowercase
-    letter (CamelCase becomes Camel and Case) and keeps a contraction on its
-    word (<code>don't</code> stays one chunk).
-  </p>
 </div>
 
 <style>
@@ -163,7 +145,13 @@
       grid-template-columns: 1fr 1fr;
     }
   }
+  /* A long paste scrolls inside its box instead of stretching the page. */
+  .enc :global(.chips) {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
   .enc {
+    min-width: 0;
     border: 1px solid var(--line);
     border-radius: 5px;
     padding: 0.6rem 0.7rem;
@@ -184,19 +172,12 @@
     margin-left: auto;
     white-space: nowrap;
   }
+  /* Small enough that name, models and count share one line per column. */
+  .enc-head .muted {
+    font-size: 0.82rem;
+  }
   .enc-head strong {
     font-variant-numeric: tabular-nums;
-  }
-  .legend {
-    font-size: 0.85rem;
-    line-height: 1.5;
-  }
-  .chip-demo {
-    border: 1px dashed var(--rust);
-    border-radius: 3px;
-    padding: 0 0.25em;
-    color: var(--rust);
-    font-family: var(--mono, monospace);
   }
   .muted {
     color: var(--ink-soft);

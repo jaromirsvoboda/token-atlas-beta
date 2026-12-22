@@ -96,16 +96,17 @@
     border: 1px solid var(--ink-faded);
     border-radius: 3px;
   }
-  /* Translucent fills read on parchment and on the dark page alike. */
-  .k-contraction { background: hsl(325 55% 55% / 0.4); }
-  .k-letters { background: hsl(200 80% 55% / 0.35); }
-  .k-digits { background: hsl(40 95% 50% / 0.45); }
-  .k-punctuation { background: hsl(160 70% 40% / 0.4); }
-  .k-whitespace { background: hsl(0 0% 55% / 0.35); }
+  /* Muted washes in the map's inks, faint enough to read on parchment and on
+     the dark page; the number on each chunk carries the rule without them. */
+  .k-contraction { background: hsl(12 60% 42% / 0.28); }
+  .k-letters { background: hsl(200 35% 42% / 0.28); }
+  .k-digits { background: hsl(40 75% 45% / 0.35); }
+  .k-punctuation { background: hsl(95 30% 38% / 0.3); }
+  .k-whitespace { background: hsl(35 8% 48% / 0.2); }
   sup {
     font-size: 0.6em;
     margin-left: 0.1em;
-    color: var(--ink-soft);
+    color: var(--ink);
   }
   figcaption {
     margin-top: 0.6rem;

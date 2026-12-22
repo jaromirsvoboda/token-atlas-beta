@@ -37,37 +37,45 @@ describe('VocabTradeoff', () => {
     await waitFor(() => expect(getByTestId('share-llama3').textContent).toBe('1.0%'))
   })
 
-  it('states the trade-off for the current sample in one computed line', async () => {
-    const { findByTestId } = render(VocabTradeoff)
-    const line = await findByTestId('vocab-payoff')
-    expect(line).toHaveTextContent(
-      'On the Korean sample, GPT-4o (o200k) needs 2.40 tokens per word and GPT-2 (r50k) needs 8.80. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.',
+  // Pass 13: the whole block is a closed side expedition; one computed line
+  // stays on the path and nothing else does.
+  it('keeps one visible line and folds the rest into a closed expedition', () => {
+    const { getByTestId, container } = render(VocabTradeoff)
+    const line = getByTestId('vocab-payoff')
+    expect((line.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
+      'A bigger vocabulary means fewer tokens but a bigger model, because the model stores a row of numbers for every token. o200k’s vocabulary would be 64% of GPT-2 small and 1.6% of Llama 3.1 405B, so large models can afford it.',
     )
+    const box = getByTestId('vocab-expedition') as HTMLDetailsElement
+    expect(box.open).toBe(false)
+    expect(box.contains(line)).toBe(false)
+    for (const el of container.querySelectorAll('figure, table, button')) expect(box.contains(el)).toBe(true)
+    // The table is one disclosure further down.
+    expect(container.querySelector('table')!.closest('details')).not.toBe(box)
   })
 
-  it('cites the vocabulary scaling law and the glitch-token link', () => {
-    const { getByTestId } = render(VocabTradeoff)
+  it('cites the scaling law, the undertrained tokens and the swap experiments, by name and link', () => {
+    const { getByTestId, container } = render(VocabTradeoff)
     const note = getByTestId('vocab-note').textContent ?? ''
-    expect(note).toMatch(/arXiv|scaling/i)
-    expect(note).toMatch(/glitch|undertrained|rare/i)
+    expect(note).toMatch(/scaling law/)
+    expect(note).toMatch(/undertrained/)
+    const links = [...container.querySelectorAll('a[href^="https://arxiv.org/abs/"]')].map((a) => a.getAttribute('href')!.split('/').pop())
+    expect(links).toEqual(['2407.13623', '2402.18376', '2610.21679'])
+    const swaps = getByTestId('vocab-swaps').textContent ?? ''
+    expect(swaps).toMatch(/does not predict which way/)
+    expect(container.textContent).not.toMatch(/TokSuite|TokenMonster|159 models|arXiv:/)
   })
 
-  // Ledger C-177: TokSuite is the controlled experiment the table cannot be.
-  it('cites TokSuite for a tokenizer-only comparison', () => {
-    const { getByTestId } = render(VocabTradeoff)
-    const note = getByTestId('vocab-toksuite').textContent ?? ''
-    expect(note).toContain('arXiv:2512.20757')
-    expect(note).toMatch(/fourteen otherwise\s+identical models/)
-    // The paper counts parameters outside the vocabulary (C-177 history).
-    expect(note).toMatch(/outside the\s+vocabulary/)
-    expect(note).toMatch(/32,000-token\s+tokenizer/)
-    // The paper's caveat travels with the claim: weakest on clean text.
-    expect(note).toMatch(/weakest on clean\s+text/)
-    // The general finding rests on more than one study (TokSuite review 2026-12-11).
-    expect(note).toContain('arXiv:2402.18376')
-    expect(note).toContain('arXiv:2610.21679')
-    // The mechanism is the authors' speculation only; it stays out.
-    expect(note).not.toMatch(/possible\s+splits/)
+  it('prints share and parameter count on each bar', async () => {
+    const { findByTestId, getByTestId } = render(VocabTradeoff)
+    expect((await findByTestId('sharelabel-llama3')).textContent).toBe('13% · 1.05 B')
+    await fireEvent.click(getByTestId('arch-gpt2-small'))
+    await waitFor(() => expect(getByTestId('sharelabel-gpt2').textContent).toBe('31% · 39 M'))
+  })
+
+  it('puts each control inside the figure it drives', () => {
+    const { getByRole, getByTestId } = render(VocabTradeoff)
+    expect(getByTestId('share-fig').contains(getByRole('group', { name: 'Model', hidden: true }))).toBe(true)
+    expect(getByTestId('fert-fig').contains(getByRole('group', { name: 'Sample text', hidden: true }))).toBe(true)
   })
 
   it('offers the four models as a named group of pressed-state buttons', async () => {

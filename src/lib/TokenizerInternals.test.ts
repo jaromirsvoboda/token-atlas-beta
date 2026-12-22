@@ -23,6 +23,15 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     expect(vocab).toContain('200,019')
   })
 
+  // The heading promises two stages and the opening line compares two
+  // tokenizers: both halves of each must be on the page.
+  it('names both sides of the comparison and both steps of the pipeline', () => {
+    const { container } = render(TokenizerInternals)
+    const text = (container.textContent ?? '').replace(/\s+/g, ' ')
+    expect(text).toContain('GPT-4’s tokenizer needs almost twice as many tokens as GPT-4o’s')
+    expect(text).toMatch(/First, a handwritten[^.]*regex[^.]*\. Then the merges[^.]*inside each chunk/)
+  })
+
   it('shows more byte-fallback fragments in cl100k than o200k for the default', async () => {
     const { findByTestId } = render(TokenizerInternals)
     const clSplit = await findByTestId('split-cl100k')
@@ -75,41 +84,29 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     expect(cap).not.toMatch(/line break/)
   })
 
-  // Final editor: the figure shows only cl100k, so it illustrates the shared
-  // regex step ("How both work"), not "Difference 2".
-  it('places the pattern figure under the shared regex step, before the differences', async () => {
-    const { findByTestId, container } = render(TokenizerInternals)
+  // The figure shows only cl100k, so it illustrates the shared regex step
+  // ("How both work"), after the paragraph on what the extra vocabulary holds.
+  it('places the pattern figure under the shared regex step, after the vocabulary sizes', async () => {
+    const { findByTestId, getByTestId, container } = render(TokenizerInternals)
     const fig = await findByTestId('pattern-figure')
-    const heads = [...container.querySelectorAll('h3')]
-    const how = heads.find((h) => h.textContent!.startsWith('How both work'))!
-    const diff1 = heads.find((h) => h.textContent!.startsWith('Difference 1'))!
+    const how = [...container.querySelectorAll('h3')].find((h) => h.textContent!.startsWith('How both work'))!
     expect(how.compareDocumentPosition(fig) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(fig.compareDocumentPosition(diff1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(getByTestId('vocab-sizes').compareDocumentPosition(how) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // Final editor: the §5 lede says the two differ mostly in vocabulary, so the
-  // close no longer says a comparison cannot tell the causes apart; the
-  // samples' numbers live in the MissingTokens caption, not the prose.
-  // The fallback is named once, in the §5 lede (App.svelte); the body only
-  // clears the regex of the byte fragments.
-  // Re-grade 2026-12-09: the regex can cause fragments (␣🙏 is one chunk
-  // with no o200k token), so the body no longer says it causes none.
-  it('states how the regexes differ without clearing them of byte fragments', () => {
-    const { container } = render(TokenizerInternals)
+  // Pass 13: each fact once. The column heads name the models, the chips are
+  // explained in §2 and §4, the encoding rule lives at the §3 toy, the regex
+  // differences in the side expedition, and the chat-widget samples are not
+  // drawn a second time.
+  it('states nothing the widget, §3 or the expedition already states', () => {
+    const { container, queryByTestId } = render(TokenizerInternals)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).not.toMatch(/cause none of the byte fragments/)
-    expect(text).toContain('Hatched ◌ chips are byte fragments: tokens that hold only part of a character')
-    expect(text).toContain("o200k starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case) and keeps a contraction on its word (don't stays one chunk).")
-    expect(text).not.toMatch(/cannot show which one caused/)
-    expect(text).not.toMatch(/combining mark/)
-  })
-
-  it('captions the missing-token samples with the counts the chips show', async () => {
-    const { findByTestId } = render(TokenizerInternals)
-    const fig = await findByTestId('missing-tokens')
-    expect((fig.querySelector('figcaption')!.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
-      'Where o200k has one token, cl100k needs six pieces for Спасибо, two byte fragments for 約 and three for 🙏. Put a space before 🙏 and the regex makes ␣🙏 one chunk; o200k has no token for that pair, so even it falls back to byte fragments.',
-    )
+    expect(queryByTestId('missing-tokens')).toBeNull()
+    expect(text).not.toMatch(/family use/)
+    expect(text).not.toMatch(/byte fragments/)
+    expect(text).not.toMatch(/earliest-learned/)
+    expect(text).not.toMatch(/CamelCase|at most three.*at most three|cap digit runs/i)
+    expect(text).not.toMatch(/token IDs?\b|\bID 3914/i)
   })
 
   it('shows the same text counted whole and in pieces with different totals', async () => {
@@ -126,20 +123,12 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     expect(chips(rows[2])).toEqual(['⏎⏎', 'No'])
   })
 
-  it('shows the missing-token samples as chips instead of pointing at a box above', async () => {
-    const { getByTestId, container } = render(TokenizerInternals)
-    await waitFor(() => {
-      expect(getByTestId('miss-Спасибо-o200k').querySelectorAll('.token').length).toBe(1)
-      expect(getByTestId('miss-Спасибо-cl100k').querySelectorAll('.token').length).toBe(6)
-      // six whole letters, not byte fragments
-      expect(getByTestId('miss-Спасибо-cl100k').querySelectorAll('.token--bytes').length).toBe(0)
-      expect(getByTestId('miss-約-o200k').querySelectorAll('.token').length).toBe(1)
-      expect(getByTestId('miss-約-cl100k').querySelectorAll('.token--bytes').length).toBe(2)
-      expect(getByTestId('miss-🙏-o200k').querySelectorAll('.token').length).toBe(1)
-      expect(getByTestId('miss-␣🙏-o200k').querySelectorAll('.token--bytes').length).toBe(2)
-    })
-    const text = container.textContent ?? ''
-    expect(text).not.toMatch(/box (at the top|above)/)
-    expect(text).not.toMatch(/token IDs?\b|\bID 3914/i)
+  it('announces the two counts after an edit, not on load', async () => {
+    const { getByTestId, getByRole } = render(TokenizerInternals)
+    await waitFor(() => expect(Number(getByTestId('count-o200k').textContent)).toBeGreaterThan(0))
+    const live = () => getByRole('status').textContent
+    expect(live()).toBe('')
+    await fireEvent.input(getByTestId('internals-input'), { target: { value: 'hello world' } })
+    await waitFor(() => expect(live()).toBe('GPT-4 2 tokens, GPT-4o 2 tokens'), { timeout: 4000 })
   })
 })

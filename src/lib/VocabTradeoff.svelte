@@ -87,22 +87,30 @@
   const fmtParams = (p: number) =>
     p >= 1e9 ? `${(p / 1e9).toFixed(2)} B` : `${(p / 1e6).toFixed(0)} M`
 
+  // Both charts are drawn at the width they render at (measured), so their
+  // 11-13px labels stay that size on any screen. 360 until measured.
+  function measure(el: HTMLElement, set: (w: number) => void) {
+    const read = () => el.clientWidth > 0 && set(el.clientWidth)
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return { destroy: () => ro.disconnect() }
+  }
+
   // --- Figure 1: the model as a single bar, split into "vocabulary" (the part
   // a tokenizer owns) and "everything else". One bar per tokenizer, stacked.
   // The share is the width of the inked portion; the rest is a faint outline.
   // This makes 64% vs 1.6% a shape you can see, not a column of percentages.
-  // Drawn near the width it renders at (a phone column, or half the desktop
-  // row), so the 11–13px labels are not scaled down to illegibility.
-  const barW = 360
-  const barLeft = 104 // room for the tokenizer label on the left
-  const barRight = barW - 8
-  const barTrack = barRight - barLeft
+  // Each bar's name and figures sit on their own line above it, so they never
+  // collide with the bar, however long or short it is.
+  let barW = $state(360)
   const shareOf = (m: { vocab: number }) => share(arch, m.vocab)
-  const barY = (i: number) => 30 + i * 34
-  const barFill = (m: { vocab: number }) => barTrack * shareOf(m)
+  const barY = (i: number) => 30 + i * 38
+  const barFill = (m: { vocab: number }) => barW * shareOf(m)
   const barAria = $derived(
     `Bar chart: in ${arch.label}, each vocabulary's share of the model. ` +
-      MODELS.map((m) => `${m.label} ${pct(shareOf(m))}`).join(', ') + '.',
+      MODELS.map((m) => `${m.label} ${pct(shareOf(m))}, ${fmtParams(vocabParams(arch, m.vocab))} parameters`).join('; ') + '.',
   )
 
   // --- Figure 2: fertility (tokens per word) of each tokenizer, placed by
@@ -114,15 +122,18 @@
   // the counts arrive), so the page does not jump when the tokenizers load.
   const FERT_MAX = 10 // above the largest value on any sample (Korean on r50k, 8.80)
   const FERT_TICKS = [0, 5, 10]
-  const fertW = 360
-  const fertL = 44
-  const fertR = fertW - 24
+  let fertW = $state(360)
+  const fertL = 40
+  const fertR = $derived(fertW - 8)
   const fertT = 26
   const fertB = 132
   const fertMinV = MODELS[0].vocab
   const fertMaxV = MODELS[MODELS.length - 1].vocab
-  const fertX = (v: number) => fertL + 12 + ((v - fertMinV) / (fertMaxV - fertMinV)) * (fertR - fertL - 24)
+  const fertX = (v: number) => fertL + 20 + ((v - fertMinV) / (fertMaxV - fertMinV)) * (fertR - fertL - 40)
   const fertY = (t: number) => fertB - (Math.min(t, FERT_MAX) / FERT_MAX) * (fertB - fertT)
+  // 100k and 128k sit close: on a narrow chart their names lean apart.
+  const tickAnchor = (id: EncodingName) => (fertW >= 330 ? 'middle' : id === 'cl100k' ? 'end' : id === 'llama3' ? 'start' : 'middle')
+  const tickX = (m: { id: EncodingName; vocab: number }) => fertX(m.vocab) + { end: 10, start: -10, middle: 0 }[tickAnchor(m.id)]
   const SHORT: Record<EncodingName, string> = { gpt2: 'GPT-2', cl100k: 'GPT-4', llama3: 'Llama 3', o200k: 'GPT-4o' } as Record<EncodingName, string>
   const fertPoints = $derived(
     MODELS.filter((m) => fertility[m.id] !== undefined).map((m) => ({ m, x: fertX(m.vocab), y: fertY(fertility[m.id]!) })),
@@ -134,167 +145,175 @@
       : `Dot chart: tokens per word for each tokenizer on the ${sampleKey} sample, still counting.`,
   )
 
-  // The payoff line: the smallest and the largest vocabulary on the current
-  // sample, so the prose states the trade-off the table measures.
-  const tradeoff = $derived.by(() => {
-    const small = MODELS[0]
-    const large = MODELS[MODELS.length - 1]
-    const fs = fertility[small.id]
-    const fl = fertility[large.id]
-    if (!fs || !fl) return null
-    const tiny = ARCHS[0]
-    const huge = ARCHS[ARCHS.length - 1]
-    return `On the ${fertKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, just ${pct(share(huge, large.vocab))}. A big vocabulary is expensive only in a small model.`
-  })
+  // The visible line: what the largest vocabulary would take of the smallest
+  // and the largest model.
+  const largest = MODELS[MODELS.length - 1].vocab
+  const tinyShare = pct(share(ARCHS[0], largest))
+  const hugeShare = pct(share(ARCHS[ARCHS.length - 1], largest))
 </script>
 
 <div class="vocab">
-  <h3>The limit: why not a bigger vocabulary?</h3>
-  <p>
-    A bigger vocabulary compresses text into fewer tokens, which cost less to
-    send and take less of the context window. But the model stores every token as an
-    <em>embedding</em>, a row of numbers as long as the model is wide, and its output layer scores every token at
-    every step. A bigger vocabulary therefore makes the model bigger.
-    The table measures compression as <em>fertility</em>, or tokens per word;
-    lower is cheaper. The samples are the first sentence of Article 1 of the
-    Universal Declaration of Human Rights in four languages: English and German,
-    which share the Latin script, and Arabic and Korean, which the older
-    vocabularies cover thinly. A word here is whatever sits between two spaces,
-    so an Arabic or Korean word often carries an article or particle that
-    English writes as a word of its own.
-    Pick a real model to see how large a share of it each vocabulary would be.
+  <h3>Why not a bigger vocabulary?</h3>
+  <p data-testid="vocab-payoff">
+    A bigger vocabulary means fewer tokens but a bigger model, because the
+    model stores a row of numbers for every token. o200k’s vocabulary would be
+    {tinyShare} of GPT-2 small and {hugeShare} of Llama 3.1 405B, so large
+    models can afford it.
   </p>
 
-  <div class="controls">
-    <div class="samples" role="group" aria-label="Sample text">
-      <span aria-hidden="true">Sample:</span>
-      {#each Object.keys(SAMPLES) as k (k)}
-        <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
-      {/each}
-    </div>
-    <div class="samples" role="group" aria-label="Model">
-      <span aria-hidden="true">Model:</span>
-      {#each ARCHS as a (a.id)}
-        <button type="button" data-testid={`arch-${a.id}`} class:active={archId === a.id} aria-pressed={archId === a.id} onclick={() => (archId = a.id)}>{a.label}</button>
-      {/each}
-    </div>
-  </div>
+  <details class="expedition" data-testid="vocab-expedition">
+    <summary>Side expedition: what a bigger vocabulary costs</summary>
+    <p>
+      For you, fewer tokens means a cheaper request and more room in the context
+      window. The model pays in size: it keeps that row of numbers, an
+      <em>embedding</em>, for every token, and scores every token each time it
+      writes one. Below, four tokenizers cut the first sentence of Article 1 of
+      the Universal Declaration of Human Rights. The older vocabularies barely
+      cover Arabic and Korean.
+    </p>
 
-  <div class="figures">
-    <figure class="fig" data-testid="share-fig">
-      <svg viewBox={`0 0 ${barW} 168`} role="img" aria-label={barAria} preserveAspectRatio="xMinYMin meet">
-        <text class="fig-title" x={0} y={12}>Share of {arch.label} that is vocabulary</text>
-        {#each MODELS as m, i (m.id)}
-          <text class="fig-label" x={barLeft - 8} y={barY(i) + 12} text-anchor="end">{m.label}{#if m.id === arch.own} ●{/if}</text>
-          <rect class="fig-track" x={barLeft} y={barY(i)} width={barTrack} height={20} rx={2} />
-          <rect class="fig-fill" data-testid={`sharebar-${m.id}`} x={barLeft} y={barY(i)} width={Math.max(0, barFill(m))} height={20} rx={2} />
-          <!-- Inside the bar when it is wide enough to hold the label; just
-               past the end when it is a sliver. -->
-          <text class="fig-pct" class:inside={barFill(m) > 44} x={barFill(m) > 44 ? barLeft + barFill(m) - 6 : barLeft + barFill(m) + 6} y={barY(i) + 14} text-anchor={barFill(m) > 44 ? 'end' : 'start'}>{pct(shareOf(m))}</text>
-        {/each}
-      </svg>
-      <figcaption>Rust: the parameters that belong to the vocabulary. Outline: the whole model. ● marks the vocabulary the model shipped with.</figcaption>
-    </figure>
+    <div class="figures">
+      <figure class="fig" data-testid="share-fig">
+        <div class="samples" role="group" aria-label="Model">
+          <span aria-hidden="true">Model:</span>
+          {#each ARCHS as a (a.id)}
+            <button type="button" data-testid={`arch-${a.id}`} class:active={archId === a.id} aria-pressed={archId === a.id} onclick={() => (archId = a.id)}>{a.label}</button>
+          {/each}
+        </div>
+        <div use:measure={(w) => (barW = w)}>
+          <svg viewBox={`0 0 ${barW} 174`} role="img" aria-label={barAria} preserveAspectRatio="xMinYMin meet">
+            <text class="fig-title" x={0} y={12}>Share of {arch.label}</text>
+            {#each MODELS as m, i (m.id)}
+              <text class="fig-label" x={0} y={barY(i) + 4}>{m.label}{#if m.id === arch.own}&#160;●{/if}</text>
+              <text class="fig-pct" data-testid={`sharelabel-${m.id}`} x={barW} y={barY(i) + 4} text-anchor="end">{pct(shareOf(m))} · {fmtParams(vocabParams(arch, m.vocab))}</text>
+              <rect class="fig-track" x={0} y={barY(i) + 9} width={barW} height={14} rx={2} />
+              <rect class="fig-fill" data-testid={`sharebar-${m.id}`} x={0} y={barY(i) + 9} width={Math.max(0, barFill(m))} height={14} rx={2} />
+            {/each}
+          </svg>
+        </div>
+        <figcaption>Rust: the vocabulary’s parameters, as a share of the model and as a count. Outline: the whole model. ● marks the vocabulary the model shipped with; the other bars swap in a different one and keep the rest.</figcaption>
+      </figure>
 
-    <figure class="fig" data-testid="fert-fig">
-      <svg viewBox={`0 0 ${fertW} 186`} role="img" aria-label={fertAria} preserveAspectRatio="xMinYMin meet">
-        <text class="fig-title" x={fertL} y={12}>Tokens per word{fertKey ? `, ${fertKey} sample` : ''}</text>
-        <!-- y gridlines and ticks on a fixed scale -->
-        {#each FERT_TICKS as t (t)}
-          <line class={t === 0 ? 'fig-axis' : 'fig-grid'} x1={fertL} y1={fertY(t)} x2={fertR} y2={fertY(t)} />
-          <text class="fig-tick" x={fertL - 6} y={fertY(t) + 4} text-anchor="end">{t}</text>
-        {/each}
-        <text class="fig-axislabel" x={10} y={(fertT + fertB) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(fertT + fertB) / 2})`}>tokens / word</text>
-        <!-- one column per tokenizer, placed by vocabulary size -->
+      <figure class="fig" data-testid="fert-fig">
+        <div class="samples" role="group" aria-label="Sample text">
+          <span aria-hidden="true">Sample:</span>
+          {#each Object.keys(SAMPLES) as k (k)}
+            <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
+          {/each}
+        </div>
+        <div use:measure={(w) => (fertW = w)}>
+          <svg viewBox={`0 0 ${fertW} 186`} role="img" aria-label={fertAria} preserveAspectRatio="xMinYMin meet">
+            <text class="fig-title" x={fertL} y={12}>Tokens per word{fertKey ? `, ${fertKey} sample` : ''}</text>
+            <!-- y gridlines and ticks on a fixed scale -->
+            {#each FERT_TICKS as t (t)}
+              <line class={t === 0 ? 'fig-axis' : 'fig-grid'} x1={fertL} y1={fertY(t)} x2={fertR} y2={fertY(t)} />
+              <text class="fig-tick" x={fertL - 6} y={fertY(t) + 4} text-anchor="end">{t}</text>
+            {/each}
+            <text class="fig-axislabel" x={10} y={(fertT + fertB) / 2} text-anchor="middle" transform={`rotate(-90 10 ${(fertT + fertB) / 2})`}>tokens / word</text>
+            <!-- one column per tokenizer, placed by vocabulary size -->
+            {#each MODELS as m (m.id)}
+              <text class="fig-tick" x={tickX(m)} y={fertB + 15} text-anchor={tickAnchor(m.id)}>{SHORT[m.id]}</text>
+              <text class="fig-tick" x={tickX(m)} y={fertB + 28} text-anchor={tickAnchor(m.id)}>{Math.round(m.vocab / 1000)}k</text>
+            {/each}
+            <text class="fig-axislabel" x={(fertL + fertR) / 2} y={fertB + 47} text-anchor="middle">vocabulary size →</text>
+            {#each fertPoints as p (p.m.id)}
+              <circle class="fig-dot" data-testid={`fertdot-${p.m.id}`} cx={p.x} cy={p.y} r={4.5} />
+              <text class="fig-dotlabel" x={p.x} y={p.y - 9} text-anchor="middle">{fertility[p.m.id]!.toFixed(2)}</text>
+            {/each}
+            {#if !fertPoints.length}
+              <text class="fig-axislabel" x={(fertL + fertR) / 2} y={(fertT + fertB) / 2} text-anchor="middle">counting…</text>
+            {/if}
+          </svg>
+        </div>
+        <figcaption>Tokens per word, or fertility: fewer is cheaper. A word is whatever sits between two spaces. The scale is the same for every sample: English costs about one token per word whatever the vocabulary; German, Arabic and Korean cost much less with the larger ones.</figcaption>
+      </figure>
+    </div>
+
+    <details class="figures-table">
+      <summary>The same figures as a table</summary>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary size trade-off"><table class="grid">
+      <caption class="sr-only">Vocabulary size, fertility, and vocabulary parameters and their share of {arch.label}, for four tokenizers</caption>
+      <thead>
+        <tr><th scope="col">Tokenizer</th><th scope="col" class="vcol">Vocabulary</th><th scope="col">Fertility <span class="unit">(tokens/word)</span></th><th scope="col">Vocabulary parameters</th><th scope="col">Share of the model</th></tr>
+      </thead>
+      <tbody>
         {#each MODELS as m (m.id)}
-          <text class="fig-tick" x={fertX(m.vocab)} y={fertB + 15} text-anchor="middle">{SHORT[m.id]}</text>
-          <text class="fig-tick" x={fertX(m.vocab)} y={fertB + 28} text-anchor="middle">{Math.round(m.vocab / 1000)}k</text>
+          <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
+            <th scope="row">{m.label}{#if m.id === arch.own}<span class="own" title="the vocabulary this model shipped with">&nbsp;●</span><span class="sr-only"> (the vocabulary {arch.label} shipped with)</span>{/if}<span class="vsize" aria-hidden="true">{m.vocab.toLocaleString('en-US')} tokens</span></th>
+            <td class="vcol">{m.vocab.toLocaleString('en-US')}</td>
+            <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')}</td>
+            <td data-testid={`params-${m.id}`}>{fmtParams(vocabParams(arch, m.vocab))}</td>
+            <td data-testid={`share-${m.id}`}>{pct(share(arch, m.vocab))}</td>
+          </tr>
         {/each}
-        <text class="fig-axislabel" x={(fertL + fertR) / 2} y={fertB + 47} text-anchor="middle">vocabulary size →</text>
-        {#each fertPoints as p (p.m.id)}
-          <circle class="fig-dot" data-testid={`fertdot-${p.m.id}`} cx={p.x} cy={p.y} r={4.5} />
-          <text class="fig-dotlabel" x={p.x} y={p.y - 9} text-anchor="middle">{fertility[p.m.id]!.toFixed(2)}</text>
-        {/each}
-        {#if !fertPoints.length}
-          <text class="fig-axislabel" x={(fertL + fertR) / 2} y={(fertT + fertB) / 2} text-anchor="middle">counting…</text>
-        {/if}
-      </svg>
-      <figcaption>One dot per tokenizer, on the same scale for every sample. English costs about one token per word whatever the vocabulary; German, Arabic and Korean cost much less with the larger vocabularies.</figcaption>
-    </figure>
-  </div>
+      </tbody>
+    </table></div>
 
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary size trade-off"><table class="grid">
-    <caption class="sr-only">Vocabulary size, fertility, and vocabulary parameters and their share of {arch.label}, for four tokenizers</caption>
-    <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col" class="vcol">Vocabulary</th><th scope="col">Fertility <span class="unit">(tokens/word)</span></th><th scope="col">Vocabulary parameters</th><th scope="col">Share of the model</th></tr>
-    </thead>
-    <tbody>
-      {#each MODELS as m (m.id)}
-        <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
-          <th scope="row">{m.label}{#if m.id === arch.own}<span class="own" title="the vocabulary this model shipped with">&nbsp;●</span><span class="sr-only"> (the vocabulary {arch.label} shipped with)</span>{/if}<span class="vsize" aria-hidden="true">{m.vocab.toLocaleString('en-US')} tokens</span></th>
-          <td class="vcol">{m.vocab.toLocaleString('en-US')}</td>
-          <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')}</td>
-          <td data-testid={`params-${m.id}`}>{fmtParams(vocabParams(arch, m.vocab))}</td>
-          <td data-testid={`share-${m.id}`}>{pct(share(arch, m.vocab))}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table></div>
+      <p class="note muted">
+        {arch.label} has {fmtTotal(arch.total)} parameters and gives each token
+        {arch.width.toLocaleString('en-US')} numbers, {arch.ties
+          ? 'in one matrix shared by the input and output layers.'
+          : 'twice: once in the input matrix and once in the output matrix.'}
+      </p>
+    </details>
 
-  <p class="note muted">
-    {arch.label} represents each token as a row of
-    {arch.width.toLocaleString('en-US')} numbers and has {fmtTotal(arch.total)}
-    parameters. ● marks the vocabulary it shipped with; the other rows swap in
-    a different vocabulary and keep everything else. {arch.ties
-      ? 'GPT-2 uses one matrix for both the input and the output layer (vocab × width).'
-      : 'Llama 3 keeps separate input and output matrices (2 × vocab × width).'}
-  </p>
-  {#if tradeoff}
-    <p class="payoff" data-testid="vocab-payoff">{tradeoff}</p>
-  {/if}
-  <p data-testid="vocab-toksuite">
-    The four tokenizers also differ in training data and pre-tokenizer, so
-    the table cannot isolate vocabulary size. Experiments that keep the model
-    fixed and swap only the tokenizer find that the swap moves the scores, but
-    that no single property of a tokenizer predicts which model does better,
-    not even how few tokens it produces (Schmidt et al., EMNLP 2024,
-    arXiv:2402.18376; Lopardo et al. 2026, arXiv:2610.21679, a reanalysis of
-    159 models that includes Schmidt’s and TokSuite’s). In TokSuite
-    (Altıntaş et al., ICML 2026, arXiv:2512.20757), fourteen otherwise
-    identical models with about a billion parameters each outside the
-    vocabulary, the one that lost least accuracy to typos, stray accents,
-    look-alike characters and odd spacing used TokenMonster, a 32,000-token
-    tokenizer trained only on English; it was also the weakest on clean text.
-  </p>
-  <p data-testid="vocab-note">
-    Large models may have too small a vocabulary: one scaling law
-    for vocabulary size
-    (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts that Llama 2 70B
-    should have had at least 216K tokens, almost seven times the 32K it
-    shipped with. The harder limit there is training data: in a very large
-    vocabulary many tokens are rare, the model sees few examples of each, and
-    some embeddings end up undertrained. <SectionRef n={6} /> shows what such a token
-    can do.
-  </p>
+    <p data-testid="vocab-note">
+      A big vocabulary is expensive mainly in a small model, and one scaling law
+      predicts that Llama 2 70B should have had at least 216K tokens, not 32K
+      (<a href="https://arxiv.org/abs/2407.13623">Tao et al. 2024</a>). The other
+      limit is training data. Many tokens in a huge vocabulary are so rare that
+      their embeddings stay undertrained, and <SectionRef n={6} /> shows what such
+      a token can do.
+    </p>
+    <p data-testid="vocab-swaps">
+      Fewer tokens also do not guarantee a better model. Swap only the tokenizer
+      and scores move, but compression alone does not predict which way
+      (<a href="https://arxiv.org/abs/2402.18376">Schmidt et al. 2024</a>;
+      <a href="https://arxiv.org/abs/2610.21679">Lopardo et al. 2026</a>).
+    </p>
+  </details>
 </div>
 
 <style>
   .vocab p {
     line-height: 1.6;
   }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    align-items: center;
+  .expedition {
+    margin: 1.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 1rem;
+  }
+  .expedition > summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    font-family: var(--display, serif);
+    color: var(--rust);
+    letter-spacing: 0.02em;
+  }
+  .expedition[open] > summary {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.8rem;
+  }
+  .figures-table {
     margin: 1rem 0;
+  }
+  .figures-table summary {
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 480px) {
+    .expedition {
+      padding: 0 0.7rem;
+    }
   }
   .samples {
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem;
     align-items: center;
+    margin-bottom: 0.7rem;
   }
   .samples button {
     font: inherit;
@@ -316,14 +335,14 @@
   }
   .figures {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
     margin: 1.25rem 0;
     max-width: 560px;
   }
   @media (min-width: 760px) {
     .figures {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       max-width: none;
     }
   }
@@ -363,9 +382,6 @@
     fill: var(--ink);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-  }
-  .fig-pct.inside {
-    fill: var(--parchment-light);
   }
   .fig-axis {
     stroke: var(--line);
@@ -416,9 +432,6 @@
   .grid thead th {
     font-size: 0.85rem;
     color: var(--ink-soft);
-  }
-  .payoff {
-    margin: 0.6rem 0 0.4rem;
   }
   .note {
     font-size: 0.85rem;

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { pretokenize, type RegexEncoding } from './pretokenize'
+  import Announce from './Announce.svelte'
+  import { MAX_DRAWN } from './TokenizedText.svelte'
 
   // The pre-tokenization stage, made visible: the regex chops text into chunks
   // BEFORE any BPE merging, and merges never cross these boundaries.
@@ -16,12 +18,18 @@
   )
 
   const vis = (c: string) => c.replaceAll(' ', '␣').replaceAll('\n', '⏎')
+  const num = (n: number) => n.toLocaleString('en-US')
+  const chunkCount = (n: number) => `${num(n)} chunk${n === 1 ? '' : 's'}`
+  const spoken = $derived(ENCODINGS.map((e) => `${e.label.split(' · ')[0]} ${chunkCount(chunksOf[e.id].length)}`).join(', '))
 </script>
 
 <div class="rgx">
   <p>
-    Every GPT tokenizer since GPT-2 starts with such a regex. Edit the text to
-    see where GPT-2, GPT-4 and GPT-4o put their chunk boundaries.
+    Every GPT tokenizer since GPT-2 starts with such a regex. GPT-4o’s differs
+    from GPT-4’s on letters: it starts a new chunk at a capital that follows a
+    lowercase letter (CamelCase becomes Camel and Case), and it keeps
+    <code>don't</code> in one chunk. Edit the text to see where GPT-2, GPT-4
+    and GPT-4o put their boundaries.
   </p>
 
   <label class="field">
@@ -33,15 +41,22 @@
     <div class="row">
       <div class="row-head">
         <span class="enc">{e.label}</span>
-        <span class="muted">{chunksOf[e.id].length} chunk{chunksOf[e.id].length === 1 ? '' : 's'}</span>
+        <span class="muted">{chunkCount(chunksOf[e.id].length)}</span>
       </div>
-      <div class="chunks" data-testid={`chunks-${e.id}`}>
-        {#each chunksOf[e.id] as c, i (i)}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The box must receive focus when its chunks overflow. -->
+      <div class="chunks" tabindex="0" role="region" aria-label={`${e.label.split(' · ')[0]} chunks`} data-testid={`chunks-${e.id}`}>
+        {#each chunksOf[e.id].slice(0, MAX_DRAWN) as c, i (i)}
           <span class="pchunk" class:pchunk--alt={i % 2 === 1} data-chunk={c}>{vis(c)}</span>
         {/each}
       </div>
+      {#if chunksOf[e.id].length > MAX_DRAWN}
+        <p class="note muted" data-testid={`capped-${e.id}`}>
+          {`Showing the first ${num(MAX_DRAWN)} of ${num(chunksOf[e.id].length)} chunks.`}
+        </p>
+      {/if}
     </div>
   {/each}
+  <Announce text={spoken} />
 
   <p class="note muted" data-testid="regex-note">
     GPT-2 keeps a run of digits whole. Every chunk becomes at least one token,
@@ -85,6 +100,8 @@
     column-gap: 0;
     row-gap: 2px;
     min-width: 0;
+    max-height: 14rem;
+    overflow-y: auto;
     font-family: var(--mono, monospace);
   }
   /* A long unbroken chunk (a URL, base64) wraps inside its chip instead of
