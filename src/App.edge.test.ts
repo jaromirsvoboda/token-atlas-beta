@@ -34,15 +34,15 @@ describe('App edge cases', () => {
   })
 
   // Pass 11 final QA P3-12: a shared ?text= link opens at §4.
-  it('scrolls a shared ?text= link to the comparison section', TEST_OPTS, async () => {
+  it('scrolls a shared ?text= link to the comparison input', TEST_OPTS, async () => {
     window.history.replaceState({}, '', '/?text=hello')
     const seen: string[] = []
     Element.prototype.scrollIntoView = function (this: Element) {
-      seen.push(this.id)
+      seen.push(`${this.closest('section')?.id} ${this.querySelector('textarea')?.dataset.testid}`)
     }
     render(App)
-    await waitFor(() => expect(seen).toContain('comparison'), SLOW)
-    expect(seen).not.toContain('cost')
+    await waitFor(() => expect(seen).toContain('comparison compare-input'), SLOW)
+    expect(seen).not.toContain('cost cost-input')
   })
 
   // Codex review P3-8: the side expedition's styles travel in its JS chunk,

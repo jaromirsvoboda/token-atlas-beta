@@ -134,3 +134,98 @@ describe('TokenChips invisible characters', () => {
     expect(chip.getAttribute('aria-label')).toBe('Token 102470: zero-width joiner')
   })
 })
+
+// Pass 13 F38, F142, F43: characters stored as byte fragments stay readable,
+// right-to-left text reads right to left, split Arabic words stay joined.
+describe('TokenChips scripts', () => {
+  const frag = (id: number, ...bytes: number[]): Token => ({ id, text: '', bytes })
+  const whole = (id: number, text: string): Token => ({ id, text, bytes: [...new TextEncoder().encode(text)] })
+
+  it('shows a fragmented character once over one segment per token', () => {
+    // ሰ is E1 88 B0 and ላ is E1 88 8B; then an ordinary token.
+    const tokens = [frag(1, 0xe1, 0x88), frag(2, 0xb0), frag(3, 0xe1), frag(4, 0x88, 0x8b), whole(5, ' ok')]
+    const { getAllByRole, container } = render(TokenChips, { tokens })
+    const groups = [...container.querySelectorAll('.group')]
+    expect(groups.map((g) => g.querySelector('.group-text')!.textContent)).toEqual(['ሰ', 'ላ'])
+    expect(groups.map((g) => g.querySelectorAll('[role="option"]').length)).toEqual([2, 2])
+    expect(groups[0].querySelector('.group-count')).toHaveAttribute('data-count', '2 tokens')
+    // Every token is still a chip and an option, and the row's count is theirs.
+    expect(getAllByRole('option')).toHaveLength(5)
+    expect(getAllByRole('option')[1]).toHaveAccessibleName('Token 2: partial UTF-8 byte sequence, part 2 of 2 of ሰ')
+    expect(container.querySelector('[role="listbox"]')!.textContent).toBe('ሰላ␣ok')
+  })
+
+  it('leaves a fragment that never completes a character as its own chip', () => {
+    const { container } = render(TokenChips, { tokens: [frag(1, 0xe1, 0x88), whole(2, 'a'), frag(3, 0xf0)] })
+    expect(container.querySelector('.group')).toBeNull()
+    expect(container.querySelectorAll('.token--bytes')).toHaveLength(2)
+  })
+
+  it('moves the arrow keys across group boundaries and pins a segment', async () => {
+    const tokens = [whole(1, 'a'), frag(2, 0xe1, 0x88), frag(3, 0xb0), whole(4, 'b')]
+    const { getAllByRole } = render(TokenChips, { tokens })
+    const chips = getAllByRole('option') as HTMLElement[]
+    chips[0].focus()
+    for (const next of [1, 2, 3]) {
+      await fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(chips[next])
+    }
+    await fireEvent.click(chips[2])
+    expect(chips[2]).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('sets dir="rtl" when the first letter is right-to-left', async () => {
+    const { getByRole, rerender } = render(TokenChips, { tokens: [whole(1, '12 '), whole(2, 'שלום'), whole(3, ' world')] })
+    expect(getByRole('listbox')).toHaveAttribute('dir', 'rtl')
+    await rerender({ tokens: [whole(4, 'hello '), whole(5, 'שלום')] })
+    expect(getByRole('listbox')).toHaveAttribute('dir', 'ltr')
+    // Arabic that reaches the row only as byte fragments counts too (س is D8 B3).
+    await rerender({ tokens: [frag(6, 0xd8), frag(7, 0xb3)] })
+    expect(getByRole('listbox')).toHaveAttribute('dir', 'rtl')
+  })
+
+  it('marks joins inside an Arabic word without adding U+200D to the text', () => {
+    // مس|تش|فى are one word; دا|ر: alef and dal do not join what follows.
+    const { getAllByRole, getByRole } = render(TokenChips, {
+      tokens: [whole(1, 'مس'), whole(2, 'تش'), whole(3, 'فى'), whole(4, ' دا'), whole(5, 'ر')],
+    })
+    const chips = getAllByRole('option')
+    const marks = chips.map((c) => [c.classList.contains('join-before'), c.classList.contains('join-after')])
+    expect(marks).toEqual([[false, true], [true, true], [true, false], [false, false], [false, false]])
+    expect(getByRole('listbox').textContent).not.toContain('\u200d')
+    for (const chip of chips) expect(chip.getAttribute('aria-label')).not.toContain('\u200d')
+  })
+
+  it('keeps a split Latin word left to right inside a right-to-left row', () => {
+    const { getByRole } = render(TokenChips, {
+      tokens: [whole(1, 'שלום'), whole(2, ' G'), whole(3, '-'), whole(4, 'PT'), whole(5, ' עולם')],
+    })
+    const runs = getByRole('listbox').querySelectorAll('[dir="ltr"]')
+    expect(runs).toHaveLength(1)
+    expect(runs[0].textContent).toBe('␣G-PT')
+  })
+
+  // The text each directional span holds, outermost first.
+  const spans = (list: string[]) => {
+    const { getByRole, unmount } = render(TokenChips, { tokens: list.map((t, i) => whole(i + 1, t)) })
+    const out = [...getByRole('listbox').querySelectorAll('[dir]')].map((s) => `${s.getAttribute('dir')}:${s.textContent}`)
+    unmount()
+    return out
+  }
+
+  it('keeps Arabic-Indic and Persian numbers left to right in a right-to-left row', () => {
+    expect(spans(['السعر', ' ', '١٢٣', '٤٥٦', ' دولار'])).toEqual(['ltr:١٢٣٤٥٦'])
+    expect(spans(['قیمت', ' ۱۲۳', '٫', '۴۵', ' تومان'])).toEqual(['ltr:␣۱۲۳٫۴۵'])
+  })
+
+  it('orders two spaced numbers as the row does, unless a Latin word leads them', () => {
+    expect(spans(['שלום', ' 12', '3', ' 45'])).toEqual(['ltr:␣123', 'ltr:␣45'])
+    expect(spans(['שלום', ' GPT', ' 45'])).toEqual(['ltr:␣GPT␣45'])
+  })
+
+  it('reads an Arabic or Hebrew phrase right to left inside a left-to-right row', () => {
+    expect(spans(['He said', ' مرح', 'با', ' بكم', ' twice'])).toEqual(['rtl:␣مرحبا␣بكم'])
+    // A number inside the phrase keeps its own order.
+    expect(spans(['a ', 'שלום', ' 12', '34', ' עולם', ' b'])).toEqual(['rtl:שלום␣1234␣עולם', 'ltr:␣1234'])
+  })
+})
