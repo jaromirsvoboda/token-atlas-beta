@@ -198,7 +198,7 @@
 
   <p data-testid="ledger-thinking">The reply row matters most on a reasoning model, whose thinking comes out of the same allowance as its answer; Anthropic’s <code>max_tokens</code> also caps both together. OpenAI says a model may use “anywhere from a few hundred to tens of thousands” of reasoning tokens on one request, and if the allowance runs out first the request can end “before any visible output tokens are produced”, with the thinking billed anyway. OpenAI recommends reserving at least 25,000 tokens for both while you learn what your tasks need. To spend less on thinking, lower the effort or thinking-level setting your provider offers, and check that the answers hold up.</p>
   <p>Providers also add a few tokens per message for role markers. Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure.</p>
-  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking">Anthropic adaptive thinking</a>.</p>
+  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/effort">Anthropic effort</a>.</p>
 </div>
 
 <style>

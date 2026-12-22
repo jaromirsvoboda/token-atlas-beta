@@ -49,7 +49,7 @@
         <tr>
           <th scope="row">Google</th>
           <td data-label="Reading">5% of input on the Gemini 4 models (Helium among them), 10% on 3.8 Flash and 3.5 Flash-Lite. On Gemini 4, a turn that adds under 2,050 tokens pays full price for the last 2,050 of the turn before</td>
-          <td data-label="Writing">Gemini 4: no extra charge until 2027-01-12, then 1.25× input. Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate</td>
+          <td data-label="Writing">Gemini 4: no extra charge until 2027-01-12, then 1.25× input (Batch jobs stay free for now, and you can opt out). Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate</td>
           <td data-label="Minimum prefix">4,096 tokens on the Gemini 4 and Gemini 3 models</td>
         </tr>
         <tr>
@@ -66,7 +66,7 @@
     <h4 class="sub">How long a cache lives</h4>
     <ul>
       <li><strong>OpenAI GPT-6:</strong> at least 30 minutes; 12 hours on request in the Responses API.</li>
-      <li><strong>OpenAI, earlier models:</strong> GPT-5.5 typically about 30 minutes, at most 24 hours. Older models: 5 to 10 minutes of inactivity in memory, or up to 24 hours with extended retention.</li>
+      <li><strong>OpenAI, earlier models:</strong> GPT-5.5 typically about 30 minutes, at most 24 hours. Older models: 5 to 10 minutes of inactivity in memory (an hour at most), or up to 24 hours with extended retention.</li>
       <li><strong>Anthropic:</strong> 5 minutes by default, refreshed each time the cache is used; one hour optional.</li>
       <li><strong>Google Gemini 4:</strong> kept on a best-effort basis for up to 24 hours; from 2027-01-12, at least 5 minutes.</li>
       <li><strong>DeepSeek:</strong> cleared once unused, usually within a few hours to a few days.</li>

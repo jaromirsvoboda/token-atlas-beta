@@ -69,7 +69,7 @@ describe('CostReference (§8 reference panel)', () => {
     const panel = render(CostReference)
     const google = [...panel.getByTestId('cache-reference').querySelectorAll('tbody tr')].find((tr) => tr.querySelector('th')?.textContent === 'Google')!
     const writing = google.querySelectorAll('td')[1].textContent!
-    expect(writing).toBe('Gemini 4: no extra charge until 2027-01-12, then 1.25× input. Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate')
+    expect(writing).toBe('Gemini 4: no extra charge until 2027-01-12, then 1.25× input (Batch jobs stay free for now, and you can opt out). Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate')
     expect(panel.getByTestId('cache-lifetimes').textContent).toContain('from 2027-01-12, at least 5 minutes')
   })
 

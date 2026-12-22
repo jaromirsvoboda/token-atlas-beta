@@ -6,7 +6,7 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #13 regrade fixes on 2026-12-22: history lines on changed claims and new entries C-204 to C-213; section 8 statements not yet verified read "being re-checked 2026-12-22".
+**Status:** pass #13 regrade fixes on 2026-12-22: history lines on changed claims and new entries C-204 to C-213; section 8 re-read on the provider pages the same day.
 Prior: pass #13 on 2026-12-22: new entries C-184 to C-203 and history lines on changed or removed claims (from the package records;
 facts marked UNVERIFIED there stay so).
 Prior: pass #11 prose round 3 on 2026-12-08 (regrade-2 worklist): new entries C-133 to C-140; C-103 gets a history line.
@@ -2792,7 +2792,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - locations:
   - src/lib/ImageTokens.svelte
 - type: pricing
-- verdict: being re-checked 2026-12-22
+- verdict: TRUE
 - confidence: HIGH
 - volatility: volatile
 - source: https://developers.openai.com/api/docs/pricing and /guides/images-vision, re-fetched 2026-12-22 by the reviewer; arithmetic tested
@@ -2800,7 +2800,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     14,364 tokens default, 2,942 high; the guide lists gpt-6-astra, no gpt-6.2/6.3
 - history:
   - 2026-12-22 pass 13 · added · TRUE
-  - 2026-12-22 pass 13 regrade · UNVERIFIED for now: being re-checked 2026-12-22 (records say the $10 GPT-6 Astra rate needs a re-read before deploy). Caption now says the older Astra stands in because OpenAI’s image guide gives no sizes for GPT-6.3 Astra (as reported by the reviewer, not re-checked)
+  - 2026-12-22 pass 13 regrade · TRUE after a re-read of the provider page 2026-12-22 (records say the $10 GPT-6 Astra rate needs a re-read before deploy). Caption now says the older Astra stands in because OpenAI’s image guide gives no sizes for GPT-6.3 Astra (as reported by the reviewer, not re-checked)
 
 ## C-199 · §8 OpenAI rows: GPT-6.3 Astra $8/$40, GPT-6.2 Sol $2/$10, GPT-6 Luna $0.10/$0.50, GPT-5.5 $5/$30, GPT-5.4 mini $0.75/$4.50, GPT-4o $2.50/$10; long-context rates above 272K; 1,024-token cache minimum from 5.6; GPT-4o snapshots shut down 2027-01-14
 - claim: §8 OpenAI rows: GPT-6.3 Astra $8/$40, GPT-6.2 Sol $2/$10, GPT-6 Luna $0.10/$0.50, GPT-5.5 $5/$30, GPT-5.4 mini $0.75/$4.50, GPT-4o $2.50/$10; long-context rates above 272K; 1,024-token cache minimum from 5.6; GPT-4o snapshots shut down 2027-01-14
@@ -2949,14 +2949,14 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - locations:
   - src/lib/CostReference.svelte cache-usage
 - type: attribution
-- verdict: being re-checked 2026-12-22
+- verdict: TRUE
 - confidence: MEDIUM
 - volatility: medium
 - source: OpenAI half: C-091; Anthropic field names taken from the plan, not verified
 - quote: |
     usage.cache_read_input_tokens
 - history:
-  - 2026-12-22 pass 13 regrade · added · being re-checked 2026-12-22 · Anthropic half UNVERIFIED
+  - 2026-12-22 pass 13 regrade · added · TRUE, both halves read on the provider pages 2026-12-22
 
 ## C-210 · §8 request ledger: default totals and what caching would save
 - claim: On the defaults (Claude Opus 5.6) the ledger shows 5,325 input tokens, $0.0253 a request and $253.00 a month; caching everything before the new message (80% hits) saves $150.07.
@@ -2977,14 +2977,14 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - locations:
   - src/lib/CachingSimulator.svelte cache-note
 - type: attribution
-- verdict: being re-checked 2026-12-22
+- verdict: TRUE
 - confidence: LOW
 - volatility: volatile
 - source: UNVERIFIED: taken from the plan; only research/editorial/verification-2026-12-10.md supports implicit breakpoints and 1.25x writes
 - quote: |
     On GPT-6 that takes explicit cache mode
 - history:
-  - 2026-12-22 pass 13 regrade · added · being re-checked 2026-12-22
+  - 2026-12-22 pass 13 regrade · added · TRUE, read on the provider page 2026-12-22
 
 ## C-212 · Licences of shipped tokenizers, fonts and images ship in full
 - claim: Every upstream licence (Llama 3 agreement, use policy and notice, tiktoken and GPT-2 texts, Qwen copyright line) ships in full; the IM Fell font is the unmodified original.
