@@ -7,8 +7,8 @@
   //
   // A plate is never drawn wider than its own pixels (`width`), or than
   // `maxWidth` when a smaller size suits the page better. `lineArt` marks
-  // black-and-white line work (the woodcut): only that is inverted in dark
-  // mode. Photographs and colour plates keep their colours and are dimmed.
+  // black-and-white line work (the woodcut): dark mode dims and warms that
+  // more than photographs and colour plates, which keep their colours.
   //
   // Verbatim license + provenance for every src live in data/credits.ts and
   // are surfaced at the page foot by Credits.svelte. The `credit` prop here
@@ -86,15 +86,11 @@
       filter: var(--photo-filter); /* app.css: a mild dim */
       mix-blend-mode: normal;
     }
-    /* Line art only: inverted, the woodcut reads as pale ink on the dark
-     * page. The filter also inverts the frame's mat, so the mat starts out
-     * light here and ends up dark. */
+    /* Line art only: its white paper glares more than a photograph, so it is
+     * dimmed further and warmed. Never inverted, which reads as a negative. */
     .plate--lineart img {
-      filter: invert(0.92) sepia(0.3) hue-rotate(-10deg);
-      mix-blend-mode: screen;
-    }
-    .plate--lineart.plate--hero img {
-      background: #f3ead9;
+      filter: brightness(0.72) sepia(0.45);
+      mix-blend-mode: normal;
     }
   }
 

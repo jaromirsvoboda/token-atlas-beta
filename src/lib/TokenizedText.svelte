@@ -90,7 +90,14 @@
   {/if}
   <!-- A truncated row scrolls inside its own box rather than making the
        section tens of thousands of pixels tall (pass 11 final QA P3-7). -->
-  <div class="chips" class:chips--capped={capped} data-testid="chips-box">
+  <!-- With no chips to show the list would announce "0 tokens", so it is
+       hidden until there is a row. The status line above speaks instead. -->
+  <div
+    class="chips"
+    class:chips--capped={capped}
+    data-testid="chips-box"
+    aria-hidden={status !== 'ready' || undefined}
+  >
     <TokenChips
       tokens={drawn}
       total={tokens.length}

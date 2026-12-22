@@ -122,9 +122,9 @@
 
   <p data-testid="spell-note">
     Tokens are not the only obstacle. Models learn spelling late in training
-    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>), and even when they
+    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">Cosma et al. 2025<span class="sr-only"> (opens in a new tab)</span></a>), and even when they
     recognize the letters they can miscount them
-    (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626<span class="sr-only"> (opens in a new tab)</span></a>).
+    (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">Fu et al. 2024<span class="sr-only"> (opens in a new tab)</span></a>).
     A reasoning model writes out intermediate steps before it answers, so it
     can first spell the word out, as the last line of the box does, and then
     count.

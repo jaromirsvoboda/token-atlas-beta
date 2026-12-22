@@ -157,11 +157,11 @@
       </div>
       <p class="lede">
         Each token is one entry in a tokenizer’s vocabulary, and an entry can
-        be smaller than a character. The entry’s ID is a row number. The model
-        looks up that row in a table of learned numbers. The row it finds is
-        the token’s embedding, and the model works with those numbers, never
-        with the letters. Any text has three sizes: its characters, the UTF-8
-        bytes a computer stores it as, and its tokens.
+        be smaller than a character. Every entry has an ID, which picks out one
+        row in a table of learned numbers. That row is the token’s embedding,
+        and it is what the model works with. The model never sees the letters.
+        Any text has three sizes: its characters, the UTF-8 bytes a computer
+        stores it as, and its tokens.
       </p>
       <WhatIsAToken />
     </section>
@@ -183,7 +183,7 @@
         mode="hero"
         src={asset('imagery/amman-buchdrucker.webp')}
         alt="Woodcut of a sixteenth-century print shop. In front, two pressmen work the press, one handling a sheet and one inking the type; behind them, compositors set type at their cases."
-        caption="A compositor (at the back) sets words from single pieces of metal type. Printers also cast some letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead."
+        caption="A compositor (at the back) sets words from single pieces of metal type. Some letter pairs, such as fi and fl, came from the type founder as one piece (a ligature): a merge cast in lead."
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}
@@ -208,11 +208,12 @@
         <h2>4 · The same text, seven mapmakers</h2>{@render sectionLink('comparison', 4)}
       </div>
       <p class="lede">
-        Today’s four tokenizers (GPT-4o and GPT-5, Gemma 4, Qwen, DeepSeek)
-        land within two tokens of each other on the default three-language
-        text; the three older ones need more. Claude is missing because
-        Anthropic does not publish its tokenizer. The presets show where
-        today’s four part ways: emoji sequences and IDs full of digits.
+        The four newer tokenizers here (Gemma 4, Qwen, DeepSeek and OpenAI’s
+        o200k, used by GPT-4o and GPT-5) land within two tokens of each other on
+        the default three-language text; the three older ones need more. GPT-6,
+        Claude and the newest Gemini models are missing because their
+        tokenizers are not public. The presets show where the newer four part
+        ways: emoji sequences and IDs full of digits.
       </p>
       <TokenizerComparison />
       <NumberTokens />
@@ -245,8 +246,9 @@
         Until a February 2023 patch, ChatGPT asked to repeat “TheNitromeFan”
         answered “182”. Strings like this one are glitch tokens: entries in a
         model’s own vocabulary that the model mishandles. Rumbelow and Watkins
-        found many of them near the center of a model’s embedding space. In
-        GPT-2 small, only two of our seven are there.
+        found many of them near the center of a model’s embedding space. Of the
+        seven specimens collected below, only two lie near that center in GPT-2
+        small.
       </p>
       <Plate
         mode="hero"

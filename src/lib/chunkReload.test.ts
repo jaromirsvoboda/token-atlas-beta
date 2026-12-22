@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { recoverFromStaleChunk, RELOAD_KEY } from './chunkReload'
+import { installChunkReload, recoverFromStaleChunk, RELOAD_KEY } from './chunkReload'
 
 // Every deploy renames the hashed tokenizer chunks; a reader who opened the
 // page before it and scrolls afterwards asks for files that are gone (pass
@@ -66,5 +66,28 @@ describe('recoverFromStaleChunk', () => {
     }
     expect(recoverFromStaleChunk(preloadError(), { reload, storage, now: () => 1, online: true })).toBe(false)
     expect(reload).not.toHaveBeenCalled()
+  })
+})
+
+describe('installChunkReload', () => {
+  // Pass 13 regrade R76: a reload throws away what the reader typed.
+  it('reloads an untouched page, and leaves a page the reader has typed into alone', () => {
+    const reload = vi.fn()
+    sessionStorage.clear()
+    installChunkReload(reload)
+    window.dispatchEvent(preloadError())
+    expect(reload).toHaveBeenCalledTimes(1)
+
+    sessionStorage.clear() // the minute has passed: only the typing holds it back
+    const box = document.body.appendChild(document.createElement('textarea'))
+    // a widget that stops the event still counts as typing
+    box.addEventListener('input', (e) => e.stopPropagation())
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    const late = preloadError()
+    window.dispatchEvent(late)
+    expect(reload).toHaveBeenCalledTimes(1)
+    // not swallowed, so the widget shows its own "could not be loaded" line
+    expect(late.defaultPrevented).toBe(false)
+    box.remove()
   })
 })

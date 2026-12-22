@@ -20,7 +20,7 @@ describe('Plate', () => {
     expect(getByTestId('plate').style.getPropertyValue('--plate-max')).toBe('420px')
   })
 
-  it('marks line art, the only kind of plate dark mode may invert (design P1-2)', () => {
+  it('marks line art, which dark mode dims more than other plates (design P1-2)', () => {
     const line = render(Plate, { src: 'a.webp', alt: 'a', lineArt: true })
     expect(line.getByTestId('plate')).toHaveClass('plate--lineart')
     line.unmount()

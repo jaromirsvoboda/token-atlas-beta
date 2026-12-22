@@ -59,3 +59,16 @@ describe('TokenizedText when the tokenizer cannot be loaded', () => {
     expect(queryByTestId('tokenizer-status')).toBeNull()
   })
 })
+
+describe('TokenizedText with no chips to show', () => {
+  // Pass 13 regrade R77: the empty list announced itself as "0 tokens".
+  it('hides the chip box from screen readers while loading and after a failure', async () => {
+    const { getByTestId, rerender } = render(TokenizedText, { text: 'SLOW', encoding: 'gpt2' })
+    expect(getByTestId('chips-box')).toHaveAttribute('aria-hidden', 'true')
+    await rerender({ text: 'FAIL', encoding: 'cl100k' })
+    await waitFor(() => expect(getByTestId('tokenizer-status').textContent).toMatch(/could not be loaded/))
+    expect(getByTestId('chips-box')).toHaveAttribute('aria-hidden', 'true')
+    await rerender({ text: 'hello', encoding: 'cl100k' })
+    await waitFor(() => expect(getByTestId('chips-box')).not.toHaveAttribute('aria-hidden'))
+  })
+})

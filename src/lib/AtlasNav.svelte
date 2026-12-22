@@ -89,7 +89,18 @@
 <svelte:window onkeydown={onKeydown} />
 
 <a class="skip" href="#strawberry">Skip to content</a>
-<nav class="atlas-nav" class:tucked={tucked && !open} aria-label="Sections" data-testid="atlas-nav" bind:this={nav}>
+<!-- Tabbing out of the open menu closes it, or it would cover what has focus.
+     A null relatedTarget is a click on plain text: the click handler's case. -->
+<nav
+  class="atlas-nav"
+  class:tucked={tucked && !open}
+  aria-label="Sections"
+  data-testid="atlas-nav"
+  bind:this={nav}
+  onfocusout={(e) => {
+    if (open && e.relatedTarget && !nav?.contains(e.relatedTarget as Node)) open = false
+  }}
+>
   <button
     type="button"
     class="toggle"

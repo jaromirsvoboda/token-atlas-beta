@@ -399,7 +399,7 @@
        borders keep the boundaries legible. */
     margin: 0;
     background: var(--parchment-light);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-line); /* the token boundary: 3:1 */
     cursor: pointer;
   }
   .token--alt {

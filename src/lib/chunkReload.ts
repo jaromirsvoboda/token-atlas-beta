@@ -4,7 +4,8 @@
 // a `vite:preloadError` event on window; reloading fetches the new
 // index.html and its new chunk names. One reload only: if the chunk still
 // fails (or we are offline), the widget's own "could not be loaded" state
-// is better than a reload loop or the browser's offline page.
+// is better than a reload loop or the browser's offline page. Nor does a
+// reload happen once the reader has typed: it would throw the text away.
 
 export const RELOAD_KEY = 'token-atlas:chunk-reload'
 /** A second failure within this window means the reload did not help. */
@@ -34,8 +35,12 @@ export function recoverFromStaleChunk(event: Event, deps: Deps): boolean {
 }
 
 /** Wire the handler to the real window (called once from main.ts). */
-export function installChunkReload(): void {
+export function installChunkReload(reload = () => window.location.reload()): void {
+  let typed = false
+  // Capture phase, so a widget that stops the event cannot hide it.
+  document.addEventListener('input', () => (typed = true), { capture: true, once: true })
   window.addEventListener('vite:preloadError', (event) => {
+    if (typed) return
     let storage: Storage
     try {
       storage = window.sessionStorage
@@ -43,7 +48,7 @@ export function installChunkReload(): void {
       return
     }
     recoverFromStaleChunk(event, {
-      reload: () => window.location.reload(),
+      reload,
       storage,
       now: () => Date.now(),
       online: navigator.onLine !== false,

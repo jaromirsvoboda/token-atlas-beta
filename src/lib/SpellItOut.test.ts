@@ -48,7 +48,16 @@ describe('SpellItOut (§1 companion)', () => {
   it('frames the cause honestly (representation + counting, with a citation)', () => {
     const { getByTestId } = render(SpellItOut)
     const note = getByTestId('spell-note').textContent ?? ''
-    expect(note).toMatch(/arXiv/i)
+    // Pass 13 regrade R39a: cited by author and year, as §6 and §7 cite.
+    const links = [...getByTestId('spell-note').querySelectorAll('a')].map((a) => [
+      a.getAttribute('href'),
+      a.firstChild?.textContent,
+    ])
+    expect(links).toEqual([
+      ['https://arxiv.org/abs/2505.14172', 'Cosma et al. 2025'],
+      ['https://arxiv.org/abs/2412.18626', 'Fu et al. 2024'],
+    ])
+    expect(note).not.toMatch(/arXiv:\d/)
   })
 
   // Pass 12 review P3: the note ends on the ledgered reasoning-model sentence

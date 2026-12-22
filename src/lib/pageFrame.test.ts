@@ -60,6 +60,30 @@ describe('page frame', () => {
     expect(getByTestId('copy-link-status').textContent).toBe('link is in the address bar')
   })
 
+  // Pass 13 regrade R71: the chip borders are the token boundaries.
+  it('draws token chips with the control line, not the faint hairline', () => {
+    const chips = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'TokenChips.svelte'), 'utf8')
+    expect(chips.match(/\n  \.token \{[\s\S]*?\}/)?.[0]).toContain('border: 1px solid var(--control-line)')
+  })
+
+  // Pass 13 regrade R58: inverted, the woodcut read as a negative.
+  it('dims the dark-mode woodcut without inverting it', () => {
+    const plate = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'Plate.svelte'), 'utf8')
+    expect(plate).toContain('filter: brightness(0.72) sepia(0.45);')
+    expect(plate).not.toMatch(/invert\(|#f3ead9/)
+  })
+
+  // Pass 13 regrade R2, R5, R6, R13, R51.
+  it('words the ledes and the woodcut caption as the regrade settled them', () => {
+    const { getByTestId } = render(App)
+    const text = (id: string) => (getByTestId(id).textContent ?? '').replace(/\s+/g, ' ')
+    expect(text('section-comparison')).toContain('(Gemma 4, Qwen, DeepSeek and OpenAI’s o200k, used by GPT-4o and GPT-5)')
+    expect(text('section-comparison')).toContain('GPT-6, Claude and the newest Gemini models are missing')
+    expect(text('section-what')).toContain('Every entry has an ID, which picks out one row in a table of learned numbers.')
+    expect(text('section-bpe')).toContain('came from the type founder as one piece (a ligature): a merge cast in lead.')
+    expect(text('section-anomalous')).toContain('Of the seven specimens collected below, only two lie near that center')
+  })
+
   it('lists the §8 figures with the cost levers before images and formats', () => {
     const { getByTestId } = render(App)
     const headings = [...getByTestId('section-cost').querySelectorAll('h3')].map((h) => h.textContent)

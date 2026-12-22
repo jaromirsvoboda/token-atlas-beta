@@ -76,6 +76,23 @@ describe('AtlasNav', () => {
   // Below 1,240 px the rail has no room; the same list opens from a
   // "Contents" button instead (design P2-4). CSS decides which one shows,
   // so here only the disclosure behaviour is checked.
+  // Pass 13 regrade R69: tabbing past the last link left the menu open over
+  // the text that now had focus.
+  it('closes the compact menu when focus leaves it', async () => {
+    const outside = document.body.appendChild(document.createElement('button'))
+    const { getByRole, getByTestId } = render(AtlasNav)
+    const toggle = getByRole('button', { name: 'Contents' })
+    await fireEvent.click(toggle)
+    await fireEvent.focusOut(toggle, { relatedTarget: getByTestId('nav-cost') })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    // focus dropped to nothing (a tap on plain text): the click handler's job
+    await fireEvent.focusOut(getByTestId('nav-cost'), { relatedTarget: null })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await fireEvent.focusOut(getByTestId('nav-field-guide'), { relatedTarget: outside })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    outside.remove()
+  })
+
   it('opens and closes the compact contents menu', async () => {
     const { getByRole, getByTestId } = render(AtlasNav)
     const toggle = getByRole('button', { name: 'Contents' })
