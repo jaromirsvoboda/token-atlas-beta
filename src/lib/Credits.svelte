@@ -78,13 +78,18 @@
     gpt-tokenizer 4.1.2, Llama 3 through llama3-tokenizer-js 1.2.0 (both MIT), and
     the published tokenizer files of Google’s Gemma 4 and Alibaba’s Qwen3.6
     (Apache-2.0) and of DeepSeek V4.1 (MIT), run by @huggingface/tokenizers 0.2.0
-    (Apache-2.0). Built with Meta Llama 3. Type: EB Garamond, Cinzel and IM Fell
-    English (SIL Open Font License 1.1, via Fontsource).
+    (Apache-2.0). Type: EB Garamond, Cinzel and IM Fell English (SIL Open Font
+    License 1.1).
     <a href={asset('third-party-licenses.txt')}>Licenses for the bundled code, vocabularies and type</a>.
   </p>
+  <p data-testid="built-with-llama">
+    <strong>Built with Meta Llama 3</strong> (<a href={asset('licenses/llama-3-community-license.txt')}>license</a>,
+    <a href={asset('licenses/Notice.txt')}>notice</a>)
+  </p>
   <p class="muted">
-    Translations of Article 1 of the Universal Declaration of Human Rights: United
-    Nations, via the Unicode UDHR project. Training texts for <SectionRef n={3} />:
+    Translations of Article 1 of the Universal Declaration of Human Rights:
+    <a href="https://www.ohchr.org/" target="_blank" rel="noreferrer">Office of the UN High Commissioner for Human Rights<span class="sr-only"> (opens in a new tab)</span></a>,
+    through the UDHR in Unicode project. Training texts for <SectionRef n={3} />:
     <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet 18 (public
     domain). Glitch-token specimens for <SectionRef n={6} />:
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.

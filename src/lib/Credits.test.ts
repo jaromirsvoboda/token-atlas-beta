@@ -30,7 +30,7 @@ describe('Credits', () => {
   // The Llama 3 license asks for this line where the materials are used.
   it('says Built with Meta Llama 3', () => {
     render(Credits)
-    expect(screen.getByTestId('data-credits').textContent).toContain('Built with Meta Llama 3')
+    expect(screen.getByTestId('built-with-llama').textContent).toContain('Built with Meta Llama 3')
   })
 
   it('states when text leaves the browser and where prices come from', () => {

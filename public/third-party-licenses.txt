@@ -2,7 +2,8 @@ Token Atlas: third-party licenses
 
 The site at https://jaromirsvoboda.github.io/token-atlas/ redistributes the code,
 tokenizer vocabularies, model-derived data and fonts listed below. Each keeps its
-own license. Token Atlas's own code is MIT licensed (see the repository).
+own license. Token Atlas's own code is MIT licensed (see the repository); that
+license does not cover the third-party material listed here.
 
 Contents
   1. Code: gpt-tokenizer, llama3-tokenizer-js, Svelte, clsx, esm-env, Vite
@@ -11,7 +12,7 @@ Contents
   4. Gemma 4, Qwen3.6 and @huggingface/tokenizers (Apache License 2.0)
   5. DeepSeek V4.1 vocabulary
   6. Fonts: EB Garamond, Cinzel, IM Fell English (SIL Open Font License 1.1)
-  7. Upstream terms whose text is not yet reproduced here
+  7. Text of the Universal Declaration of Human Rights
 
 
 ========================================================================
@@ -117,8 +118,60 @@ SOFTWARE.
 
 The GPT-2, cl100k_base and o200k_base tables reach the page through
 gpt-tokenizer. The embedding map is computed from the input embeddings of
-GPT-2 small. Both come from OpenAI. The upstream licenses are listed in
-section 7.
+GPT-2 small. Both come from OpenAI.
+
+tiktoken: cl100k_base and o200k_base tables (https://github.com/openai/tiktoken)
+
+MIT License
+
+Copyright (c) 2022 OpenAI, Shantanu Jain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------
+
+GPT-2: vocabulary, and the embeddings behind the map (https://github.com/openai/gpt-2)
+
+Modified MIT License
+
+Software Copyright (c) 2019 OpenAI
+
+We don’t claim ownership of the content you create with GPT-2, so it is yours to do with as you please.
+We only ask that you use GPT-2 responsibly and clearly indicate your content was created using GPT-2.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+The above copyright notice and this permission notice need not be included
+with content created by the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ========================================================================
@@ -128,20 +181,31 @@ section 7.
 Built with Meta Llama 3.
 
 The Llama 3 vocabulary and merge rules reach the page through
-llama3-tokenizer-js. Their license is listed in section 7.
+llama3-tokenizer-js.
+
+Meta Llama 3 is licensed under the Meta Llama 3 Community License, Copyright ©
+Meta Platforms, Inc. All Rights Reserved.
+
+The agreement, Meta's Acceptable Use Policy and the notice are beside this file:
+  licenses/llama-3-community-license.txt
+  licenses/llama-3-acceptable-use-policy.txt
+  licenses/Notice.txt
 
 
 ========================================================================
 4. Gemma 4, Qwen3.6 and @huggingface/tokenizers (Apache-2.0)
 ========================================================================
 
-Gemma 4 tokenizer files: Google, repository google/gemma-4-E4B-it at revision
+Gemma 4 tokenizer files: Google DeepMind, repository google/gemma-4-E4B-it at revision
 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c.
 https://huggingface.co/google/gemma-4-E4B-it
+The model card declares Apache-2.0. The repository at this revision contains no
+LICENSE, NOTICE or copyright line.
 
 Qwen3.6 tokenizer files: Alibaba Cloud (Qwen), repository Qwen/Qwen3.6-27B at
 revision 1cda14dd71a3f47115850eb790f416f165da1cb5.
 https://huggingface.co/Qwen/Qwen3.6-27B
+Copyright 2026 Alibaba Cloud
 
 Changes made to both: tokenizer.json and tokenizer_config.json were minified
 and tokenizer.json was gzipped; the chat_template entry was removed from
@@ -384,18 +448,20 @@ SOFTWARE.
 
 
 ========================================================================
-6. Fonts (SIL Open Font License 1.1), distributed via Fontsource
+6. Fonts (SIL Open Font License 1.1)
 ========================================================================
 
-EB Garamond
+EB Garamond (via Fontsource)
 Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
 
-Cinzel
+Cinzel (via Fontsource)
 Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
 
 IM Fell English
 Copyright (c) 2007 Igino Marini (www.iginomarini.com)
 With Reserved Font Names "IM FELL English Roman" and "IM FELL English Italic".
+Served as the original fonts from github.com/google/fonts, compressed to WOFF2 with
+no change to their contents.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -486,27 +552,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 ========================================================================
-7. Upstream terms whose text is not yet reproduced here
+7. Text of the Universal Declaration of Human Rights
 ========================================================================
 
-The texts and copyright notices below still have to be copied into this
-file. Until then, read them at the source.
-
-tiktoken (OpenAI): cl100k_base and o200k_base tables. MIT License.
-https://github.com/openai/tiktoken/blob/main/LICENSE
-
-GPT-2 (OpenAI): vocabulary and input embeddings. Modified MIT License.
-https://github.com/openai/gpt-2/blob/master/LICENSE
-
-Meta Llama 3 (Meta): vocabulary and merge rules. Meta Llama 3 Community
-License Agreement and its Acceptable Use Policy.
-https://github.com/meta-llama/llama3/blob/main/LICENSE
-https://github.com/meta-llama/llama3/blob/main/USE_POLICY.md
-
-Qwen3.6 (Alibaba Cloud): copyright notice. Apache License 2.0, full text in
-section 4.
-https://huggingface.co/Qwen/Qwen3.6-27B/blob/1cda14dd71a3f47115850eb790f416f165da1cb5/LICENSE
-
-Gemma 4 (Google): copyright or NOTICE text, if the repository has any.
-Apache License 2.0 as declared on the model card, full text in section 4.
-https://huggingface.co/google/gemma-4-E4B-it/tree/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+The passages in section 7 of the page are from the translations collected by the
+Office of the United Nations High Commissioner for Human Rights,
+https://www.ohchr.org/, retrieved through https://github.com/unicode-org/udhr.

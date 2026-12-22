@@ -1,0 +1,16 @@
+/* IM Fell English, (c) 2007 Igino Marini, SIL OFL 1.1 (OFL-im-fell-english.txt).
+   Unmodified fonts from github.com/google/fonts at 8d618a0, compressed to WOFF2. */
+@font-face {
+  font-family: 'IM Fell English';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./im-fell-english-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IM Fell English';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./im-fell-english-italic.woff2') format('woff2');
+}

@@ -28,7 +28,8 @@ const banner = (date: string) =>
   '<div data-version-banner style="padding:0.5rem 8.5rem 0.5rem 1rem;min-height:2.6rem;font:0.85rem/1.4 Georgia,serif;' +
   'background:#efe0bd;color:#3b2a14;border-bottom:1px solid #8a6d3b">' +
   `Superseded version of ${date}. Some facts have since been corrected. ` +
-  '<a href="../../" target="_top" style="color:#7a2e12">Read the current page</a></div>'
+  '<a href="../../" target="_top" style="color:#7a2e12">Read the current page</a> · ' +
+  '<a href="../../third-party-licenses.txt" target="_top" style="color:#7a2e12">Licenses</a></div>'
 
 /** Merge one built version into the site. Nothing is written if any public
  *  file conflicts. */
