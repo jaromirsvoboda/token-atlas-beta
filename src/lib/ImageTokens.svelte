@@ -1,7 +1,7 @@
 <script lang="ts">
   import { GEMINI_DEFAULT_TOKENS, claudeTokens, openaiTokens } from './imageTokens'
   import { formatUsd } from './cost'
-  import { PRICE_SNAPSHOT } from './data/pricing'
+  import { FEATURED, PRICE_SNAPSHOT } from './data/pricing'
 
   // OpenAI's image guide lists gpt-6-astra, not the later Astra releases, so
   // the figure and its dollar amounts use that model at its own listed input
@@ -12,9 +12,9 @@
   const phoneHigh = openaiTokens(4032, 3024, 'high') ?? 0
   const phoneClaude = claudeTokens(4032, 3024, 'high').tokens
   const phoneClaudeSmall = claudeTokens(1024, 768, 'high').tokens
-  // Claude 4.7 and later share one image rule, so the label follows whichever
-  // Opus the price table carries.
-  const claudeName = PRICE_SNAPSHOT.find((m) => m.id.startsWith('claude-opus'))?.name ?? 'Claude Opus 5.5'
+  // Claude 4.7 and later share one image rule, so the label follows the
+  // Opus the widgets open on.
+  const claudeName = PRICE_SNAPSHOT.find((m) => m.id === FEATURED.opus)?.name ?? 'Claude Opus'
 
   const IMAGES = [
     { id: 'phone', label: 'Phone photo, 4032 × 3024', w: 4032, h: 3024 },

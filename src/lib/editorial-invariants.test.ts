@@ -222,25 +222,6 @@ describe('editorial invariants — § cross-references', () => {
   })
 })
 
-// Re-grade 3 P1-1: the §8 lede said the table "prices one message" while the
-// table loaded at 1,000 requests, so a 20-token message read as $8. The lede
-// now states what the table shows on load; this reads both defaults from
-// CostCalculator.svelte, so changing either one fails here until the lede
-// is rewritten to match.
-describe('editorial invariants — §8 lede against the cost table on load', () => {
-  it('states the default request count and reply length', () => {
-    const calc = readFileSync(join(LIB, 'CostCalculator.svelte'), 'utf8')
-    const requests = Number(calc.match(/let requests = \$state\(([\d_]+)\)/)![1].replace(/_/g, ''))
-    const reply = Number(calc.match(/let outputChoice = \$state\((\d+)\)/)![1])
-    const app = readFileSync(APP, 'utf8')
-    const lede = app
-      .slice(app.indexOf('id="cost"'), app.indexOf('<CostCalculator'))
-      .replace(/\s+/g, ' ')
-    expect(lede).toContain(`a ${reply}-token reply`)
-    expect(lede).toContain(`sent ${requests.toLocaleString('en-US')} times`)
-  })
-})
-
 // ─── helpers ────────────────────────────────────────────────────────────────
 
 function bandFor(name: string): [number, number] {

@@ -16,7 +16,7 @@ const normalise = (s: string) =>
     .trim()
     .toLowerCase()
 
-const skipped = (el: Element) => el.closest('script, style, template, .sr-only') !== null
+const skipped = (el: Element) => el.closest('script, style, template, .sr-only, [data-version-banner]') !== null
 
 /** The innermost element under `root` whose text contains `needle`. */
 function innermost(root: Element, needle: string): Element | null {

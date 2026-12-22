@@ -14,10 +14,10 @@ describe('CopyTextLink (pass 13 F161)', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     window.history.replaceState(null, '', '/atlas/?text=old#bpe')
     const value = 'zebra & co #1\nčeština'
-    const { getByRole } = render(CopyTextLink, { param: 'text', section: 'comparison', value })
+    const { getByRole, getByTestId } = render(CopyTextLink, { param: 'text', section: 'comparison', value })
     expect(window.location.href).toContain('?text=old#bpe')
     await fireEvent.click(getByRole('button'))
-    await waitFor(() => expect(getByRole('status')).toHaveTextContent('Link copied.'))
+    await waitFor(() => expect(getByTestId('copy-text-status-text')).toHaveTextContent('Link copied.'))
     const link = new URL(writeText.mock.calls[0][0])
     expect(link.pathname).toBe('/atlas/')
     expect(link.search).toBe('')

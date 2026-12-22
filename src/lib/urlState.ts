@@ -5,7 +5,6 @@
 // request. Older links used ?text=… and ?cost=…: those are still read, then
 // stripped from the address bar (kept in history.state, so a reload works).
 
-const DEBOUNCE_MS = 300
 /** Maximum imported or shareable demo text, measured as it appears in the
  *  URL (form-encoded). A character count is not enough: 5,000 CJK
  *  characters encode to 45 kB, past the 8 KB URL limit of the CDN in front
@@ -16,7 +15,6 @@ export const MAX_TEXT_PARAM_LENGTH = 2_000
 export const MAX_SHARE_LENGTH = 8_000
 export type ShareKey = 'text' | 'cost'
 const KEYS: readonly ShareKey[] = ['text', 'cost']
-const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 /** Whether `value` fits in a link, encoded the way URLSearchParams writes it
  *  (spaces as `+`, everything else percent-encoded). */
@@ -92,27 +90,3 @@ export function readTextParam(key: string): string | null {
 
 // On import, before any component mounts or any lazy file is requested.
 if (typeof window !== 'undefined') stripQuery()
-
-/** Debounced mirror of `value` into ?key=. At the default (or empty) value
- *  the param is removed, so untouched demos keep the URL clean; so is a
- *  value too long to share. */
-export function syncTextParam(key: string, value: string, defaultValue: string): void {
-  if (typeof window === 'undefined' || typeof history === 'undefined') return
-  clearTimeout(timers.get(key))
-  timers.set(
-    key,
-    setTimeout(() => {
-      const url = new URL(window.location.href)
-      if (value === defaultValue || value === '' || !fits(value)) {
-        url.searchParams.delete(key)
-      } else {
-        url.searchParams.set(key, value)
-      }
-      try {
-        history.replaceState(history.state, '', url)
-      } catch {
-        // Private browsing and sandboxed frames can reject history writes.
-      }
-    }, DEBOUNCE_MS),
-  )
-}

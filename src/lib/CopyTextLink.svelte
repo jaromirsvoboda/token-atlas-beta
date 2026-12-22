@@ -27,13 +27,13 @@
 </script>
 
 <div class="copy-link">
-  <button type="button" data-testid={`copy-link-${param}`} disabled={value === '' || tooLong} onclick={copy}
+  <button type="button" data-testid={`copy-text-link-${param}`} disabled={value === '' || tooLong} onclick={copy}
     >Copy link to this text</button
   >
   <span class="note"
     >{tooLong ? 'This text is too long to fit in a link.' : 'The link contains your text.'}</span
   >
-  <span class="done" role="status">{result?.copied ? 'Link copied.' : ''}</span>
+  <span class="done" aria-live="polite" data-testid={`copy-text-status-${param}`}>{result?.copied ? 'Link copied.' : ''}</span>
   {#if result && !result.copied}
     <label class="manual"
       >Copy this link:

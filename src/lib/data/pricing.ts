@@ -134,6 +134,9 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', encoding: 'deepseek4', tokenizerLabel: 'DeepSeek V4', inputPerM: 0.3, outputPerM: 1.2, cachedInputPerM: 0.006, minCacheTokens: 0, note: 'Peak rate, which applies 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays (35 hours a week) except Chinese public holidays. All other hours cost half.' },
 ]
 
+/** The rows widgets open on or name. Change a model generation here. */
+export const FEATURED = { opus: 'claude-opus-5-6' } as const
+
 /** The viewer's local calendar date as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -185,6 +188,14 @@ export function pricesOn(day: string): readonly ModelPrice[] {
 /** The lineup in force when the page loaded. Components that must follow a
  *  pinned test clock call `pricesOn(todayIso())` when they mount instead. */
 export const MODEL_PRICES: readonly ModelPrice[] = pricesOn(todayIso())
+
+/** How many times output costs input on these rows, lowest and highest,
+ *  rounded. The §8 figure and the Field Guide both state it. */
+export function outputRange(rows: readonly ModelPrice[] = MODEL_PRICES): string {
+  const ratios = rows.filter((m) => m.inputPerM > 0).map((m) => m.outputPerM / m.inputPerM)
+  const lo = Math.round(Math.min(...ratios)), hi = Math.round(Math.max(...ratios))
+  return lo === hi ? String(lo) : `${lo} to ${hi}`
+}
 
 /** How many times the dearest input rate exceeds the cheapest, rounded. The
  *  §8 lede and the Field Guide both state this spread; read it from here so

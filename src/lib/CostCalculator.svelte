@@ -12,6 +12,7 @@
     todayIso,
     type ModelPrice,
     type Provider,
+    countLabel,
   } from './data/pricing'
   import { completeOverlay, fetchLivePrices, freshnessNote } from './data/livePricing'
   import { keptAtPublishedRate, liveOverlay, priced } from './data/livePrices.svelte'
@@ -73,11 +74,6 @@
   const notedRows = groups.flatMap((g) => g.models).filter((m) => m.note)
   const noteNumber = new Map(notedRows.map((m, i) => [m.id, i + 1]))
 
-
-  // An estimated row names the tokenizer it is actually counted with.
-  function standInLabel(m: ModelPrice) {
-    return m.encoding === 'gemma4' ? 'Gemma 4 stand-in' : 'o200k stand-in'
-  }
 
   function estimateTooltip(m: ModelPrice) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. We count with o200k as a stand-in.'
@@ -257,7 +253,7 @@
               class="tokenizer"
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
-              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{m.estimated ? standInLabel(m) : m.tokenizerLabel}</td
+              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{countLabel(m)}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? APPROX : ''}{est.tokens.toLocaleString('en-US')}{:else}{pending}{/if}

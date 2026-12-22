@@ -14,6 +14,11 @@ beforeEach(() => {
 const at = (section: string, locator?: { selector?: string; text?: string }) => findTarget(document, section, locator)
 
 describe('findTarget', () => {
+  it('passes over the superseded-version banner', () => {
+    document.body.insertAdjacentHTML('afterbegin', '<div data-version-banner><p>A passage that moved.</p></div>')
+    expect(at('global', { text: 'a passage that moved' }).el?.id).toBe('moved')
+  })
+
   it('matches the innermost element holding the text, ignoring markup, case, quotes and sr-only copies', () => {
     const hit = at('cost', { text: "hidden needle, it's" })
     expect(hit.how).toBe('exact')

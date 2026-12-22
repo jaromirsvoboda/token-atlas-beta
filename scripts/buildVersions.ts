@@ -21,9 +21,18 @@ const files = (dir: string): string[] =>
     .filter((e) => e.isFile())
     .map((e) => relative(dir, join(e.parentPath, e.name)))
 
+/** The line across the top of an older page. In the normal flow, so it covers
+ *  nothing; the room on the right is for that page's fixed Contents button.
+ *  Marked so the revision browser's finder passes over it. */
+const banner = (date: string) =>
+  '<div data-version-banner style="padding:0.5rem 8.5rem 0.5rem 1rem;min-height:2.6rem;font:0.85rem/1.4 Georgia,serif;' +
+  'background:#efe0bd;color:#3b2a14;border-bottom:1px solid #8a6d3b">' +
+  `Superseded version of ${date}. Some facts have since been corrected. ` +
+  '<a href="../../" target="_top" style="color:#7a2e12">Read the current page</a></div>'
+
 /** Merge one built version into the site. Nothing is written if any public
  *  file conflicts. */
-export function mergeVersion(built: string, dist: string, id: string): { added: number; warnings: string[] } {
+export function mergeVersion(built: string, dist: string, id: string, date: string): { added: number; warnings: string[] } {
   const copies: string[] = []
   const warnings: string[] = []
   const conflicts: string[] = []
@@ -50,8 +59,10 @@ export function mergeVersion(built: string, dist: string, id: string): { added: 
   const html = readFileSync(join(built, 'index.html'), 'utf8')
   const hidden = html.replace(/<head[^>]*>/, (head) => `${head}\n    <meta name="robots" content="noindex" />`)
   if (hidden === html) throw new Error(`version ${id}: index.html has no <head>`)
+  const marked = hidden.replace(/<body[^>]*>/, (body) => `${body}\n    ${banner(date)}`)
+  if (marked === hidden) throw new Error(`version ${id}: index.html has no <body>`)
   mkdirSync(join(dist, 'versions', id), { recursive: true })
-  writeFileSync(join(dist, 'versions', id, 'index.html'), hidden)
+  writeFileSync(join(dist, 'versions', id, 'index.html'), marked)
   return { added: copies.length, warnings }
 }
 
@@ -96,11 +107,13 @@ function buildCommit(id: string, commit: string): string {
 function main() {
   const dist = join(root, 'dist')
   if (!existsSync(join(dist, 'index.html'))) throw new Error('run `vite build` first: dist/index.html is missing')
-  const versions = JSON.parse(readFileSync(join(root, 'revisions/versions.json'), 'utf8')) as { id: string; commit: string }[]
+  const versions = JSON.parse(readFileSync(join(root, 'revisions/versions.json'), 'utf8')) as { id: string; commit: string; date: string }[]
   rmSync(join(dist, 'versions'), { recursive: true, force: true })
-  for (const { id, commit } of versions) {
-    if (!VERSION_ID.test(id) || !FULL_SHA.test(commit)) throw new Error(`versions.json: bad entry ${id} ${commit}`)
-    const { added, warnings } = mergeVersion(buildCommit(id, commit), dist, id)
+  for (const { id, commit, date } of versions) {
+    if (!VERSION_ID.test(id) || !FULL_SHA.test(commit) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error(`versions.json: bad entry ${id} ${commit} ${date}`)
+    }
+    const { added, warnings } = mergeVersion(buildCommit(id, commit), dist, id, date)
     warnings.forEach((w) => console.warn(w))
     console.log(`version ${id}: published, ${added} new files`)
   }

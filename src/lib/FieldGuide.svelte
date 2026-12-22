@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { livePriceRows } from './data/livePrices.svelte'
+  import { outputRange } from './data/pricing'
+
   // §10 closer: a one-screen checklist. Every rule is one action and the
   // section that backs it (the §-refs are guarded by the editorial-invariants
   // cross-reference test); the figures stay in those sections, except the
-  // output multiple, which the test holds to the §8 rates. The last rule is
-  // also the last line of the essay.
-  const RULES: { rule: string; why: string; ref: string }[] = [
+  // output multiple, computed from the §8 rows. The last rule is also the last
+  // line of the essay.
+  const RULES: { rule: string; why: string; ref: string }[] = $derived([
     {
       rule: 'Choose the model by cost per finished task.',
       why: 'With retries or longer answers, a model that is cheaper per token may cost more.',
@@ -12,7 +15,7 @@
     },
     {
       rule: 'Trim answers and thinking if quality holds.',
-      why: 'Thinking is billed as output, and output costs 3 to 8 times as much as input.',
+      why: `Thinking is billed as output, and output costs ${outputRange(livePriceRows())} times as much as input.`,
       ref: '§8',
     },
     {
@@ -50,7 +53,7 @@
       why: 'A new tokenizer changes counts; OpenAI, Anthropic and Google have a token-count endpoint.',
       ref: '§4, §8',
     },
-  ]
+  ])
 
   // Target and heading of each §-reference. The title gives the bare "§8"
   // link a name that makes sense out of context (a links list); the test

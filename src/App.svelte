@@ -137,7 +137,7 @@
         together. Most developers never see a token. Before a model reads your
         text, a tokenizer cuts it into tokens (whole words, pieces of words,
         single characters) and hands the model a number for each. The question
-        in the box below reaches GPT-4 as ten such numbers, and one of them
+        in the box below becomes ten such numbers for GPT-4, and one of them
         helps explain why models used to miscount the R’s in strawberry.
       </p>
       <StrawberryHook />
@@ -231,7 +231,7 @@
       </p>
       <TokenizerInternals />
       <details class="expedition" data-testid="regex-expedition">
-        <summary>Side expedition: the pre-tokenization regex</summary>
+        <summary>Side expedition: where the two regexes differ</summary>
         <RegexPlayground />
       </details>
       <VocabTradeoff />

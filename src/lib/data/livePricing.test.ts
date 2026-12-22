@@ -11,7 +11,6 @@ import {
   LITELLM_URL,
   LIVE_PRICE_DEADLINE_MS,
   MAX_PRICE_BYTES,
-  refreshedModelIds,
 } from './livePricing'
 import { MODEL_PRICES, PRICE_SNAPSHOT, PRICING_VERIFIED, priceSpread, pricesOn, todayIso } from './pricing'
 import { liveOverlay, priced } from './livePrices.svelte'
@@ -251,7 +250,7 @@ describe('fetchLivePrices', () => {
   it('reports the exact ids updated by a partial match', async () => {
     const fetchFn = (async () => new Response(JSON.stringify(FIXTURE))) as typeof fetch
     const prices = await fetchLivePrices(['gpt-5.5', 'not-in-map'], fetchFn)
-    expect(refreshedModelIds(prices)).toEqual(['gpt-5.5'])
+    expect(Object.keys(prices!)).toEqual(['gpt-5.5'])
   })
 
   it('aborts a fetch that misses the deadline', async () => {

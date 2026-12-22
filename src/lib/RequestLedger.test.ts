@@ -95,12 +95,10 @@ describe('§8 states each counting caveat once', () => {
     // once, as the proxy's name, not as a caveat. No other prose says Gemma.
     expect(count(/open Gemma tokenizers/g)).toBe(1)
     expect(count(/Gemma 4 tokenizer/g)).toBe(1)
-    // (The table's "Gemma 4 stand-in" cell labels are labels, not prose.)
-    expect(count(/Gemma(?! 4 stand-in)/g)).toBe(2)
+    // (The table's "Gemma 4 estimate" cell labels are labels, not prose.)
+    expect(count(/Gemma(?! 4 estimate)/g)).toBe(2)
     expect(count(/\/v1\/messages\/count_tokens/g)).toBe(1)
     expect(count(/\/v1\/responses\/input_tokens/g)).toBe(1)
-    // Let the calculator's debounced URL sync (300 ms) fire before teardown.
-    await new Promise((resolve) => setTimeout(resolve, 400))
   })
 
   // a11y P2-10 / design P2-10: the bar is decoration; the table below is the

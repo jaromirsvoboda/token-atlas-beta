@@ -1,7 +1,7 @@
 <script lang="ts">
   import { countTokens, isEncodingLoaded } from './tokenize'
   import { MAX_COUNT, cacheEstimate, clampCount, formatUsd } from './cost'
-  import { bill, DEFAULT_MODEL_ID } from './billState.svelte'
+  import { bill, billModel } from './billState.svelte'
   import { countLabel, priceAt, pricesOn, todayIso } from './data/pricing'
   import { priced } from './data/livePrices.svelte'
   import { readTextParam } from './urlState'
@@ -38,7 +38,7 @@
     return () => window.removeEventListener('atlas-cost-text', onText)
   })
   // Same rates as the table above: live when the refresh loaded.
-  const model = $derived(priced(rows.find(m => m.id === bill.modelId) ?? rows.find(m => m.id === DEFAULT_MODEL_ID) ?? rows[0]))
+  const model = $derived(billModel(rows))
   // Count with the model's own tokenizer, as the table does (o200k stands in
   // where none is published).
   $effect(() => {

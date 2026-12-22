@@ -69,7 +69,7 @@ describe('page frame', () => {
       'Prompt caching',
       'The chat meter',
       'Long contexts lose accuracy',
-      'The same table, six ways',
+      'What your data format costs',
       'A picture is tokens too',
     ]
     expect(order.map(at)).toEqual([...order.map(at)].sort((a, b) => a - b))

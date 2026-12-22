@@ -16,9 +16,9 @@
     type ChatShape,
   } from './chatCost'
   import Announce from './Announce.svelte'
-  import { bill, DEFAULT_MODEL_ID } from './billState.svelte'
+  import { bill, billModel } from './billState.svelte'
   import { pricesOn, todayIso } from './data/pricing'
-  import { liveOverlay, priced } from './data/livePrices.svelte'
+  import { liveOverlay } from './data/livePrices.svelte'
 
   // Every row with a cache-read price, legacy ones too: a model picked in the
   // ledger or the cache figure has to show here as itself.
@@ -37,7 +37,7 @@
     rawReply = seenReply
   })
   // Same rates as the §8 table: live once the refresh lands.
-  const model = $derived(priced(rows.find((m) => m.id === bill.modelId) ?? rows.find((m) => m.id === DEFAULT_MODEL_ID) ?? rows[0]))
+  const model = $derived(billModel(rows))
   // Impossible entries are clamped; onchange writes the clamped value back so
   // the box and the result agree.
   const T = $derived(Math.min(MAX_TURNS, Math.max(MIN_TURNS, clampCount(rawTurns))))

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { MAX_COUNT, cacheEstimate, clampCount, formatUsd, minimumCacheTokens } from './cost'
   import Announce from './Announce.svelte'
-  import { bill, DEFAULT_MODEL_ID } from './billState.svelte'
+  import { bill, billModel } from './billState.svelte'
   import { pricesOn, todayIso } from './data/pricing'
-  import { liveOverlay, priced } from './data/livePrices.svelte'
+  import { liveOverlay } from './data/livePrices.svelte'
 
   const cacheRows = pricesOn(todayIso()).filter((m) => m.cachedInputPerM != null)
 
@@ -23,7 +23,7 @@
   let requests = $state(200)
   let hitRate = $state(80)
   // Same rates as the table above: live when the refresh loaded.
-  const model = $derived(priced(cacheRows.find((m) => m.id === bill.modelId) ?? cacheRows.find((m) => m.id === DEFAULT_MODEL_ID) ?? cacheRows[0]))
+  const model = $derived(billModel(cacheRows))
   // Impossible entries are clamped (final QA P3-3): a hit rate above 100%
   // or no requests at all. The field shows the clamped value once the reader
   // leaves it, so the box and the result agree.

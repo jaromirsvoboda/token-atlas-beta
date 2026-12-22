@@ -66,11 +66,6 @@ export function parseLiteLlm(
   return prices
 }
 
-/** IDs whose rates were actually replaced, not merely requested. */
-export function refreshedModelIds(prices: Record<string, LivePrice> | null): string[] {
-  return prices ? Object.keys(prices) : []
-}
-
 /** The overlay, but only if it covers every table id. A partial refresh
  *  would mix live and snapshot rates in one comparison, so it is dropped. */
 export function completeOverlay(

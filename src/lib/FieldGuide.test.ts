@@ -37,7 +37,7 @@ describe('FieldGuide (§10)', () => {
   it('repeats no figures from the sections, only the output multiple', () => {
     const lines = rules().map((r) => `${r.querySelector('.rule')!.textContent} ${r.querySelector('.line')!.textContent}`)
     const figures = lines.join(' ').match(/\d[\d,.]*/g)
-    expect(figures).toEqual(['3', '8'])
+    expect(figures).toEqual(['4', '8'])
   })
 
   it('backs the output multiple with every row of the §8 price table', () => {

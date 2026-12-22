@@ -61,8 +61,8 @@ describe('PriceSpread (§8 figure)', () => {
     const lo = Math.round(Math.min(...ratios)), hi = Math.round(Math.max(...ratios))
     const caption = render(PriceSpread).getByTestId('price-spread').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')
     expect(caption).toContain(`output costs ${lo} to ${hi} times as much as input on every model`)
-    // 2026-12-08 lineup: GPT-3.5 Turbo $0.50 / $1.50 and Gemini 3.5 Flash-Lite $0.30 / $2.50.
-    expect([lo, hi]).toEqual([3, 8])
+    // 2026-12-22 lineup: DeepSeek $0.30 / $1.20 and Gemini 3.5 Flash-Lite $0.30 / $2.50.
+    expect([lo, hi]).toEqual([4, 8])
     // The input-price spread is the §8 lede's; the caption does not repeat it.
     expect(caption).not.toMatch(/\d+×|span/)
   })

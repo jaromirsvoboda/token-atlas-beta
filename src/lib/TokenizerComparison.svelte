@@ -219,8 +219,8 @@
   <TokenInspector token={active} />
   <Announce text={spoken} />
   <p class="legend muted">
-    Hatched <span class="chip-demo">◌</span> chips are pieces of a character
-    (<SectionRef n={2} />), so some letters seem to be missing.
+    Byte fragments (<SectionRef n={2} />) are drawn as hatched
+    <span class="chip-demo">◌</span> segments under the character they spell.
     {#if text.includes('\u200d')}Chips labelled <span class="zwj-demo">ZWJ</span> hold a zero-width
       joiner, an invisible character that glues neighboring emoji into one: it is what makes
       👨 👩 👧 👦 a single family.{/if}

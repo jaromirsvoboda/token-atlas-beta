@@ -11,13 +11,13 @@ const write = (path: string, text: string) => {
   writeFileSync(join(dir, path), text)
 }
 const read = (path: string) => readFileSync(join(dir, path), 'utf8')
-const merge = () => mergeVersion(join(dir, 'old'), join(dir, 'dist'), 'v0')
+const merge = () => mergeVersion(join(dir, 'old'), join(dir, 'dist'), 'v0', '2026-12-13')
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'merge-test-'))
   write('dist/index.html', 'current')
   write('dist/imagery/a.svg', 'same')
-  write('old/index.html', '<html><head><title>old</title></head></html>')
+  write('old/index.html', '<html><head><title>old</title></head><body><div id="app"></div></body></html>')
   write('old/imagery/a.svg', 'same')
   write('old/assets/x-123.js', 'old chunk')
   write('old/cloud/only-old.json', 'gone since')
@@ -31,6 +31,16 @@ describe('mergeVersion', () => {
     expect(read('dist/cloud/only-old.json')).toBe('gone since')
     expect(read('dist/index.html')).toBe('current')
     expect(read('dist/versions/v0/index.html')).toContain('<meta name="robots" content="noindex" />')
+  })
+
+  it('marks the old page as superseded, above the app, with a way to the current one', () => {
+    merge()
+    const page = read('dist/versions/v0/index.html')
+    expect(page).toContain('Superseded version of 2026-12-13. Some facts have since been corrected.')
+    expect(page).toContain('<a href="../../" target="_top"')
+    expect(page).not.toMatch(/position:\s*(fixed|absolute|sticky)/)
+    expect(page.indexOf('data-version-banner')).toBeLessThan(page.indexOf('id="app"'))
+    expect(read('dist/index.html')).toBe('current')
   })
 
   it('fails, writing nothing, when a public file differs', () => {

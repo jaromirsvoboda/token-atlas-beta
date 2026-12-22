@@ -83,7 +83,7 @@ describe('tokenizer load failure', () => {
     const b = render(CostCalculator)
     await waitFor(() => expect(b.getByTestId('tokens-gpt-5.5').textContent?.trim()).toBe('?'))
     expect(b.getByTestId('cost-gpt-5.5').textContent?.trim()).toBe('?')
-    expect(b.getByTestId('tokens-claude-opus-5-5').textContent?.trim()).toBe('?')
+    expect(b.getByTestId('tokens-claude-opus-5-6').textContent?.trim()).toBe('?')
   })
 
   it('TokenizerComparison column counts show … then ?', async () => {

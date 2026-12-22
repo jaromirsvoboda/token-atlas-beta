@@ -272,10 +272,10 @@ describe('TokenizerComparison (§4)', () => {
   })
 
   // D4
-  it('says once, short, why hatched chips seem to drop letters', () => {
+  it('says once, short, what the hatched segments are', () => {
     const { container } = render(TokenizerComparison)
     const note = container.querySelector('.legend')!.textContent!.replace(/\s+/g, ' ').trim()
-    expect(note).toMatch(/^Hatched ◌ chips are pieces of a character \(.*2.*\), so some letters seem to be missing\./)
+    expect(note).toMatch(/^Byte fragments \(.*2.*\) are drawn as hatched ◌ segments under the character they spell\./)
     expect(note).not.toMatch(/billed|byte fragments/)
   })
 

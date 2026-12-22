@@ -2,7 +2,7 @@
   // §8 figure: every model's input and output price on one log axis, grouped
   // by provider. Rates are the table's own (live once the refresh loaded).
   import { livePriceRows } from './data/livePrices.svelte'
-  import type { Provider } from './data/pricing'
+  import { outputRange, type Provider } from './data/pricing'
 
   const rows = $derived(livePriceRows())
   const groups = $derived(
@@ -44,9 +44,7 @@
   })
   // What the lines show: on every model, output costs a few times as much as
   // input. The Field Guide's second rule cites §8 for it.
-  const ratios = $derived(rows.filter((m) => m.inputPerM > 0).map((m) => m.outputPerM / m.inputPerM))
-  const ratioLow = $derived(Math.round(Math.min(...ratios)))
-  const ratioHigh = $derived(Math.round(Math.max(...ratios)))
+  const ratios = $derived(outputRange(rows))
   // Hover (or tap, on a phone) anywhere on a model's row to read its exact
   // prices; the 4 px dots are too small a target on their own. A tap pins the
   // readout until the next tap; the hidden table below serves screen readers.
@@ -133,7 +131,7 @@
   <figcaption>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="in" /></svg> input</span>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="out" /></svg> output</span>
-    Each line joins a model’s input price to its output price: output costs {ratioLow === ratioHigh ? ratioLow : `${ratioLow} to ${ratioHigh}`} times as much as input on every model.
+    Each line joins a model’s input price to its output price: output costs {ratios} times as much as input on every model.
   </figcaption>
 </figure>
 

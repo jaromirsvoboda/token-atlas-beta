@@ -1,7 +1,7 @@
 <script lang="ts">
   import SectionRef from './SectionRef.svelte'
   import { whenSectionNear } from './inView'
-  import { loadEncoding } from './tokenize'
+  import { tokenTexts } from './tokenize'
   import { glitchSelection } from './glitchSelection.svelte'
   import { GLITCH_TOKENS } from './data/glitchTokens'
   import EmbeddingProjection from './EmbeddingProjection.svelte'
@@ -102,14 +102,13 @@
     let cancelled = false
     neighborLabels = []
     if (ids.length) {
-      loadEncoding('gpt2')
-        .then(() => import('gpt-tokenizer/encoding/r50k_base'))
-        .then(({ default: encoder }) => {
-          if (!cancelled) neighborLabels = ids.map((id) => {
-            // A lone byte of a multi-byte character decodes to U+FFFD; say so plainly.
-            const text = encoder.decode([id])
-            return { id, label: text.includes('\uFFFD') ? '◌ byte fragment' : visibleWhitespace(text) }
-          })
+      tokenTexts(ids, 'gpt2')
+        .then((texts) => {
+          // A lone byte of a multi-byte character decodes to U+FFFD; say so plainly.
+          if (!cancelled) neighborLabels = ids.map((id, i) => ({
+            id,
+            label: texts[i].includes('\uFFFD') ? '◌ byte fragment' : visibleWhitespace(texts[i]),
+          }))
         })
         .catch(() => { /* The reading stays usable if labels fail. */ })
     }
