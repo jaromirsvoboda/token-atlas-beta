@@ -135,7 +135,9 @@ describe('ContextRot prose', () => {
     expect(intro).toContain('each answered differently')
     expect(intro).toContain('named by its position')
     expect(intro).toContain('how closely')
-    expect(intro).toContain('four slightly older ones')
+    expect(intro).toContain('Context Arena, an independent benchmark site')
+    expect(intro).toContain(`${MRCR_SERIES.slice(0, -1).map((s) => s.label).join(', ')} and ${MRCR_SERIES.at(-1)!.label} all score`)
+    expect(intro).toContain('These are slightly older models')
     const details = getByTestId('rot-details') as HTMLDetailsElement
     expect(details.tagName).toBe('DETAILS')
     expect(details.open).toBe(false)

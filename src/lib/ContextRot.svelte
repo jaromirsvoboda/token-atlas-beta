@@ -32,6 +32,7 @@
   const at = (tokens: number) => MRCR_SERIES.flatMap((s) => s.points.filter((p) => p.tokens === tokens).map((p) => p.score))
   const SHORT_MIN = Math.min(...at(8192))
   const LONG_MIN = Math.min(...at(524288)), LONG_MAX = Math.max(...at(524288))
+  const NAMES = `${MRCR_SERIES.slice(0, -1).map((s) => s.label).join(', ')} and ${MRCR_SERIES.at(-1)!.label}`
 
   const H = 230, T = 12, B = 34
   const DASH: Record<string, string> = { opus5: '', gpt56: '', gpt55: '6 3', gemini37: '9 3 2 3' }
@@ -133,8 +134,8 @@
     GRAPHWALKS.map((g) => `${g.label} ${g.short} to ${g.long}`).join('; ') + '.'
 </script>
 
-<h3>Long contexts lose accuracy</h3>
-<p data-testid="rot-intro">A long chat costs more, and past some length it also works worse. Anthropic’s documentation says: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” In one test, identical requests are buried in a long conversation, each answered differently, and the model has to reproduce the answer to one of them, named by its position. The score is how closely its reply matches. Context Arena had not run the newest models in December 2026, but four slightly older ones all reach {SHORT_MIN}% or more at 8,000 tokens; at 512,000 they score between {LONG_MIN}% and {LONG_MAX}%. Send the part of a document the question needs, not the archive.</p>
+<h3 id="cost-rot">Long contexts lose accuracy</h3>
+<p data-testid="rot-intro">A long chat costs more, and past some length it also works worse. Anthropic’s documentation says: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” In one test, run by <a href="https://contextarena.ai/">Context Arena</a>, an independent benchmark site, identical requests are buried in a long conversation, each answered differently, and the model has to reproduce the answer to one of them, named by its position. The score is how closely its reply matches. {NAMES} all score {SHORT_MIN}% or more at 8,000 tokens; at 512,000 they score between {LONG_MIN}% and {LONG_MAX}%. These are slightly older models: the site had not run the newest ones by December 2026. Send the part of a document the question needs, not the archive.</p>
 
 <details class="expedition" data-testid="rot-details">
 <summary>Side expedition: the curves, and two newer models</summary>
@@ -238,7 +239,7 @@
     </div>
   {/if}
   <figcaption data-testid="context-rot-caption">
-    First chart: MRCR v2 with eight hidden requests, run independently by <a href="https://contextarena.ai/">Context Arena</a>, which had not tested the newest models when we took these figures in December 2026. Second chart: GraphWalks, OpenAI’s graph-search test, as run by Google for the <a href={GRAPHWALKS_SOURCE}>model card of Gemini 4 Argon</a>, a model it has since retired.
+    First chart: MRCR v2 with eight hidden requests, as Context Arena ran it. Second chart: GraphWalks, OpenAI’s graph-search test, as run by Google for the <a href={GRAPHWALKS_SOURCE}>model card of Gemini 4 Argon</a>, a model it has since retired.
   </figcaption>
 </figure>
 <div class="sr-only">

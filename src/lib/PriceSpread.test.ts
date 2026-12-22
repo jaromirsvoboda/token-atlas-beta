@@ -60,7 +60,7 @@ describe('PriceSpread (§8 figure)', () => {
     const ratios = MODEL_PRICES.map((m) => m.outputPerM / m.inputPerM)
     const lo = Math.round(Math.min(...ratios)), hi = Math.round(Math.max(...ratios))
     const caption = render(PriceSpread).getByTestId('price-spread').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')
-    expect(caption).toContain(`output costs ${lo} to ${hi} times as much as input on every model`)
+    expect(caption).toContain(`output costs about ${lo} to ${hi} times as much as input on every model`)
     // 2026-12-22 lineup: DeepSeek $0.30 / $1.20 and Gemini 3.5 Flash-Lite $0.30 / $2.50.
     expect([lo, hi]).toEqual([4, 8])
     // The input-price spread is the §8 lede's; the caption does not repeat it.
@@ -105,5 +105,12 @@ describe('PriceSpread (§8 figure)', () => {
     expect(getByTestId('spread-tip').textContent).toContain(m.name)
     await fireEvent.click(row)
     expect(queryByTestId('spread-tip')).toBeNull()
+  })
+})
+
+describe('PriceSpread contents line', () => {
+  it('links the five parts of §8', () => {
+    const links = [...render(PriceSpread).getByTestId('cost-contents').querySelectorAll('a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#cost-request', '#cost-caching', '#cost-chat', '#cost-rot', '#cost-formats'])
   })
 })

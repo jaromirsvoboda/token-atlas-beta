@@ -226,10 +226,28 @@ describe('CostCalculator (§8)', () => {
   })
 
   // The output-to-input multiple moved to the ledger's dollar bar; the
-  // takeaway keeps the thinking and Batch facts only.
-  it('keeps the takeaway to thinking and Batch, without a price-ratio range', () => {
-    const text = (render(CostCalculator).getByTestId('cost-takeaway').textContent ?? '').replace(/\s+/g, ' ').trim()
-    expect(text).toBe('A reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic and Google halve the rate in a Batch API, for requests that can wait.')
+  // takeaway keeps price-per-task, thinking and Batch only.
+  it('keeps the takeaway to price per task, thinking and Batch, outside any expander', () => {
+    const takeaway = render(CostCalculator).getByTestId('cost-takeaway')
+    expect(takeaway.closest('details')).toBeNull()
+    const text = (takeaway.textContent ?? '').replace(/\s+/g, ' ').trim()
+    expect(text).toBe('A price per token is not a price per task. A cheaper model that needs a second try, or writes a longer answer, can cost more for the same finished job, so compare models on your own requests. A reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic and Google halve the rate in a Batch API, for requests that can wait.')
+  })
+
+  // The line is built from the rows' longContext fields. The expected text is
+  // literal on purpose: a changed tier in pricing.ts has to be read again here.
+  it('states the long-prompt tiers of pricing.ts in view, under the table', () => {
+    const line = render(CostCalculator).getByTestId('long-prompts')
+    expect(line.closest('details')).toBeNull()
+    expect(line.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Long prompts can cost more per token, for the whole request: above 100,000 input tokens Claude Haiku 5.5 charges five times its usual rate, and above 272,000 input tokens the GPT-6 models and GPT-5.5 charge twice as much for input and half as much again for output.',
+    )
+    const tiered = pricesOn(todayIso()).filter((m) => m.longContext)
+    for (const m of tiered) {
+      expect(line.textContent).toContain(m.longContext!.above.toLocaleString('en-US'))
+      if (!m.id.startsWith('gpt-6')) expect(line.textContent).toContain(m.name)
+    }
+    expect([...new Set(tiered.map((m) => m.longContext!.above))].sort()).toEqual([100_000, 272_000])
   })
 
   it('shows one freshness date and no live-refresh claim when nothing was refreshed', () => {

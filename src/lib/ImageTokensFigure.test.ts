@@ -26,18 +26,25 @@ describe('ImageTokens prose', () => {
     const { getByTestId } = render(ImageTokens)
     const text = getByTestId('image-phone').textContent ?? ''
         expect(text).toContain('2,942 tokens')
-    expect(text).toContain('4,740 tokens')
+    expect(text).toContain('At the older Astra’s default setting')
+    expect(getByTestId('image-caption').textContent).toContain('gives no sizes for GPT-6.3 Astra')
     expect(text).toContain('1,036')
     expect(text).toContain('$143.64')
     expect(text).toContain('$29.42')
   })
-  it('keeps the figure behind a closed expedition that states the phone-photo cost', () => {
+  it('states the phone-photo counts in view and keeps the figure closed', () => {
     const { getByTestId } = render(ImageTokens)
     const details = getByTestId('image-details') as HTMLDetailsElement
     expect(details.open).toBe(false)
     expect(details.contains(getByTestId('image-tokens'))).toBe(true)
-    const summary = getByTestId('image-summary').textContent ?? ''
-    expect(summary).toContain('14,364 tokens')
+    expect(getByTestId('image-summary').textContent).toBe('Side expedition: how a picture is counted in tokens')
+    // Stated in view, with the counts the figure itself draws.
+    const lead = getByTestId('image-lead')
+    expect(details.contains(lead)).toBe(false)
+    for (const id of ['claude', 'astra']) {
+      expect(lead.textContent).toContain(`${getByTestId(`image-count-phone-${id}`).textContent} `)
+    }
+    expect(lead.textContent).toContain('an older model than the Astra in the price table')
     expect(details.textContent).not.toContain('6.2 Astra')
   })
 

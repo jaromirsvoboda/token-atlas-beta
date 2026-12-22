@@ -66,8 +66,9 @@
 
 <div class="imgtok">
   <h3>A picture is tokens too</h3>
+  <p data-testid="image-lead">Images are billed as input tokens. At default settings one 12-megapixel phone photo is {phoneClaude.toLocaleString('en-US')} tokens on {claudeName} and {phoneDefault.toLocaleString('en-US')} on GPT-6 Astra, an older model than the Astra in the price table.</p>
   <details class="expedition" data-testid="image-details">
-  <summary data-testid="image-summary">Side expedition: one phone photo can cost {phoneDefault.toLocaleString('en-US')} tokens</summary>
+  <summary data-testid="image-summary">Side expedition: how a picture is counted in tokens</summary>
   <p data-testid="image-intro">Anthropic and OpenAI shrink an image that exceeds their size cap, cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge by the square (GPT-6 Astra adds 20%). Astra’s default cap is so large that a phone photo goes through whole. Gemini 4 charges a flat {GEMINI_DEFAULT_TOKENS.toLocaleString('en-US')} tokens per image at its default setting, so a thumbnail takes three to four times as many tokens there as on Claude or GPT.</p>
 
   <figure data-testid="image-tokens" role="img" aria-label={label} bind:this={figure}>
@@ -92,9 +93,9 @@
         </div>
       </div>
     {/each}
-    <figcaption data-testid="image-caption">Input tokens per image; outlines drawn to scale.</figcaption>
+    <figcaption data-testid="image-caption">Input tokens per image; outlines drawn to scale. The older Astra stands in because OpenAI’s image guide gives no sizes for GPT-6.3 Astra.</figcaption>
   </figure>
-  <p data-testid="image-phone">The phone photo is the trap. At GPT-6 Astra’s default setting and ${ASTRA_IMAGE_RATE} per million input tokens, a thousand such photos cost {perThousand(phoneDefault)}; asking for <code>detail: "high"</code> caps each at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On {claudeName} the same photo costs {phoneClaude.toLocaleString('en-US')} tokens, and {phoneClaudeSmall.toLocaleString('en-US')} if you shrink it to 1024 × 768 pixels before sending.</p>
+  <p data-testid="image-phone">The phone photo is the trap. At the older Astra’s default setting and ${ASTRA_IMAGE_RATE} per million input tokens, a thousand such photos cost {perThousand(phoneDefault)}; asking for <code>detail: "high"</code> caps each at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On {claudeName}, shrinking the photo to 1024 × 768 pixels before sending cuts it to {phoneClaudeSmall.toLocaleString('en-US')} tokens.</p>
   <p data-testid="image-pdf">A PDF sent to Claude is billed twice over: the text of each page, typically 1,500 to 3,000 tokens, and a picture of the page, up to 1,568 more.</p>
   <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic vision</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Anthropic PDF support</a>, <a href="https://developers.openai.com/api/docs/guides/images-vision">OpenAI images and vision</a>, <a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a>, <a href="https://aistudio.google.com/docs/media-resolution">Gemini media resolution</a>.</p>
   </details>

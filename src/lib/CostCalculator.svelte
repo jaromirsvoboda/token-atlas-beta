@@ -68,6 +68,39 @@
 
   const anyEstimated = rows.some((m) => m.estimated)
 
+  // The long-prompt line under the table, built from the rows' own rates: one
+  // clause per threshold and pair of multipliers, lowest threshold first.
+  const longTiers = new Map<string, { above: number; input: number; output: number; models: ModelPrice[] }>()
+  for (const m of rows) {
+    if (!m.longContext) continue
+    const { above, inputPerM, outputPerM } = m.longContext
+    const input = inputPerM / m.inputPerM, output = outputPerM / m.outputPerM
+    const key = `${above} ${input} ${output}`
+    const tier = longTiers.get(key) ?? { above, input, output, models: [] }
+    tier.models.push(m)
+    longTiers.set(key, tier)
+  }
+  const isGpt6 = (m: ModelPrice) => m.id.startsWith('gpt-6')
+  function whoPays(models: ModelPrice[]) {
+    const gpt6 = models.filter(isGpt6)
+    const family = gpt6.length > 1 && gpt6.length === rows.filter(isGpt6).length
+    const names = (family ? models.filter((m) => !isGpt6(m)) : models).map((m) => m.name)
+    if (family) names.unshift('the GPT-6 models')
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+  }
+  const times = (x: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][x] ?? String(x)
+  const asMuch = (x: number) => (x === 1.5 ? 'half as much again' : x === 2 ? 'twice as much' : `${times(x)} times as much`)
+  const longClauses = [...longTiers.values()]
+    .sort((a, b) => a.above - b.above)
+    .map(({ above, input, output, models }) => {
+      const one = models.length === 1
+      const charge =
+        input === output
+          ? `${input === 2 ? 'twice' : `${times(input)} times`} ${one ? 'its' : 'their'} usual rate`
+          : `${asMuch(input)} for input and ${asMuch(output)} for output`
+      return `above ${above.toLocaleString('en-US')} input tokens ${whoPays(models)} ${one ? 'charges' : 'charge'} ${charge}`
+    })
+
   // Phones fold the older models to keep the table short.
   const isOlder = (m: ModelPrice) => !!m.legacy || m.id === 'claude-sonnet-4-6'
   const olderCount = rows.filter(isOlder).length
@@ -290,10 +323,16 @@
   {/if}
 
   <p class="takeaway" data-testid="cost-takeaway">
-    A
-    reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic and Google
-    halve the rate in a Batch API, for requests that can wait.
+    A price per token is not a price per task. A cheaper model that needs a second try, or
+    writes a longer answer, can cost more for the same finished job, so compare models on your
+    own requests. A reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic
+    and Google halve the rate in a Batch API, for requests that can wait.
   </p>
+  {#if longClauses.length}
+    <p class="takeaway" data-testid="long-prompts">
+      Long prompts can cost more per token, for the whole request: {longClauses.join(', and ')}.
+    </p>
+  {/if}
 
   <details class="fine" data-testid="cost-fine">
     <summary>Footnotes and sources (prices {liveOverlay.prices ? 'refreshed just now from LiteLLM' : `checked ${PRICING_VERIFIED}`})</summary>

@@ -30,7 +30,7 @@
       <tbody>
         <tr>
           <th scope="row">OpenAI GPT-6 models (rules from GPT-5.6 on)</th>
-          <td data-label="Reading">5% of input on GPT-6.3 Astra and GPT-6.2 Sol, 10% on GPT-6 Luna</td>
+          <td data-label="Reading">5% of input on GPT-6.3 Astra, GPT-6.2 Sol and GPT-6.1 Terra, 10% on GPT-6 Luna</td>
           <td data-label="Writing">1.25× input; 2.5× for the 12-hour lifetime</td>
           <td data-label="Minimum prefix">1,024 tokens</td>
         </tr>
@@ -48,7 +48,7 @@
         </tr>
         <tr>
           <th scope="row">Google</th>
-          <td data-label="Reading">5% of input on the Gemini 4 models, 10% on 3.8 Flash and 3.5 Flash-Lite. On Gemini 4, a turn that adds under 2,050 tokens pays full price for the last 2,050 of the turn before</td>
+          <td data-label="Reading">5% of input on the Gemini 4 models (Helium among them), 10% on 3.8 Flash and 3.5 Flash-Lite. On Gemini 4, a turn that adds under 2,050 tokens pays full price for the last 2,050 of the turn before</td>
           <td data-label="Writing">Gemini 4: no extra charge until 2027-01-12, then 1.25× input. Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate</td>
           <td data-label="Minimum prefix">4,096 tokens on the Gemini 4 and Gemini 3 models</td>
         </tr>
@@ -61,8 +61,7 @@
       </tbody>
     </table>
   </div>
-  <p class="usage" data-testid="long-rates">On some models a long prompt raises the price of the whole request: GPT-6 and GPT-5.5 above 272,000 input tokens, Claude Haiku 5.5 above 100,000.</p>
-  <p class="usage" data-testid="cache-usage">OpenAI responses report how many input tokens came from the cache in <code>usage.input_tokens_details.cached_tokens</code>.</p>
+  <p class="usage" data-testid="cache-usage">OpenAI responses report cache hits in <code>usage.input_tokens_details.cached_tokens</code>, and Anthropic’s in <code>usage.cache_read_input_tokens</code> (writes in <code>usage.cache_creation_input_tokens</code>). If the read count stays at zero over repeated calls, check that caching is switched on, that the prompt is long enough to cache and that nothing near its start changes.</p>
   <div data-testid="cache-lifetimes">
     <h4 class="sub">How long a cache lives</h4>
     <ul>

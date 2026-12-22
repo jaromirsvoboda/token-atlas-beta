@@ -76,7 +76,7 @@
 </script>
 
 <div class="format">
-  <h3>What your data format costs</h3>
+  <h3 id="cost-formats">What your data format costs</h3>
   <p data-testid="format-intro">Whitespace and markup are billed like any other text. Below, one twenty-row table of employees is written six ways. CSV names each field once, in its header. JSON and YAML repeat every field name in every row, and XML writes it twice, to open the field and to close it, so XML costs 2.8 times as much as CSV.</p>
 
   <figure data-testid="format-bars" bind:this={figure}>

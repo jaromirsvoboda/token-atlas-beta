@@ -77,7 +77,10 @@ describe('CostReference (§8 reference panel)', () => {
   it('reports OpenAI cached reads with the caching rules, not the counting list', () => {
     const panel = render(CostReference)
     expect(panel.getByTestId('count-reference').textContent).not.toContain('cached_tokens')
-    expect(panel.getByTestId('cache-usage').textContent).toContain('usage.input_tokens_details.cached_tokens')
+    const usage = panel.getByTestId('cache-usage').textContent!
+    expect(usage).toContain('usage.input_tokens_details.cached_tokens')
+    expect(usage).toContain('usage.cache_read_input_tokens (writes in usage.cache_creation_input_tokens)')
+    expect(usage).toContain('read count stays at zero')
   })
 
   // The read percentages are typed into the table; the price data is the
@@ -88,8 +91,9 @@ describe('CostReference (§8 reference panel)', () => {
       const m = PRICE_SNAPSHOT.find((r) => r.id === id)!
       return Math.round((m.cachedInputPerM! / m.inputPerM) * 1000) / 10
     }
-    expect([pct('gpt-6.3-astra'), pct('gpt-6.2-sol'), pct('gpt-6-luna')]).toEqual([5, 5, 10])
-    expect(text).toContain('5% of input on GPT-6.3 Astra and GPT-6.2 Sol, 10% on GPT-6 Luna')
+    expect([pct('gpt-6.3-astra'), pct('gpt-6.2-sol'), pct('gpt-6.1-terra'), pct('gpt-6-luna')]).toEqual([5, 5, 5, 10])
+    expect(text).toContain('5% of input on GPT-6.3 Astra, GPT-6.2 Sol and GPT-6.1 Terra, 10% on GPT-6 Luna')
+    expect(pct('gemini-helium')).toBe(5)
     expect([pct('gpt-5.5'), pct('gpt-5.4-mini'), pct('gpt-4o')]).toEqual([10, 10, 50])
     expect(text).toContain('10% of input; 50% on GPT-4o (legacy)')
     expect([pct('claude-haiku-5-5'), pct('claude-sonnet-4-6')]).toEqual([10, 10])
@@ -99,7 +103,7 @@ describe('CostReference (§8 reference panel)', () => {
     expect(gemini4.length).toBeGreaterThan(0)
     expect(new Set(gemini4)).toEqual(new Set([5]))
     expect([pct('gemini-3.8-flash'), pct('gemini-3.5-flash-lite')]).toEqual([10, 10])
-    expect(text).toContain('5% of input on the Gemini 4 models, 10% on 3.8 Flash and 3.5 Flash-Lite')
+    expect(text).toContain('5% of input on the Gemini 4 models (Helium among them), 10% on 3.8 Flash and 3.5 Flash-Lite')
     expect(pct('deepseek-flash')).toBe(2)
     expect(text).toContain('2% of input, on by default')
   })

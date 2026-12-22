@@ -76,6 +76,13 @@
   )
 </script>
 
+<!-- §8 runs many screens, so its first line lists what is further down. -->
+<p class="contents" data-testid="cost-contents">
+  In this section: <a href="#cost-request">a whole request</a> · <a href="#cost-caching">caching</a> ·
+  <a href="#cost-chat">long chats</a> · <a href="#cost-rot">long contexts</a> ·
+  <a href="#cost-formats">data formats</a>
+</p>
+
 <figure class="spread" data-testid="price-spread" bind:this={figure} onpointerleave={() => (hovered = null)}>
   <svg viewBox={`0 0 ${W} ${layout.height}`} width={W} height={layout.height} role="img" aria-label={label}>
     {#each layout.ticks as t}
@@ -131,11 +138,14 @@
   <figcaption>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="in" /></svg> input</span>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="out" /></svg> output</span>
-    Each line joins a model’s input price to its output price: output costs {ratios} times as much as input on every model.
+    Each line joins a model’s input price to its output price: output costs about {ratios} times as much as input on every model.
   </figcaption>
 </figure>
 
 <style>
+  .contents { font-size: 0.9rem; line-height: 1.8; }
+  /* The targets, kept clear of the fixed contents button. */
+  :global(#cost-request), :global(#cost-caching), :global(#cost-chat), :global(#cost-rot), :global(#cost-formats) { scroll-margin-top: 3.5rem; }
   .spread { margin: 1.5rem 0; position: relative; }
   .spread > svg { display: block; max-width: 100%; }
   .grid { stroke: var(--line); stroke-width: 1; }
