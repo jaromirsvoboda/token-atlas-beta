@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => ({
     // static deploy; remove it if you only ever preview locally.
     allowedHosts: true,
   },
+  // The tokenizer worker imports its tables lazily, which needs ES output.
+  worker: { format: 'es' },
   build: {
     // The per-tokenizer data tables are intentionally large but lazy-loaded
     // (their own chunks, fetched on first use). The entry bundle is about

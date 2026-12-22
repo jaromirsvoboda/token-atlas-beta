@@ -6,11 +6,23 @@
 // first time it is used, so Vite code-splits them into separate chunks and the
 // initial page load only pays for the encodings it touches (cached after load).
 //
-// Unified shape: every loader exposes encode() + bytesOf(id) (exact bytes for a
-// token). Each token is decoded on its own so byte fragments stay visible.
+// Off the main thread: in the browser every tokenizer is built and run in its
+// own Web Worker (hfWorker.ts), so parsing its tables never freezes scrolling.
+// Where there is no Worker (vitest) the same code (hfCore.ts) runs in-thread.
+//
+// Each token is decoded on its own so byte fragments stay visible.
 
-import { UNICODE_TO_BYTE } from './byteLevel'
-import { fetchVocabJson, type HfEncoding, type HfReply, type HfRequest } from './hfCore'
+import {
+  JS_CORES,
+  buildHfTokenizer,
+  fetchVocabJson,
+  type Core,
+  type HfEncoding,
+  type JsEncoding,
+  type TokenizerReply,
+  type TokenizerRequest,
+  type TokenizerSpec,
+} from './hfCore'
 export { gunzipIfNeeded } from './hfCore'
 
 /**
@@ -28,64 +40,16 @@ export type EncodingName =
   | 'qwen35'
   | 'deepseek4'
 
-/** A loaded tokenizer: how to encode text and how to get a token's exact bytes. */
-type Loaded =
-  | { encode(text: string): number[]; bytesOf(id: number): number[] }
-  // A tokenizer running in a Web Worker answers asynchronously, ids and bytes at once.
-  | { encodeWithBytes(text: string): Promise<{ ids: number[]; bytes: number[][] }> }
-
-const utf8 = new TextEncoder()
-
-// --- tiktoken family (gpt-tokenizer): id -> bytes via the rank table, whose
-// entries are either the token's text or a raw byte array. ---
-type RankTable = readonly (string | number[])[]
-
-// Text a reader types is never a control sequence: "<|endoftext|>" is encoded
-// as the characters it is made of, as tiktoken does with disallowed_special=().
-// gpt-tokenizer's default throws on it instead.
-const AS_PLAIN_TEXT = { disallowedSpecial: new Set<string>() }
-
-async function tiktokenLoaded(
-  importEncoder: () => Promise<{
-    default: { encode(t: string, o?: { disallowedSpecial?: Set<string> }): number[] }
-  }>,
-  importRanks: () => Promise<{ default: RankTable }>,
-): Promise<Loaded> {
-  const [{ default: encoder }, { default: ranks }] = await Promise.all([
-    importEncoder(),
-    importRanks(),
-  ])
-  return {
-    encode: (text) => encoder.encode(text, AS_PLAIN_TEXT),
-    bytesOf: (id) => {
-      const entry = ranks[id]
-      if (entry === undefined) return [] // special tokens are outside the table
-      return typeof entry === 'string' ? [...utf8.encode(entry)] : entry.slice()
-    },
-  }
+/** A loaded tokenizer, wherever it runs. */
+interface Loaded {
+  encode(text: string): Promise<{ ids: number[]; bytes: number[][] }>
+  /** A plain number in-thread, a promise from a worker. */
+  count(text: string): number | Promise<number>
+  bytes(ids: number[]): Promise<number[][]>
 }
 
-// --- LLaMA-3 (llama3-tokenizer-js): vocabById holds the GPT-2-style
-// byte->unicode-remapped string; invert that mapping to recover real bytes. ---
-
-async function llamaLoaded(): Promise<Loaded> {
-  const llama = (await import('llama3-tokenizer-js')).default
-  return {
-    // bos/eos are sentinels, not part of the text — exclude them.
-    encode: (text) => llama.encode(text, { bos: false, eos: false }),
-    bytesOf: (id) => {
-      const remapped = llama.vocabById[id]
-      if (remapped === undefined) return []
-      return [...remapped].map((ch) => UNICODE_TO_BYTE.get(ch) ?? 0)
-    },
-  }
-}
-
-// --- Hugging Face tokenizer.json family (@huggingface/tokenizers). The vocab is
-// a gzipped asset fetched on first use (never part of the entry bundle).
-// Building one of these tokenizers takes seconds of CPU, so in the browser it
-// is built and run in a Web Worker (hfWorker.ts) and the page stays
-// responsive; under vitest (no Worker) the same code runs in-thread. ---
+// Hugging Face tokenizer.json family: the vocab is a gzipped asset fetched on
+// first use (never part of the entry bundle).
 const VOCAB_URL: Record<HfEncoding, () => Promise<string>> = {
   gemma4: () => import('./data/vocab/gemma4.tokenizer.json.gz?url').then((m) => m.default),
   qwen35: () => import('./data/vocab/qwen35.tokenizer.json.gz?url').then((m) => m.default),
@@ -97,74 +61,95 @@ const VOCAB_CONFIG: Record<HfEncoding, () => Promise<{ default: object }>> = {
   deepseek4: () => import('./data/vocab/deepseek4.config.json'),
 }
 
-async function hfLoaded(id: HfEncoding): Promise<Loaded> {
-  const { default: config } = await VOCAB_CONFIG[id]()
-  if (import.meta.env.MODE === 'test' || typeof Worker === 'undefined') {
-    const [{ buildHfTokenizer }, json] = await Promise.all([
-      import('./hfCore'),
+const isHf = (name: EncodingName): name is HfEncoding => name in VOCAB_URL
+
+async function inThread(name: EncodingName): Promise<Loaded> {
+  let core: Core
+  if (isHf(name)) {
+    const { default: config } = await VOCAB_CONFIG[name]()
+    const json =
       import.meta.env.MODE === 'test'
-        ? import('./vocabNode').then((m) => m.readVocabJson(`${id}.tokenizer.json.gz`))
-        : fetchVocabJson(await VOCAB_URL[id]()),
-    ])
-    const core = await buildHfTokenizer(id, json, config)
-    return { encode: core.encode, bytesOf: core.bytesOf }
+        ? await import('./vocabNode').then((m) => m.readVocabJson(`${name}.tokenizer.json.gz`))
+        : await fetchVocabJson(await VOCAB_URL[name]())
+    core = await buildHfTokenizer(name, json, config)
+  } else {
+    core = await JS_CORES[name]()
   }
-  const url = new URL(await VOCAB_URL[id](), location.href).href
+  const bytes = (ids: number[]) => ids.map((i) => core.bytesOf(i))
+  return {
+    encode: async (text) => {
+      const ids = core.encode(text)
+      return { ids, bytes: bytes(ids) }
+    },
+    count: (text) => core.encode(text).length,
+    bytes: async (ids) => bytes(ids),
+  }
+}
+
+async function specFor(name: EncodingName): Promise<TokenizerSpec> {
+  if (!isHf(name)) return { id: name satisfies JsEncoding }
+  const { default: config } = await VOCAB_CONFIG[name]()
+  return { id: name, url: new URL(await VOCAB_URL[name](), location.href).href, config }
+}
+
+// A redeploy renames the worker script and the chunks it imports. Vite only
+// announces that for imports made on the page, so pass it on to chunkReload.
+const IMPORT_FAILED = /dynamically imported module|module script failed/i
+function announceStaleChunk() {
+  window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }))
+}
+
+async function inWorker(name: EncodingName): Promise<Loaded> {
+  const spec = await specFor(name)
   const worker = new Worker(new URL('./hfWorker.ts', import.meta.url), { type: 'module' })
   let next = 0
-  const pending = new Map<number, { resolve: (v: HfReply) => void; reject: (e: Error) => void }>()
-  const call = (msg: HfRequest) =>
-    new Promise<HfReply>((resolve, reject) => {
+  let ready = false
+  const pending = new Map<
+    number,
+    { resolve: (v: TokenizerReply) => void; reject: (e: Error) => void }
+  >()
+  const call = (msg: TokenizerRequest) =>
+    new Promise<TokenizerReply>((resolve, reject) => {
       const reqId = next++
       pending.set(reqId, { resolve, reject })
       worker.postMessage({ ...msg, reqId })
     })
-  const failAll = (e: Error) => {
+  // A dead worker never answers: drop it, so the next call starts a fresh one.
+  const discard = (e: Error) => {
+    worker.terminate()
+    cache.delete(name)
     for (const p of pending.values()) p.reject(e)
     pending.clear()
   }
-  worker.onmessage = (ev: MessageEvent<HfReply & { reqId: number; error?: string }>) => {
+  worker.onmessage = (ev: MessageEvent<TokenizerReply & { reqId: number }>) => {
     const p = pending.get(ev.data.reqId)
     if (!p) return
     pending.delete(ev.data.reqId)
     if (ev.data.error) p.reject(new Error(ev.data.error))
     else p.resolve(ev.data)
   }
-  worker.onerror = (ev) => failAll(new Error(`tokenizer worker ${id}: ${ev.message}`))
+  worker.onerror = (ev) => {
+    // A script that could not be fetched fires an error event with no message.
+    if (!ready && !ev.message) announceStaleChunk()
+    discard(new Error(`tokenizer worker ${name}: ${ev.message || 'could not start'}`))
+  }
   try {
-    await call({ type: 'load', id, url, config })
+    await call({ type: 'load', spec })
+    ready = true
   } catch (e) {
     worker.terminate() // the next ensure() starts a fresh worker
+    if (e instanceof Error && IMPORT_FAILED.test(e.message)) announceStaleChunk()
     throw e
   }
   return {
-    encodeWithBytes: async (text) => {
+    encode: async (text) => {
       const r = await call({ type: 'encode', text })
       return { ids: r.ids!, bytes: r.bytes! }
     },
+    count: async (text) => (await call({ type: 'count', text })).count!,
+    // Copied: a caller's array may be a Svelte $state proxy, which cannot be posted.
+    bytes: async (ids) => (await call({ type: 'bytes', ids: [...ids] })).bytes!,
   }
-}
-
-const loaders: Record<EncodingName, () => Promise<Loaded>> = {
-  gpt2: () =>
-    tiktokenLoaded(
-      () => import('gpt-tokenizer/encoding/r50k_base'),
-      () => import('gpt-tokenizer/bpeRanks/r50k_base'),
-    ),
-  cl100k: () =>
-    tiktokenLoaded(
-      () => import('gpt-tokenizer/encoding/cl100k_base'),
-      () => import('gpt-tokenizer/bpeRanks/cl100k_base'),
-    ),
-  o200k: () =>
-    tiktokenLoaded(
-      () => import('gpt-tokenizer/encoding/o200k_base'),
-      () => import('gpt-tokenizer/bpeRanks/o200k_base'),
-    ),
-  llama3: () => llamaLoaded(),
-  gemma4: () => hfLoaded('gemma4'),
-  qwen35: () => hfLoaded('qwen35'),
-  deepseek4: () => hfLoaded('deepseek4'),
 }
 
 const cache = new Map<EncodingName, Loaded>()
@@ -175,7 +160,7 @@ function ensure(name: EncodingName): Promise<Loaded> {
   if (cached) return Promise.resolve(cached)
   let pending = inflight.get(name)
   if (!pending) {
-    pending = loaders[name]().then((loaded) => {
+    pending = (typeof Worker === 'undefined' ? inThread(name) : inWorker(name)).then((loaded) => {
       cache.set(name, loaded)
       return loaded
     }).finally(() => {
@@ -214,19 +199,10 @@ export async function tokenize(
   encoding: EncodingName,
 ): Promise<Token[]> {
   const loaded = await ensure(encoding)
-  let ids: number[]
-  let bytesAt: (i: number) => number[]
-  if ('encodeWithBytes' in loaded) {
-    const r = await loaded.encodeWithBytes(text)
-    ids = r.ids
-    bytesAt = (i) => r.bytes[i]
-  } else {
-    ids = loaded.encode(text)
-    bytesAt = (i) => loaded.bytesOf(ids[i])
-  }
+  const { ids, bytes: all } = await loaded.encode(text)
   const decoder = new TextDecoder('utf-8', { fatal: true })
   return ids.map((id, i) => {
-    const bytes = bytesAt(i)
+    const bytes = all[i]
     let piece = ''
     try {
       piece = decoder.decode(Uint8Array.from(bytes))
@@ -242,7 +218,15 @@ export async function countTokens(
   text: string,
   encoding: EncodingName,
 ): Promise<number> {
-  const loaded = await ensure(encoding)
-  if ('encodeWithBytes' in loaded) return (await loaded.encodeWithBytes(text)).ids.length
-  return loaded.encode(text).length
+  return (await ensure(encoding)).count(text)
+}
+
+/**
+ * The text of each vocabulary entry in `ids`, as the tokenizer's own decode
+ * gives it: an entry that is not complete UTF-8 shows U+FFFD.
+ */
+export async function tokenTexts(ids: number[], encoding: EncodingName): Promise<string[]> {
+  const decoder = new TextDecoder()
+  const all = await (await ensure(encoding)).bytes(ids)
+  return all.map((bytes) => decoder.decode(Uint8Array.from(bytes)))
 }

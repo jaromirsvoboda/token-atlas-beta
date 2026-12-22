@@ -3,8 +3,11 @@
 
 Reads the committed, pinned vocab files (src/lib/data/vocab/<id>.tokenizer.json.gz,
 made by scripts/fetchVocabs.py), encodes every string in the sample list with the
-reference `tokenizers` library (no special tokens), and writes
+reference `tokenizers` library, and writes
 src/lib/data/vocab/reference-ids.json for src/lib/tokenize.newEncodings.test.ts.
+
+Special tokens are read as ordinary text, as on the page: a typed
+"<|endoftext|>" is not one token there.
 
 Run:  python3 scripts/genVocabFixture.py <samples.json>
 <samples.json> is a JSON array of strings. Needs `pip install tokenizers`.
@@ -27,6 +30,7 @@ def main(samples_path: str) -> None:
     for ident in IDS:
         raw = gzip.decompress((VOCAB / f'{ident}.tokenizer.json.gz').read_bytes())
         tok = Tokenizer.from_str(raw.decode('utf-8'))
+        tok.encode_special_tokens = True
         out[ident] = [tok.encode(s, add_special_tokens=False).ids for s in samples]
     (VOCAB / 'reference-ids.json').write_text(
         json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

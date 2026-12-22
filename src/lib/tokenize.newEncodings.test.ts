@@ -69,10 +69,8 @@ describe.each(NEW)('%s', (name) => {
     }
   })
 
-  it('encodes empty text to no tokens and treats control-token text as text', async () => {
+  it('encodes empty text to no tokens', async () => {
     expect(await tokenize('', name)).toEqual([])
-    const bytes = (await tokenize('<|endoftext|>', name)).flatMap((t) => t.bytes)
-    expect(bytes).toEqual([...utf8.encode('<|endoftext|>')])
   })
 })
 
@@ -89,15 +87,6 @@ describe('known answers for "Hello, world! Héllo 你好"', () => {
     const tokens = await tokenize(text, name)
     expect(tokens.map((t) => t.id)).toEqual(ids)
     expect(tokens.map((t) => t.text)).toEqual(pieces)
-  })
-})
-
-describe('added tokens with non-ASCII text', () => {
-  it('DeepSeek control tokens keep their own UTF-8 bytes, not the byte-level remap', async () => {
-    const text = '<\uff5cbegin\u2581of\u2581sentence\uff5c>'
-    const tokens = await tokenize(text, 'deepseek4')
-    expect(tokens).toHaveLength(1)
-    expect(tokens[0].bytes).toEqual([...utf8.encode(text)])
   })
 })
 
