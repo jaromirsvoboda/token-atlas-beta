@@ -30,6 +30,7 @@ export const MAX_PRICE_BYTES = 8_000_000
 export const LITELLM_ALIASES: Record<string, string> = {
   'gemini-4-carbon': 'gemini/gemini-4-carbon',
   'gemini-4-neon': 'gemini/gemini-4-neon',
+  'gemini-helium': 'gemini/gemini-helium',
   'gemini-4-hydrogen': 'gemini/gemini-4-hydrogen',
 }
 

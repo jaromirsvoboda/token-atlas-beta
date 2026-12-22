@@ -46,13 +46,14 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  // The 17-row lineup as published on 2026-12-22, standard tier, short prompts:
+  // The 19-row lineup as published on 2026-12-22, standard tier, short prompts:
   // [input, output, cache read, cache write].
   // Pinned so a transcription slip in pricing.ts cannot pass silently.
-  it('carries the published rates for all 17 rows', () => {
+  it('carries the published rates for all 19 rows', () => {
     const published: Record<string, [number, number, number?, number?]> = {
       'gpt-6.3-astra': [8, 40, 0.4, 10],
       'gpt-6.2-sol': [2, 10, 0.1, 2.5],
+      'gpt-6.1-terra': [1, 5, 0.05, 1.25],
       'gpt-6-luna': [0.1, 0.5, 0.01, 0.125],
       'gpt-5.5': [5, 30, 0.5],
       'gpt-5.4-mini': [0.75, 4.5, 0.075],
@@ -64,6 +65,7 @@ describe('MODEL_PRICES dataset', () => {
       'claude-sonnet-4-6': [3, 15, 0.3, 3.75],
       'gemini-4-carbon': [4, 20, 0.2],
       'gemini-4-neon': [3, 15, 0.15],
+      'gemini-helium': [1.5, 7.5, 0.075],
       'gemini-4-hydrogen': [1.5, 7.5, 0.075],
       'gemini-3.8-flash': [0.75, 3.75, 0.075],
       'gemini-3.5-flash-lite': [0.3, 2.5, 0.03],
@@ -271,6 +273,7 @@ describe('long-prompt rates', () => {
     ['claude-haiku-5-5', 100_000, [0.5, 2.5, 0.05, 0.625]],
     ['gpt-6.3-astra', 272_000, [16, 60, 0.8, 20]],
     ['gpt-6.2-sol', 272_000, [4, 15, 0.2, 5]],
+    ['gpt-6.1-terra', 272_000, [2, 7.5, 0.1, 2.5]],
     ['gpt-6-luna', 272_000, [0.2, 0.75, 0.02, 0.25]],
     ['gpt-5.5', 272_000, [10, 45, 1]],
   ]
@@ -289,7 +292,7 @@ describe('long-prompt rates', () => {
 
 describe('the dated Gemini 4 cache-write charge', () => {
   it('is absent the day before and 1.25x input from 2027-01-12', () => {
-    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']) {
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-4-hydrogen']) {
       expect(pricesOn('2027-01-11').find((m) => m.id === id)!.cacheWritePerM, id).toBeUndefined()
       const m = pricesOn('2027-01-12').find((m) => m.id === id)!
       expect(m.cacheWritePerM, id).toBeCloseTo(m.inputPerM * 1.25, 9)
@@ -302,9 +305,9 @@ describe('the dated Gemini 4 cache-write charge', () => {
 describe('per-model facts carried on the rows', () => {
   it('gives every row its own minimum cacheable prefix', () => {
     expect(Object.fromEntries(PRICE_SNAPSHOT.map((m) => [m.id, m.minCacheTokens]))).toEqual({
-      'gpt-6.3-astra': 1024, 'gpt-6.2-sol': 1024, 'gpt-6-luna': 1024, 'gpt-5.5': 1024, 'gpt-5.4-mini': 1024, 'gpt-4o': 1024,
+      'gpt-6.3-astra': 1024, 'gpt-6.2-sol': 1024, 'gpt-6.1-terra': 1024, 'gpt-6-luna': 1024, 'gpt-5.5': 1024, 'gpt-5.4-mini': 1024, 'gpt-4o': 1024,
       'claude-fable-5-2': 512, 'claude-opus-5-6': 512, 'claude-sonnet-5-6': 512, 'claude-haiku-5-5': 512, 'claude-sonnet-4-6': 1024,
-      'gemini-4-carbon': 4096, 'gemini-4-neon': 4096, 'gemini-4-hydrogen': 4096, 'gemini-3.8-flash': 4096, 'gemini-3.5-flash-lite': 4096,
+      'gemini-4-carbon': 4096, 'gemini-4-neon': 4096, 'gemini-helium': 4096, 'gemini-4-hydrogen': 4096, 'gemini-3.8-flash': 4096, 'gemini-3.5-flash-lite': 4096,
       'deepseek-flash': 0,
     })
   })
