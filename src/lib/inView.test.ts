@@ -58,3 +58,94 @@ describe('section visibility', () => {
     expect(reveal).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('printing', () => {
+  function article(html: string): HTMLElement {
+    const el = document.createElement('article')
+    el.innerHTML = html
+    document.body.append(el)
+    return el
+  }
+  afterEach(() => document.querySelector('article')?.remove())
+
+  it('reveals a section the reader never reached, once', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    article('<section id="comparison"></section>')
+    const reveal = vi.fn()
+    const stop = whenSectionNear('comparison', reveal)
+    expect(reveal).not.toHaveBeenCalled()
+    window.dispatchEvent(new Event('beforeprint'))
+    expect(reveal).toHaveBeenCalledTimes(1)
+    window.dispatchEvent(new Event('beforeprint'))
+    FakeObserver.last.enter()
+    expect(reveal).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it('does not reveal for printing after the widget is gone', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    article('<section id="comparison"></section>')
+    const reveal = vi.fn()
+    whenSectionNear('comparison', reveal)()
+    window.dispatchEvent(new Event('beforeprint'))
+    expect(reveal).not.toHaveBeenCalled()
+  })
+
+  it('marks figures still loading so print shows a note instead of "…"', () => {
+    const el = article(`<section>
+      <p class="lede">Prose may trail off…</p>
+      <div id="pending"><table><tr><td>…</td></tr></table></div>
+      <div id="counted"><span>… tokens</span></div>
+      <div id="busy"><p>Loading the map…</p></div>
+      <div id="ready"><span>12 tokens</span></div>
+      <details id="closed"><summary>More</summary><p>…</p></details>
+    </section>`)
+    const marked = () => [...el.querySelectorAll('.print-pending')].map((n) => n.id)
+    window.dispatchEvent(new Event('beforeprint'))
+    expect(marked()).toEqual(['pending', 'counted', 'busy'])
+    window.dispatchEvent(new Event('afterprint'))
+    expect(marked()).toEqual([])
+  })
+
+  it('does not take a typed or tokenised "…" for a placeholder', () => {
+    const el = article(`<section>
+      <div id="chips"><span class="token"><span>…</span></span></div>
+      <div id="field"><textarea>…</textarea></div>
+    </section>`)
+    window.dispatchEvent(new Event('beforeprint'))
+    expect(el.querySelectorAll('.print-pending')).toHaveLength(0)
+    window.dispatchEvent(new Event('afterprint'))
+  })
+
+  it('marks the box around a canvas nothing has been drawn on, until it is', async () => {
+    const el = article(`<section><div><p>Intro</p><div class="plot"><div><canvas></canvas></div></div></div></section>`)
+    const canvas = el.querySelector('canvas')!
+    const pixels = new Uint8ClampedArray(16)
+    canvas.getContext = (() => ({ getImageData: () => ({ data: pixels }) })) as never
+    window.dispatchEvent(new Event('beforeprint'))
+    const marked = () => [...el.querySelectorAll('.print-pending')].map((n) => n.className)
+    expect(marked()).toEqual(['plot print-pending'])
+    pixels[3] = 255
+    el.querySelector('p')!.textContent = 'Drawn'
+    await waitFor(() => expect(marked()).toEqual([]))
+    window.dispatchEvent(new Event('afterprint'))
+  })
+})
+
+describe('printing, late placeholders', () => {
+  afterEach(() => document.querySelector('article')?.remove())
+
+  it('marks a figure whose placeholder appears after beforeprint', async () => {
+    const el = document.createElement('article')
+    el.innerHTML = '<section><div id="late"></div></section>'
+    document.body.append(el)
+    const late = el.querySelector('#late')!
+    window.dispatchEvent(new Event('beforeprint'))
+    late.innerHTML = '<p>Loading the tokenizer…</p>'
+    await waitFor(() => expect(late.classList.contains('print-pending')).toBe(true))
+    window.dispatchEvent(new Event('afterprint'))
+    late.innerHTML = '<p>…</p>'
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(late.classList.contains('print-pending')).toBe(false)
+  })
+})

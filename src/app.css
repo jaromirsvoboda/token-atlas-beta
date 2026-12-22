@@ -15,6 +15,7 @@
   --rust: #9e391a; /* sea-monster red — warnings, anomalies */
   --rust-soft: #c46a48; /* dilute rust for accents / fills */
   --line: #b7a888; /* hairline / border ink */
+  --control-line: #7d7052; /* field borders: 3:1 on both papers */
 
   /* Photographs and colour images (plates, specimen vignettes, the compass):
    * untouched on parchment, dimmed in dark mode. Never inverted; only line
@@ -65,6 +66,7 @@
     --rust: #e08359; /* text contrast on raised dark panels */
     --rust-soft: #e08a5f;
     --line: #6a5f49; /* visible hairline on dark */
+    --control-line: #8a7c5f;
     --photo-filter: brightness(0.82) sepia(0.15);
 
     background-image:
@@ -91,6 +93,13 @@ select {
   border-radius: 4px;
   font: inherit;
   padding: 0.3rem 0.45rem;
+}
+
+/* A field's border is how the reader finds it, so it is darker than the
+ * decorative hairlines. The doubled :root outranks the components' own
+ * `border: 1px solid var(--line)`, including `.controls input[type='number']`. */
+:root:root :is(textarea, select, input:not([type='checkbox']):not([type='range'])) {
+  border-color: var(--control-line);
 }
 
 input[type='checkbox'],
@@ -274,7 +283,7 @@ section + section::before {
   opacity: 0.55;
 }
 
-section > h2 {
+.section-head h2 {
   font-family: var(--display);
   font-weight: 600;
   font-size: 1.7rem;
@@ -282,6 +291,14 @@ section > h2 {
   margin-bottom: 0.6rem;
   /* Lining numerals for headings — section numbers read cleaner than old-style. */
   font-feature-settings: 'lnum' 1;
+}
+
+/* Phones: a size at which "1 · The strawberry" stays on one line beside its
+ * link control. */
+@media (max-width: 480px) {
+  .section-head h2 {
+    font-size: 1.55rem;
+  }
 }
 
 /* One sub-heading voice for every section: Garamond bold. Cinzel small caps
@@ -296,11 +313,40 @@ section h3 {
   font-variant: normal;
 }
 
+/* A widget's heading opens a chapter inside the section: more air, and the
+ * atlas's short rule with a diamond. The small column labels and the card
+ * titles (specimen, timeline) are not chapters. */
+section h3:not(.group-label, .card h3, .detail h3) {
+  margin-top: 3.5rem;
+  font-size: 1.4rem;
+}
+section h3:not(.group-label, .card h3, .detail h3)::before {
+  content: '◇';
+  content: '◇' / '';
+  display: block;
+  width: 9rem;
+  margin: 0 auto 1.4rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink-soft);
+  background:
+    linear-gradient(var(--line), var(--line)) left center / 3.6rem 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right center / 3.6rem 1px no-repeat;
+}
+
 /* The lede paragraph: directly following the h2. Gets a drop cap so the
  * reader feels they have entered a new chapter, not a new <div>. */
 .lede {
   font-size: 1.12rem;
   color: var(--ink);
+}
+
+/* flow-root keeps the drop cap inside a short lede, so the next block does
+ * not indent around it. */
+section > .lede {
+  display: flow-root;
 }
 
 section > .lede::first-letter {
@@ -360,4 +406,65 @@ a {
   color: var(--ink-soft);
   margin: 0 0 0.6rem;
   text-align: center;
+}
+
+/* ─── Print ────────────────────────────────────────────────────────────────── */
+
+/* Saved or printed, the page is the light atlas on white paper whatever the
+ * screen theme, without the controls that only work on a screen. A figure
+ * that had not loaded yet says so (inView.ts marks it) and never prints
+ * a bare "…". */
+@media print {
+  :root {
+    --parchment: #fff;
+    --parchment-light: #fff;
+    --parchment-dark: #e6d6b4;
+    --ink: #2d2a24;
+    --ink-soft: #524b3e;
+    --ink-faded: #524b3e;
+    --rust: #8f3216;
+    --line: #8d7f62;
+    --control-line: #7d7052;
+    --photo-filter: none;
+    color-scheme: light;
+    font-size: 14px;
+    background-image: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .atlas {
+    padding-block: 0;
+  }
+  input[type='range'],
+  button.section-link,
+  .link-toast,
+  button[data-testid^='preset-'],
+  button[data-testid='bpe-playpause'],
+  button[data-param],
+  button.retry {
+    display: none !important;
+  }
+  h2,
+  h3,
+  h4,
+  summary {
+    break-after: avoid;
+  }
+  figure,
+  table,
+  svg,
+  img,
+  .cartouche {
+    break-inside: avoid;
+  }
+  .print-pending > * {
+    display: none !important;
+  }
+  .print-pending::after {
+    content: 'Interactive figure: see the web page.';
+    display: block;
+    margin: 1rem 0;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
 }

@@ -39,6 +39,24 @@
 
   onMount(scrollToSharedSection)
 
+  // A "copy link" control beside each section heading. The link is the page plus the
+  // section id: no query, so nothing the reader typed travels with it. Where
+  // the clipboard is refused, the same link goes in the address bar instead.
+  let linked = $state<{ id: string; message: string } | null>(null)
+  let linkTimer: ReturnType<typeof setTimeout> | undefined
+  async function copySectionLink(id: string) {
+    let message = 'link copied'
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${id}`)
+    } catch {
+      history.replaceState(history.state, '', `${location.pathname}#${id}`)
+      message = 'link is in the address bar'
+    }
+    linked = { id, message }
+    clearTimeout(linkTimer)
+    linkTimer = setTimeout(() => (linked = null), 4000)
+  }
+
   // The §3 side expedition ships ~140 kB of trained-tokenizer tables, so its
   // chunk is fetched the first time the reader opens the disclosure, not with
   // the entry script.
@@ -62,6 +80,31 @@
   }
 </script>
 
+<!-- The slot has no width, so it stays on the heading's last line, as long as
+     no space separates it from the </h2>. -->
+{#snippet sectionLink(id: string, n: number)}
+  <span class="section-link-slot">
+    <button
+      type="button"
+      class="section-link"
+      data-testid={`copy-link-${id}`}
+      aria-label={`Copy link to section ${n}`}
+      title="Copy link"
+      onclick={() => copySectionLink(id)}
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+        <path
+          d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </span>
+{/snippet}
+
 <AtlasNav />
 
 <main class="atlas">
@@ -81,57 +124,66 @@
     </p>
   </header>
 
+  <p class="link-toast" class:shown={linked} role="status" data-testid="copy-link-status">{linked?.message ?? ''}</p>
+
   <article>
     <section id="strawberry" data-testid="section-strawberry">
-      <h2>1 · The strawberry</h2>
+      <div class="section-head">
+        <h2>1 · The strawberry</h2>{@render sectionLink('strawberry', 1)}
+      </div>
       <p class="lede">
-        API bills and context limits are counted in tokens, a unit most
-        developers never see. Before a model reads your text, a tokenizer
-        cuts it into tokens (whole words, pieces of words, single characters)
-        and hands the model a number for each. The question in the box below
-        reaches GPT-4 as ten such numbers, and one of them helps explain why
-        models used to miscount the R’s in strawberry.
+        API bills are counted in tokens. So is the context window, the limit
+        on how much text a model can handle at once, your prompt and its reply
+        together. Most developers never see a token. Before a model reads your
+        text, a tokenizer cuts it into tokens (whole words, pieces of words,
+        single characters) and hands the model a number for each. The question
+        in the box below reaches GPT-4 as ten such numbers, and one of them
+        helps explain why models used to miscount the R’s in strawberry.
       </p>
       <StrawberryHook />
       <SpellItOut />
       <p data-testid="bridge">
-        The strawberry is a curiosity; the count is what you pay for. How many
-        tokens a text becomes depends on the tokenizer and on the language. The same sentence can need several times as many tokens in
-        one language as in another, and each extra token uses up context
-        window and adds to the bill. <SectionRef n={2} /> to
-        <SectionRef n={7} /> explain where those
-        differences come from. If you came only for the bill,
-        <SectionRef n={8} /> has the prices and
-        <SectionRef n={10} /> the rules.
+        How many tokens a text becomes depends on the tokenizer and on the
+        language: the same sentence can need several times as many in one
+        language as in another. If you came only for the bill,
+        <SectionRef n={8} /> has the prices and <SectionRef n={10} /> the
+        rules.
       </p>
     </section>
 
     <section id="what-is-a-token" data-testid="section-what">
-      <h2>2 · What is a token?</h2>
+      <div class="section-head">
+        <h2>2 · What is a token?</h2>{@render sectionLink('what-is-a-token', 2)}
+      </div>
       <p class="lede">
         Each token is one entry in a tokenizer’s vocabulary, and an entry can
-        be smaller than a character. Any text has three sizes: its characters,
-        the UTF-8 bytes a computer stores it as, and its tokens. You are billed
-        for the tokens.
+        be smaller than a character. The entry’s ID is a row number. The model
+        looks up that row in a table of learned numbers. The row it finds is
+        the token’s embedding, and the model works with those numbers, never
+        with the letters. Any text has three sizes: its characters, the UTF-8
+        bytes a computer stores it as, and its tokens.
       </p>
       <WhatIsAToken />
     </section>
 
     <section id="bpe" data-testid="section-bpe">
-      <h2>3 · Where tokens come from</h2>
+      <div class="section-head">
+        <h2>3 · Where tokens come from</h2>{@render sectionLink('bpe', 3)}
+      </div>
       <p class="lede">
         Nobody writes a vocabulary by hand. Byte-pair encoding (BPE), the
         method behind the GPT and Llama 3 tokenizers on this page, learns one
-        from text. It starts from the smallest pieces of the text (single
-        characters in the demonstration below, bytes in the real tokenizers)
-        and keeps fusing the most frequent adjacent pair into a new token. Below, it does that to the
-        first eight lines of Shakespeare’s Sonnet 18, one merge at a time.
+        from text. It starts from the smallest pieces of the text and keeps
+        fusing the most frequent adjacent pair into a new token. The
+        demonstration below runs it on the first eight lines of Shakespeare’s
+        Sonnet 18, one merge at a time, starting from single characters where
+        GPT’s and Llama 3’s tokenizers start from bytes.
       </p>
       <Plate
         mode="hero"
         src={asset('imagery/amman-buchdrucker.webp')}
-        alt="Sixteenth-century woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick."
-        caption="A compositor sets words from single pieces of metal type. Printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead."
+        alt="Woodcut of a sixteenth-century print shop. In front, two pressmen work the press, one handling a sheet and one inking the type; behind them, compositors set type at their cases."
+        caption="A compositor (at the back) sets words from single pieces of metal type. Printers also cast some letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead."
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}
@@ -152,22 +204,24 @@
     </section>
 
     <section id="comparison" data-testid="section-comparison">
-      <h2>4 · The same text, seven mapmakers</h2>
+      <div class="section-head">
+        <h2>4 · The same text, seven mapmakers</h2>{@render sectionLink('comparison', 4)}
+      </div>
       <p class="lede">
-        The first group holds the tokenizers of models in use today: OpenAI’s
-        (GPT-4o and GPT-5), Google’s Gemma 4, Alibaba’s Qwen and DeepSeek’s; the
-        second, earlier generations. On
-        the default three-language text, today’s four land within two tokens of
-        each other, and GPT-2, the oldest, needs more than twice as many. The
-        presets show where today’s four part ways: emoji sequences and IDs full
-        of digits.
+        Today’s four tokenizers (GPT-4o and GPT-5, Gemma 4, Qwen, DeepSeek)
+        land within two tokens of each other on the default three-language
+        text; the three older ones need more. Claude is missing because
+        Anthropic does not publish its tokenizer. The presets show where
+        today’s four part ways: emoji sequences and IDs full of digits.
       </p>
       <TokenizerComparison />
       <NumberTokens />
     </section>
 
     <section id="internals" data-testid="section-internals">
-      <h2>5 · Why the counts differ</h2>
+      <div class="section-head">
+        <h2>5 · Why the counts differ</h2>{@render sectionLink('internals', 5)}
+      </div>
       <p class="lede">
         The counts in <SectionRef n={4} /> differ even between two tokenizers from the same lab,
         GPT-4’s and GPT-4o’s. The two share an algorithm and differ mostly in
@@ -184,14 +238,15 @@
     </section>
 
     <section id="anomalous" data-testid="section-anomalous">
-      <h2>6 · Terra incognita: glitch tokens</h2>
+      <div class="section-head">
+        <h2>6 · Terra incognita: glitch tokens</h2>{@render sectionLink('anomalous', 6)}
+      </div>
       <p class="lede">
         Until a February 2023 patch, ChatGPT asked to repeat “TheNitromeFan”
         answered “182”. Strings like this one are glitch tokens: entries in a
-        model’s own vocabulary that the model mishandles. We tested a published
-        observation, that many glitch tokens sit near the center of a model’s
-        embedding space; the map below shows how well it held
-        up.
+        model’s own vocabulary that the model mishandles. Rumbelow and Watkins
+        found many of them near the center of a model’s embedding space. In
+        GPT-2 small, only two of our seven are there.
       </p>
       <Plate
         mode="hero"
@@ -207,7 +262,9 @@
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
-      <h2>7 · The multilingual tax</h2>
+      <div class="section-head">
+        <h2>7 · The multilingual tax</h2>{@render sectionLink('multilingual', 7)}
+      </div>
       <p class="lede">
         The same passage needs more tokens in some languages than in others. On
         GPT-4o’s tokenizer, all 39 translations of the passage below need more
@@ -228,29 +285,30 @@
     </section>
 
     <section id="cost" data-testid="section-cost">
-      <h2>8 · What it costs you</h2>
+      <div class="section-head">
+        <h2>8 · What it costs you</h2>{@render sectionLink('cost', 8)}
+      </div>
       <p class="lede">
-        Amharic, the most expensive language in <SectionRef n={7} /> for GPT-4o, needs 6.2
-        times as many tokens as English. Between models, the price of a token
-        varies far more. The chart below sets the current models from OpenAI,
-        Anthropic and Google beside a few older ones: the most expensive model
-        charges {PRICE_SPREAD} times as much per input token as the cheapest.
-        The table under the chart opens on a short message and a 200-token
-        reply, sent 1,000 times, and prices them on each of those models.
+        Amharic, the costliest language in <SectionRef n={7} /> for GPT-4o,
+        takes 6.2 times as many tokens as English. Your choice of model moves
+        the bill much further: the priciest input token below costs
+        {PRICE_SPREAD} times as much as the cheapest.
       </p>
       <PriceSpread />
       <CostCalculator />
       <RequestLedger />
-      <ImageTokens />
-      <FormatCost />
       <CachingSimulator />
       <ChatMeter />
       <ContextRot />
+      <FormatCost />
+      <ImageTokens />
       <CostReference />
     </section>
 
     <section id="frontier" data-testid="section-frontier">
-      <h2>9 · Is tokenization on its way out?</h2>
+      <div class="section-head">
+        <h2>9 · Is tokenization on its way out?</h2>{@render sectionLink('frontier', 9)}
+      </div>
       <p class="lede">
         Not for the models you pay for. Every model priced in <SectionRef n={8} /> still reads
         its input as tokens and bills by them. Research models have read raw
@@ -264,9 +322,11 @@
     </section>
 
     <section id="field-guide" data-testid="section-field-guide">
-      <h2>10 · The field guide</h2>
+      <div class="section-head">
+        <h2>10 · The field guide</h2>{@render sectionLink('field-guide', 10)}
+      </div>
       <p class="lede">
-        Nine rules for the token bill, each with the section that backs it.
+        The rules for the token bill, each with the section that backs it.
       </p>
       <FieldGuide />
     </section>
@@ -277,6 +337,71 @@
 <Credits />
 
 <style>
+  /* The link control follows the heading's last word. The padding is its
+     room, so it never drops to a line of its own. */
+  .section-head {
+    margin: 1.42rem 0 0.6rem;
+    padding-right: 2rem;
+  }
+  .section-head h2 {
+    display: inline;
+    margin: 0;
+  }
+  /* Phones: the control may overhang into the page's side margin, so it
+     costs the heading little width. */
+  @media (max-width: 480px) {
+    .section-head {
+      padding-right: 0.5rem;
+    }
+  }
+  .section-link-slot {
+    display: inline-block;
+    position: relative;
+    width: 0;
+    white-space: nowrap;
+    vertical-align: 0.15em;
+  }
+  .section-link {
+    margin-left: 0.25rem;
+    padding: 0.25rem 0.3rem;
+    min-height: 0;
+    background: none;
+    border: 0;
+    line-height: 1;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .section-link svg {
+    display: block;
+    opacity: 0.75;
+  }
+  .section-link:hover {
+    color: var(--rust);
+  }
+  /* The confirmation floats over the page, so nothing moves when it appears.
+     The element stays in the tree for screen readers. */
+  .link-toast {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    margin: 0;
+    white-space: nowrap;
+    font-family: var(--hand, serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .link-toast.shown {
+    padding: 0.3rem 0.8rem;
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    opacity: 1;
+  }
+
   /* §5 side-expedition disclosure: deep-dive content stays on the path but
      off the default read. */
   .expedition {

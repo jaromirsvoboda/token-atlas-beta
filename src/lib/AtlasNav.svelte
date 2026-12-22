@@ -280,4 +280,12 @@
       min-width: 1rem;
     }
   }
+
+  /* Fixed controls would repeat on every printed page. */
+  @media print {
+    .skip,
+    .atlas-nav {
+      display: none;
+    }
+  }
 </style>
