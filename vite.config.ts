@@ -6,7 +6,7 @@ import { svelteTesting } from '@testing-library/svelte/vite'
 // https://vite.dev/config/
 const base = (process.env.VITE_BASE ?? '/').replace(/\/?$/, '/')
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base,
   plugins: [
     svelte(),
@@ -27,6 +27,14 @@ export default defineConfig({
     // the warning ceiling so these expected big data chunks don't trip the
     // alarm.
     chunkSizeWarningLimit: 3300,
+    // The password-gated revision log is a second page built on its own
+    // (`vite build --mode revisions`), so that it cannot move code out of the
+    // essay's bundle into shared chunks. It adds to dist, never empties it.
+    ...(mode === 'revisions' && {
+      emptyOutDir: false,
+      copyPublicDir: false,
+      rollupOptions: { input: 'revisions/index.html' },
+    }),
   },
   test: {
     environment: 'jsdom',
@@ -37,4 +45,4 @@ export default defineConfig({
     // host or a small CI runner that alone can pass the 5 s default.
     testTimeout: 20_000,
   },
-})
+}))

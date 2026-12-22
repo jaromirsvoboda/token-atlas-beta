@@ -149,3 +149,6 @@ vite.config.ts.timestamp-*
 # Precompute output kept in the repo but out of the deploy (the "out" rule above
 # is for Next.js and would hide it)
 !precompute/out/
+
+# The revision log in plain text; only its sealed form is committed
+/revisions/log.json

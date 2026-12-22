@@ -15,7 +15,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --mode revisions",
+    "build:site": "npm run build && node --experimental-strip-types scripts/buildVersions.ts",
+    "revisions:seal": "node --experimental-strip-types scripts/revisions.ts seal",
+    "revisions:unseal": "node --experimental-strip-types scripts/revisions.ts unseal",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",

@@ -7,6 +7,7 @@
   // audit trail for the licensing claim.
   import { IMAGE_CREDITS } from './data/credits'
   import { GLITCH_SOURCE, GLITCH_SOURCE_URL } from './data/glitchTokens'
+  import { asset } from './asset'
 </script>
 
 <footer class="credits" data-testid="credits">
@@ -69,6 +70,7 @@
       {/each}
     </ol>
   </details>
+  <p class="revisions"><a href={asset('revisions/')} target="_top">Revisions</a></p>
 </footer>
 
 <style>
@@ -157,6 +159,15 @@
     line-height: 1.5;
     color: var(--ink-soft);
     font-style: italic;
+  }
+  .revisions {
+    text-align: right;
+    font-size: 0.82rem;
+  }
+  .revisions a {
+    display: inline-block;
+    padding: 0.4rem 0;
+    color: var(--ink-soft);
   }
   .muted {
     color: var(--ink-soft);
