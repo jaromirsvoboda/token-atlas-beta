@@ -156,3 +156,6 @@ vite.config.ts.timestamp-*
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Working handoffs stay on this machine
+/docs/handoffs/
