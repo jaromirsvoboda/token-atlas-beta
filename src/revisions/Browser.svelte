@@ -119,15 +119,16 @@
     if (next === from) return
     // Flipping keeps the reader's place, measured from the change.
     const isSide = (m: Mode): m is Side => m === 'before' || m === 'after'
-    const offset = isSide(from) && isSide(next) ? frames[from]?.offset() : null
+    const measured = isSide(from) ? from : isSide(next) ? next : null
+    const offset = measured ? frames[measured]?.offset() : null
     const inFrame = document.activeElement?.tagName === 'IFRAME'
     mode = next
     announce()
     await tick()
-    if (isSide(next)) {
-      if (offset != null && Math.abs(offset) > 4) frames[next]?.setOffset(offset)
-      if (inFrame) focusStage()
-    }
+    // Into or out of side by side the frames change width.
+    if (from === 'side' || next === 'side') for (const s of ['before', 'after'] as const) frames[s]?.realign(offset ?? null)
+    else if (offset != null && Math.abs(offset) > 4) frames[next as Side]?.setOffset(offset)
+    if (isSide(next) && inFrame) focusStage()
   }
 
   const flip = () => {

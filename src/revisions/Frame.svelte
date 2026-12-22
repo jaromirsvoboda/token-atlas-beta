@@ -24,6 +24,15 @@
   export const view = () => loaded
   export const offset = () => alignment?.offset() ?? null
   export const setOffset = (delta: number) => alignment?.setOffset(delta)
+  /** Find the change again, `offset` from it: a frame that changes width
+   *  reflows, often after its alignment has stopped watching. */
+  export function realign(offset: number | null) {
+    const goal = target
+    if (!loaded || !goal) return
+    alignment?.stop()
+    alignment = alignFrame(loaded, goal.section, goal.locator, (how) => onStatus?.(goal.key, how))
+    if (offset != null && Math.abs(offset) > 4) alignment.setOffset(offset)
+  }
 
   function onload() {
     const win = frame?.contentWindow
