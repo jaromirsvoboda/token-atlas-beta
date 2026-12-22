@@ -32,8 +32,7 @@
   let active = $state<Token | null>(null)
   const pin = sharedPin()
 
-  // Two rows: the tokenizers behind models in use today, then earlier
-  // generations. o200k is GPT-4o's tokenizer, which GPT-5 still uses. Gemma 4
+  // Two rows: the newer tokenizers, then earlier generations. o200k is GPT-4o's tokenizer, which GPT-5 still uses. Gemma 4
   // uses "the same tokenizer as Gemini Team (2025)" (Gemma 4 report), and
   // Google's SDK counts Gemini 3.1 and 3.5 tokens with it; no current Gemini
   // model is documented as using it, so the column is named for Gemma.
@@ -49,7 +48,7 @@
   ]
   const ORDER = COLUMNS.map((c) => c.id) // o200k first
   const GROUPS: { id: Group; label: string }[] = [
-    { id: 'today', label: 'In use today' },
+    { id: 'today', label: 'Newer' },
     { id: 'earlier', label: 'Earlier generations' },
   ]
 
@@ -342,9 +341,10 @@
     line-height: 1.75;
   }
   /* A pasted page must not stretch §4: every column scrolls in its own box.
-     The cap clears the longest default column (GPT-2, 52 tokens). */
+     The cap clears the longest default column (GPT-2, 52 tokens), whose
+     chips wrap to about 24 rem where the columns are narrowest. */
   .column :global([data-testid='chips-box']) {
-    max-height: 22rem;
+    max-height: 26rem;
     overflow-y: auto;
     padding: 2px;
   }

@@ -100,7 +100,9 @@
     stand for different amounts: <code>123</code> is worth 123 on its own but
     1,230,000 at the front of 1234567. Gemma 4 and Qwen give every digit its
     own token, so long numbers cost more, but no cut depends on how many digits
-    follow.
+    follow. GPT-2 sets no limit on the length of a digit run; its merges joined
+    whatever runs were common in its training text, so it cuts the same number
+    <code>123|45|67</code>.
   </p>
 
   <div class="controls">
@@ -139,7 +141,7 @@
     The grouping matters for arithmetic. Grouped from the left, the pieces of
     two numbers in a sum need not line up by place value. When commas forced
     right-to-left grouping, GPT-3.5 and GPT-4 did much better at arithmetic
-    (<a href="https://arxiv.org/abs/2402.14903">arXiv:2402.14903</a>).
+    (<a href="https://arxiv.org/abs/2402.14903">Singh &amp; Strouse 2024</a>).
   </p>
   <Announce text={spoken} />
   </details>

@@ -100,7 +100,7 @@
     {#if near}<TokenizedText {text} encoding="o200k" label="Your text, GPT-4o" />{/if}
   </div>
 
-  <p class="byte-floor muted" data-testid="byte-floor">
+  <p class="byte-floor" data-testid="byte-floor">
     Computers store text as bytes. UTF-8, the usual encoding, writes each
     character as one to four bytes, and a byte can take only
     <strong>256 values</strong>. The seven tokenizers compared in <SectionRef n={4} /> give each
@@ -112,15 +112,16 @@
     character, became a single “unknown” token, so the model never saw what had
     been there.
   </p>
-  <p class="byte-floor muted" data-testid="byte-fragments">
+  <p class="byte-floor" data-testid="byte-fragments">
     Which strings get a token of their own is settled when the tokenizer is
     built, before the model ever trains. A string earns its slot by turning
     up often enough in the tokenizer’s training text. A character that never
     earned one is stored as UTF-8 byte fragments, drawn as hatched
     <span class="chip">◌</span> chips. In the default text, 🍓 becomes two
     such fragments and 𠜎 (a rare Chinese character meaning “to castrate
-    a fowl”) becomes four, though both characters are 4 bytes long. A
-    common emoji such as 🙏 got a single token.
+    a fowl”) becomes four, though both characters are 4 bytes long.
+    GPT-4o’s tokenizer gives a common emoji such as 🙏 a token of its own,
+    though with a space in front it takes two (<SectionRef n={4} />).
   </p>
 
 </div>
@@ -172,8 +173,6 @@
     min-height: 3.9rem;
   }
   .byte-floor {
-    font-size: 0.9rem;
-    line-height: 1.55;
     margin-top: 1rem;
   }
   .chip {

@@ -26,7 +26,7 @@
 <div class="rgx">
   <p>
     Every GPT tokenizer since GPT-2 starts with such a regex. GPT-4o’s differs
-    from GPT-4’s on letters: it starts a new chunk at a capital that follows a
+    from GPT-4’s mostly on letters: it starts a new chunk at a capital that follows a
     lowercase letter (CamelCase becomes Camel and Case), and it keeps
     <code>don't</code> in one chunk. Edit the text to see where GPT-2, GPT-4
     and GPT-4o put their boundaries.

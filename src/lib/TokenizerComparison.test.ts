@@ -44,6 +44,14 @@ describe('TokenizerComparison (§4)', () => {
     }
 }, 30000)
 
+  it('heads the two rows of tokenizers Newer and Earlier generations', () => {
+    const { container } = render(TokenizerComparison)
+    const text = container.textContent ?? ''
+    expect(text).toContain('Newer')
+    expect(text).toContain('Earlier generations')
+    expect(text).not.toContain('In use today')
+  })
+
   it('renders a column for each of the seven tokenizers', () => {
     const { getByTestId } = render(TokenizerComparison)
     for (const id of IDS) expect(getByTestId(`col-${id}`)).toBeInTheDocument()

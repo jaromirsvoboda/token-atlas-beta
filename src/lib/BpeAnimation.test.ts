@@ -128,6 +128,45 @@ describe('BpeAnimation (§3)', () => {
     }
   })
 
+  // Pass 13 regrade (R56): a row may break before a word, never inside one.
+  it('keeps each word of the sonnet in one unbreakable group', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    for (const step of [0, 27, 54]) {
+      await fireEvent.input(getByTestId('bpe-scrubber'), { target: { value: String(step) } })
+      const groups = [...getByTestId('bpe-sonnet').children].filter((c) => c.tagName === 'SPAN')
+      groups.forEach((g, i) => {
+        const prev = groups[i - 1]?.textContent ?? '⏎'
+        expect(g.textContent!.startsWith('␣') || prev.endsWith('⏎'), `step ${step}: ${g.textContent}`).toBe(true)
+        if (g.querySelectorAll('.tok').length > 1) expect(g.classList.contains('keep')).toBe(true)
+      })
+    }
+  })
+
+  // Pass 13 regrade (R55, R63, R7). The thumb geometry itself needs a browser.
+  it('gives the slider its own row and words the prompt and the explanation plainly', () => {
+    const { getByTestId } = render(BpeAnimation)
+    const range = getByTestId('bpe-scrubber')
+    expect(range.parentElement!.contains(getByTestId('bpe-playpause'))).toBe(false)
+    expect(getByTestId('bpe-merge').textContent?.trim()).toBe(
+      'Drag the slider or press Play to merge the most frequent pair.',
+    )
+    expect(getByTestId('bpe-try-explain').textContent?.replace(/\s+/g, ' ')).toContain(
+      'The sonnet says “summer’s” twice, often enough for the toy to build ␣summer, so summer in the box ends up as a single token. Strawberry, which the sonnet never uses, is still in ten pieces.',
+    )
+  })
+
+  // Pass 13 regrade (R56): the try box breaks between words too, but input too
+  // long for a row stays free to wrap.
+  it('keeps short words of new text together and lets a long one wrap', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const kept = () =>
+      [...getByTestId('bpe-try-output').querySelectorAll('.keep')].map((g) => g.textContent)
+    expect(kept()).toEqual(['␣summer', '␣strawberry'])
+    await fireEvent.input(getByTestId('bpe-try-input'), { target: { value: `a ${'x'.repeat(60)}` } })
+    await waitFor(() => expect(kept()).toEqual([]))
+    expect(getByTestId('bpe-try-output').querySelectorAll('.tok').length).toBe(62)
+  })
+
   // Pass 13 (F29): the merges applied to text the toy did not train on.
   it('tokenizes new text with the merges learned so far', async () => {
     const { getByTestId } = render(BpeAnimation)

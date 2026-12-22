@@ -55,7 +55,7 @@ describe('RegexPlayground', () => {
   it('says where GPT-4o’s regex differs from GPT-4’s, without restating the digit cap', () => {
     const { container } = render(RegexPlayground)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).toContain('GPT-4o’s differs from GPT-4’s on letters: it starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case)')
+    expect(text).toContain('GPT-4o’s differs from GPT-4’s mostly on letters: it starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case)')
     expect(text).toContain("keeps don't in one chunk")
     expect(text).not.toMatch(/at most three|digit runs at three/)
   })

@@ -43,7 +43,7 @@ describe('VocabTradeoff', () => {
     const { getByTestId, container } = render(VocabTradeoff)
     const line = getByTestId('vocab-payoff')
     expect((line.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
-      'A bigger vocabulary means fewer tokens but a bigger model, because the model stores a row of numbers for every token. o200k’s vocabulary would be 64% of GPT-2 small and 1.6% of Llama 3.1 405B, so large models can afford it.',
+      'A bigger vocabulary means fewer tokens but a bigger model, because the model stores a row of numbers for every token. Give GPT-2 small o200k’s vocabulary, and those rows would be 64% of all the numbers in the resulting model; in Llama 3.1 405B they would be only 1.6%, so a large model can afford them.',
     )
     const box = getByTestId('vocab-expedition') as HTMLDetailsElement
     expect(box.open).toBe(false)

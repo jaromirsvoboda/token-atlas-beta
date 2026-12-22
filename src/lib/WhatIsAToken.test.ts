@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import WhatIsAToken from './WhatIsAToken.svelte'
 import { MODEL_PRICES } from './data/pricing'
 import { liveOverlay } from './data/livePrices.svelte'
+import { countTokens } from './tokenize'
 
 const n = (el: HTMLElement) => Number(el.textContent)
 
@@ -28,6 +29,22 @@ describe('WhatIsAToken (§2)', () => {
   it('explains the 256-byte floor', () => {
     const { getByTestId } = render(WhatIsAToken)
     expect(getByTestId('byte-floor').textContent).toMatch(/256/)
+  })
+
+  // Pass 13 regrade (R3, R1): the byte paragraphs are body prose, and the
+  // emoji claim agrees with the §4 columns, where ␣🙏 is two tokens.
+  it('sets the byte paragraphs as body prose and qualifies the emoji claim', async () => {
+    const { getByTestId } = render(WhatIsAToken)
+    for (const id of ['byte-floor', 'byte-fragments'])
+      expect(getByTestId(id).classList.contains('muted'), id).toBe(false)
+    const text = (getByTestId('byte-fragments').textContent ?? '').replace(/\s+/g, ' ')
+    expect(text).toContain(
+      'GPT-4o’s tokenizer gives a common emoji such as 🙏 a token of its own, though with a space in front it takes two (§4).',
+    )
+    expect(await countTokens(' 🙏', 'o200k')).toBe(2)
+    expect(await countTokens('🙏', 'o200k')).toBe(1)
+    // Not true of every tokenizer, hence the sentence names one.
+    expect(await countTokens('🙏', 'cl100k')).toBe(3)
   })
 
   // Editor-in-chief P2-3 (pass 11): §2 prices the text, so the reader meets a

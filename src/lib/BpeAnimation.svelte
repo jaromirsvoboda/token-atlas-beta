@@ -38,16 +38,21 @@
   const endTokens = applyMerges(data.corpus, data.steps).length
   const endSaving = Math.round(100 - (100 * endTokens) / startTokens)
 
-  // A line's ⏎ chip is drawn in one unbreakable run with the chip before it,
-  // so it never wraps onto a row of its own.
-  const groups = $derived.by(() => {
+  // A word's chips, and a line's ⏎ chip after them, are drawn in one
+  // unbreakable run, so a row breaks only before a space or after a line.
+  function byWord(list: string[]) {
     const out: { tok: string; i: number }[][] = []
-    tokens.forEach((tok, i) => {
-      if (tok === '\n' && i > 0 && tokens[i - 1] !== '\n') out[out.length - 1].push({ tok, i })
+    list.forEach((tok, i) => {
+      if (i > 0 && !tok.startsWith(' ') && list[i - 1] !== '\n') out[out.length - 1].push({ tok, i })
       else out.push([{ tok, i }])
     })
     return out
-  })
+  }
+  const groups = $derived(byWord(tokens))
+  // Typed text can hold a "word" wider than a phone, so only short ones are
+  // kept together; a longer one wraps between its chips.
+  const sampleGroups = $derived(byWord(sampleTokens))
+  const short = (group: { tok: string }[]) => [...group.map((g) => g.tok).join('')].length <= 12
 
   // Make whitespace visible in chips/labels.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
@@ -88,6 +93,9 @@
     <button data-testid="bpe-playpause" onclick={togglePlay}>
       {playing ? 'Pause' : 'Play'}
     </button>
+    <span class="step" data-testid="bpe-step">{step} / {data.steps.length}</span>
+  </div>
+  <div class="scrub">
     <input
       data-testid="bpe-scrubber"
       type="range"
@@ -97,7 +105,6 @@
       aria-label="Merge step"
       aria-valuetext={valueText}
     />
-    <span class="step" data-testid="bpe-step">{step} / {data.steps.length}</span>
   </div>
   <BpeChart steps={data.steps} initial={startTokens} current={step} />
   <Announce text={spoken} />
@@ -112,7 +119,7 @@
         <span class="muted">({current.count} adjacent occurrences)</span> →
         merged into <code class="new">{vis(current.merged)}</code>
       {:else}
-        drag the slider or press Play to merge the most frequent pair
+        Drag the slider or press Play to merge the most frequent pair.
       {/if}
     </span>
   </div>
@@ -133,11 +140,13 @@
     </label>
     <div class="tokens">
       <span data-testid="bpe-try-output"
-        >{#each sampleTokens as tok, i (i)}<span
-            class="tok"
-            class:tok--alt={i % 2 === 1}
-            class:tok--new={current !== null && tok === current.merged}
-            class:tok--unseen={!known.has(tok[0])}>{vis(tok)}</span
+        >{#each sampleGroups as group (group[0].i)}<span class:keep={group.length > 1 && short(group)}
+            >{#each group as { tok, i } (i)}<span
+                class="tok"
+                class:tok--alt={i % 2 === 1}
+                class:tok--new={current !== null && tok === current.merged}
+                class:tok--unseen={!known.has(tok[0])}>{vis(tok)}</span
+              >{/each}</span
           >{/each}</span
       >
       <span class="muted count" data-testid="bpe-try-count">
@@ -175,8 +184,9 @@
   <p data-testid="bpe-try-explain">
     Training ends with the list of merges. To tokenize new text, the tokenizer
     replays that list in order, as the box above the sonnet does. The sonnet
-    says “summer’s” twice, and by the last merge ␣summer is one token, while
-    strawberry, which the sonnet never uses, is still in ten pieces.
+    says “summer’s” twice, often enough for the toy to build ␣summer, so summer
+    in the box ends up as a single token. Strawberry, which the sonnet never
+    uses, is still in ten pieces.
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
     Like the real tokenizers, the toy first cuts the text before each space
@@ -193,8 +203,13 @@
     gap: 0.75rem;
     margin-bottom: 0.5rem;
   }
-  .controls input[type='range'] {
-    flex: 1;
+  /* The thumb travels the chart's x axis: its centre stops 8 px (its radius)
+     inside each end of the input, and the chart's axis starts at 34 px and
+     ends 8 px short of the chart, which is at most 520 px wide (BpeChart). */
+  .scrub input[type='range'] {
+    display: block;
+    width: calc(min(100%, 520px) - 26px);
+    margin: 0 0 0 26px;
   }
   button {
     font: inherit;

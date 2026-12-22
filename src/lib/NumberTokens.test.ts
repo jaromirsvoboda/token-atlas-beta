@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import NumberTokens from './NumberTokens.svelte'
+import { tokenize } from './tokenize'
 
 describe('NumberTokens (§ arithmetic)', () => {
   const boundaries = (row: Element) =>
@@ -23,6 +24,17 @@ describe('NumberTokens (§ arithmetic)', () => {
         boundaries(getByTestId('groups-o200k')),
       )
     })
+  })
+
+  // Pass 13 regrade (R4): the seventh row is explained too.
+  it('says how GPT-2 cuts the default number, as its row shows', async () => {
+    const { findByTestId, getByTestId, container } = render(NumberTokens)
+    await findByTestId('groups-gpt2')
+    await waitFor(() => expect(boundaries(getByTestId('groups-gpt2'))).toBe('123|45|67'))
+    expect((await tokenize('1234567', 'gpt2')).map((t) => t.text)).toEqual(['123', '45', '67'])
+    expect((container.querySelector('.expedition p')?.textContent ?? '').replace(/\s+/g, ' ')).toContain(
+      'GPT-2 sets no limit on the length of a digit run; its merges joined whatever runs were common in its training text, so it cuts the same number 123|45|67.',
+    )
   })
 
   it('adding thousands separators re-groups the number (place-value alignment)', async () => {
@@ -144,7 +156,7 @@ describe('NumberTokens (§ arithmetic)', () => {
 
   it('links the arithmetic citation', () => {
     const { container } = render(NumberTokens)
-    expect(container.querySelector('a[href="https://arxiv.org/abs/2402.14903"]')?.textContent).toBe('arXiv:2402.14903')
+    expect(container.querySelector('a[href="https://arxiv.org/abs/2402.14903"]')?.textContent).toBe('Singh & Strouse 2024')
   })
 
   // Pass 13 D3: one sentence on the path, the widget in a closed disclosure.

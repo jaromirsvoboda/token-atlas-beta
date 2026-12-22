@@ -151,9 +151,10 @@
   <h3>Why not a bigger vocabulary?</h3>
   <p data-testid="vocab-payoff">
     A bigger vocabulary means fewer tokens but a bigger model, because the
-    model stores a row of numbers for every token. o200k’s vocabulary would be
-    {tinyShare} of GPT-2 small and {hugeShare} of Llama 3.1 405B, so large
-    models can afford it.
+    model stores a row of numbers for every token. Give GPT-2 small o200k’s
+    vocabulary, and those rows would be {tinyShare} of all the numbers in the
+    resulting model; in Llama 3.1 405B they would be only {hugeShare}, so a
+    large model can afford them.
   </p>
 
   <details class="expedition" data-testid="vocab-expedition">
@@ -230,7 +231,7 @@
     <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary size trade-off"><table class="grid">
       <caption class="sr-only">Vocabulary size, fertility, and vocabulary parameters and their share of {arch.label}, for four tokenizers</caption>
       <thead>
-        <tr><th scope="col">Tokenizer</th><th scope="col" class="vcol">Vocabulary</th><th scope="col">Fertility <span class="unit">(tokens/word)</span></th><th scope="col">Vocabulary parameters</th><th scope="col">Share of the model</th></tr>
+        <tr><th scope="col">Tokenizer</th><th scope="col" class="vcol">Vocabulary</th><th scope="col"><span class="wide">Fertility <span class="unit">(tokens/word)</span></span><span class="narrow">Tokens / word</span></th><th scope="col"><span class="wide">Vocabulary parameters</span><span class="narrow">Params</span></th><th scope="col"><span class="wide">Share of the model</span><span class="narrow">Share</span></th></tr>
       </thead>
       <tbody>
         {#each MODELS as m (m.id)}
@@ -459,6 +460,29 @@
     .grid th,
     .grid td {
       padding-inline: 0.35rem;
+    }
+  }
+  /* On a 390 px phone or narrower the last column would still be cut: smaller
+     type, tighter cells and short headers. */
+  .narrow {
+    display: none;
+  }
+  @media (max-width: 400px) {
+    .table-scroll table {
+      font-size: 0.75rem;
+    }
+    .grid th,
+    .grid td {
+      padding-inline: 0.15rem;
+    }
+    .grid thead th {
+      font-size: inherit;
+    }
+    .wide {
+      display: none;
+    }
+    .narrow {
+      display: inline;
     }
   }
 </style>
