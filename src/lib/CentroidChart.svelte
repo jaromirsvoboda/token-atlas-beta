@@ -20,12 +20,14 @@
   // phone instead of shrinking with a scaled viewBox.
   let width = $state(640)
   const W = $derived(Math.max(300, Math.round(width)))
-  const H = 230
+  const H = 282
   const L = 8
   const R = 8
-  const TOP = 24
-  const BASE = 160 // baseline of the bars
-  const lo = $derived(hist.edges[0])
+  const TOP = 76 // two rows of group names, a bracket, the selected specimen's
+  const BASE = 212 // baseline of the bars
+  // The axis starts at 1, not at the first bin, so that the lines nearest the
+  // center stand clear of the left edge instead of reading as an axis.
+  const lo = $derived(Math.min(1, hist.edges[0]))
   const hi = $derived(hist.edges[hist.edges.length - 1])
   const x = (d: number) => L + ((d - lo) / (hi - lo)) * (W - L - R)
   const maxCount = $derived(Math.max(...hist.counts))
@@ -41,8 +43,7 @@
     })),
   )
   const name = (t: FigureToken) => t.token.replaceAll(' ', '␣')
-  // The caption names the two specimens nearest the centroid and their ranks;
-  // the count of specimens that fit is stated once, in the paragraph above.
+  // The caption and the drawing name the two specimens nearest the centroid.
   const nearest = $derived([...specimens].sort((a, b) => a.centroid_rank - b.centroid_rank).slice(0, 2))
   // "In the crowd or beyond it" only while no other specimen is in the nearest 100.
   const othersFar = $derived(
@@ -53,6 +54,14 @@
     const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
     return `${n.toLocaleString('en-US')}${suffix}`
   }
+  // The far group's name sits over a bracket from its first line to its last.
+  const far = $derived.by(() => {
+    const at = specimens.filter((s) => !nearest.includes(s)).map((s) => x(s.dist_to_centroid))
+    return { from: Math.min(...at), to: Math.max(...at) }
+  })
+  // On a narrow chart the two group names would run into each other on one
+  // row, so the far one drops below the near one.
+  const farRow = $derived(W < 500 ? 44 : 27)
   const selected = $derived(specimens.find((s) => s.id === selectedId) ?? null)
   // Ticks along the axis: whole distance units.
   const ticksAll = $derived(
@@ -146,6 +155,14 @@
         y2={BASE}
       />
     {/each}
+    {#if othersFar}
+      <text class="group" x={L} y="12">{name(nearest[0])}, {name(nearest[1])}:</text>
+      <text class="group" x={L} y="27">at the center</text>
+      <text class="group" x={(far.from + far.to) / 2} y={farRow} text-anchor="middle"
+        >the other {specimens.length - 2 === 5 ? 'five' : specimens.length - 2}</text
+      >
+      <path class="bracket" d={`M${far.from},${farRow + 10}V${farRow + 5}H${far.to}V${farRow + 10}`} />
+    {/if}
     {#if selected}
       <text class="label" x={x(selected.dist_to_centroid)} y={TOP - 6} text-anchor={anchor(x(selected.dist_to_centroid))}
         >{name(selected)}</text
@@ -188,11 +205,23 @@
       {/if}
     </div>
   {/if}
+  <!-- The bins as a table, for readers who cannot point at a bar. -->
+  <div class="sr-only" data-testid="centroid-table">
+    <table>
+      <caption>GPT-2 small tokens by distance from the centroid</caption>
+      <thead><tr><th scope="col">Distance</th><th scope="col">Tokens</th></tr></thead>
+      <tbody>
+        {#each bars as b (b.key)}
+          <tr><td>{b.min.toFixed(2)} to {b.max.toFixed(2)}</td><td>{b.count.toLocaleString('en-US')}</td></tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
   <figcaption>
-    {#if nearest.length}{name(nearest[0])} is
-      {nearest[0].centroid_rank === 1 ? 'the nearest' : `the ${ordinal(nearest[0].centroid_rank)} nearest`}
-      of all {vocabSize.toLocaleString('en-US')} tokens{#if nearest[1]}{' '}and
-        {name(nearest[1])} {ordinal(nearest[1].centroid_rank)}{/if}{#if othersFar}; the
+    {#if nearest.length}Of all {vocabSize.toLocaleString('en-US')} tokens,
+      {name(nearest[0])} is the
+      {nearest[0].centroid_rank === 1 ? 'closest to the center' : `${ordinal(nearest[0].centroid_rank)} closest to the center`}{#if nearest[1]}{' '}and
+        {name(nearest[1])} the {ordinal(nearest[1].centroid_rank)} closest{/if}{#if othersFar}; the
         other specimens (red lines) sit in the crowd or beyond it{/if}.{' '}
     {/if}Bars count all tokens by distance.
   </figcaption>
@@ -217,6 +246,17 @@
   .band { fill: var(--parchment-dark); opacity: 0.6; }
   .axis {
     stroke: var(--ink-soft);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  .group {
+    font-size: 12px;
+    font-style: italic;
+    fill: var(--ink);
+  }
+  .bracket {
+    fill: none;
+    stroke: var(--rust);
     stroke-width: 1;
     pointer-events: none;
   }

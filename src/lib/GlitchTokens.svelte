@@ -3,6 +3,7 @@
   import {
     GLITCH_TOKENS,
     type GlitchToken,
+    type Source,
   } from './data/glitchTokens'
   import { glitchSelection } from './glitchSelection.svelte'
 
@@ -34,29 +35,14 @@
         onclick={() => (glitchSelection.id = g.gpt2Id)}
       >
         <span class="specimen-tag" aria-hidden="true">№ {String(i + 1).padStart(2, '0')}</span>
-        <img
-          class="specimen-monster"
-          src={g.monsterSrc}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-        />
-        <span class="specimen-name">{g.display}</span>
+        <!-- A long name that must wrap does so before a capital. -->
+        <span class="specimen-name">{#each g.display.split(/(?<=[a-z])(?=[A-Z])/) as part, j (j)}{#if j}<wbr />{/if}{part}{/each}</span>
         <span class="specimen-id">GPT-2 · {g.gpt2Id}</span>
-        <span class="specimen-monster-caption">{g.monsterCaption}</span>
       </button>
     {/each}
   </div>
 
   <div class="detail" data-testid="specimen-detail">
-    <!-- On phones the strip's tags carry no picture, so the selected
-         specimen's creature is shown here instead (hidden on wider screens,
-         where every card has its own). -->
-    <figure class="detail-monster" data-testid="detail-monster">
-      <img src={selected.monsterSrc} alt="" loading="lazy" decoding="async" />
-      <figcaption>{selected.monsterCaption}</figcaption>
-    </figure>
     <h3>{selected.display} <span class="muted">· GPT-2 ID {selected.gpt2Id}</span></h3>
     <p class="origin"><strong>Where it came from.</strong> {selected.origin}</p>
     <p class="failure"><strong>What it did.</strong> {selected.failure}</p>
@@ -72,20 +58,27 @@
           <span class="shattered">is no longer one token. It splits into ordinary subwords:</span>
         {/if}
       </p>
-      <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" label={`${selected.string.trim()}, GPT-4`} /></div>
+      <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" label={`${selected.display}, GPT-4`} /></div>
     </div>
 
-    <p class="src muted">
-      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'a Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}<span class="sr-only"> (opens in a new tab)</span></a>.
+    {#snippet link(source: Source)}
+      <a href={source.url} target="_blank" rel="noreferrer">{source.label}<span class="sr-only"> (opens in a new tab)</span></a>
+    {/snippet}
+    <p class="src muted" data-testid="specimen-sources">
+      {#if selected.originSource}
+        What it did: {@render link(selected.source)}. Where it came from: {@render link(selected.originSource)}.
+      {:else}
+        Documented in {@render link(selected.source)}.
+      {/if}
     </p>
   </div>
 
-  <p class="footnote">
-    These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s
-    cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
-    token, ID 99944), and o200k splits all seven. The problem outlived these
-    seven: Land &amp; Bartolo find undertrained tokens in newer models too,
-    among them Llama 3, Mixtral and Command R.
+  <p class="footnote" data-testid="glitch-footnote">
+    The card IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. Of the
+    seven strings, only <code>␣davidjl</code> is still one token in GPT-4’s
+    cl100k (ID 99944), and none is in o200k. Newer models have glitch tokens of
+    their own: Land &amp; Bartolo find undertrained tokens in Llama 3, Mixtral
+    and Command R.
   </p>
 </div>
 
@@ -105,20 +98,27 @@
   .mechanism {
     line-height: 1.6;
   }
+  /* The plate: a double-ruled frame holding the seven type specimens, three
+     to a row, the longest string across the foot, so no row is left ragged. */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
     margin: 1.2rem 0;
+    padding: 0.45rem;
+    border: 3px double var(--line);
+    border-radius: 2px;
   }
   .specimen {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    text-align: left;
-    padding: 0.55rem 0.7rem 0.6rem;
-    border: 1px dashed var(--line);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    min-width: 0;
+    text-align: center;
+    padding: 0.4rem 0.4rem 0.45rem;
+    border: 1px solid var(--line);
     border-radius: 2px;
     background: var(--parchment-light);
     font: inherit;
@@ -128,130 +128,64 @@
       border-color 90ms ease-out,
       box-shadow 90ms ease-out;
   }
-  /* The paired Carta Marina sea-creature, framed inside the specimen drawer
-   * like a museum-catalog plate. Mix-blend-mode multiply tones the scan's
-   * white paper into the parchment field. In dark mode the colour vignettes
-   * keep their colours, only dimmed: inverting them made photographic
-   * negatives (design P1-2). */
-  .specimen-monster,
-  .detail-monster img {
-    display: block;
-    width: 100%;
-    height: 60px;
-    object-fit: contain;
-    margin: 0.15rem 0 0.4rem;
-    mix-blend-mode: multiply;
-    /* Override inheriting the dashed border from .specimen — image has no
-     * meaningful crop to frame. */
-  }
-  @media (prefers-color-scheme: dark) {
-    .specimen-monster,
-    .detail-monster img {
-      filter: var(--photo-filter, brightness(0.82) sepia(0.15));
-      mix-blend-mode: normal;
-    }
-  }
-  .specimen-monster-caption {
-    font-family: var(--hand, serif);
-    font-style: italic;
-    font-size: 0.7rem;
-    color: var(--ink-soft);
-    margin-top: 0.1rem;
+  .specimen:last-child {
+    grid-column: 1 / -1;
   }
   .specimen:hover {
     border-color: var(--rust-soft);
   }
   .specimen.selected {
-    border-style: solid;
     border-color: var(--rust);
     background: var(--parchment);
     box-shadow:
-      inset 0 0 0 1px var(--parchment-light),
+      inset 0 0 0 1px var(--parchment),
       inset 0 0 0 2px var(--rust);
   }
-  /* The serial-number tag pinned in the top-right of each drawer, the way
-   * a museum catalog labels its specimens. */
+  /* The serial number, the way a museum catalog labels its specimens. */
   .specimen-tag {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.4rem;
+    align-self: stretch;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.1rem;
     font-family: var(--hand, serif);
     font-style: italic;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--ink-soft);
     letter-spacing: 0.05em;
   }
   .specimen-name {
     font-family: var(--mono, monospace);
-    font-size: 0.82rem;
-    word-break: break-all;
-    margin-right: 2.4rem; /* clear the serial tag */
+    font-size: 0.95rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    padding: 0.2rem 0;
   }
   .specimen-id {
-    font-size: 0.72rem;
+    font-family: var(--hand, serif);
+    font-size: 0.8rem;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums lining-nums;
   }
-
-  /* Only on phones (see the media query below). */
-  .detail-monster {
-    display: none;
-  }
-  /* Mobile: the cabinet becomes a compact, horizontally scrollable strip of
-   * specimen tags instead of seven full-width cards stacked down the page.
-   * The image and caption move out of the tags into the detail panel, which
-   * shows the selected specimen's creature. The tags are sized so the next
-   * one is cut off at the edge, which shows that the strip scrolls. */
+  /* Phones: the plate becomes one sideways-scrolling strip of specimen tags,
+     sized so that the next one is cut off at the edge, which shows that the
+     strip scrolls. */
   @media (max-width: 639px) {
     .grid {
       display: flex;
       overflow-x: auto;
       scroll-snap-type: x proximity;
-      scroll-padding-inline: 0.25rem;
-      gap: 0.4rem;
+      scroll-padding-inline: 0.35rem;
+      gap: 0.35rem;
       margin: 1rem 0;
-      /* Room for the focus ring and the selected tag's frame, which the
+      /* Also room for the focus ring and the selected tag's frame, which the
          scroll box would otherwise clip. */
-      padding: 0.25rem;
+      padding: 0.35rem;
     }
     .specimen {
-      flex: 0 0 auto;
+      flex: 0 0 8.2rem;
       scroll-snap-align: start;
-      width: 8.2rem;
-      padding: 0.45rem 0.55rem 0.5rem;
-    }
-    .detail-monster {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      margin: 0 0 0.6rem;
-    }
-    .detail-monster img {
-      width: 96px;
-      height: 60px;
-      object-fit: contain;
-      margin: 0;
-    }
-    .detail-monster figcaption {
-      font-family: var(--hand, serif);
-      font-style: italic;
-      font-size: 0.78rem;
-      color: var(--ink-soft);
-    }
-    .specimen-monster,
-    .specimen-monster-caption {
-      display: none;
-    }
-    .specimen-tag {
-      position: static;
-      font-size: 0.66rem;
     }
     .specimen-name {
-      margin-right: 0;
-      font-size: 0.76rem;
-    }
-    .specimen-id {
-      font-size: 0.66rem;
+      font-size: 0.82rem;
     }
   }
   .detail {

@@ -91,6 +91,14 @@ describe('EmbeddingCloud (§6)', () => {
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.f32.bin`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   })
 
+  it('introduces the map by embeddings and describes the neighbors it shows', () => {
+    const { container } = render(EmbeddingCloud)
+    const text = container.textContent!.replace(/\s+/g, ' ')
+    expect(text).toContain('by their embeddings, the vectors the model learned for them')
+    expect(text).toContain('␣SolidGoldMagikarp’s neighbors are a different crowd: mostly other usernames, control characters and byte fragments.')
+    expect(text).not.toMatch(/how the model uses them|similar roles/)
+  })
+
   it('selects the first specimen by default and words its distance plainly', async () => {
     const { findByTestId } = render(EmbeddingCloud)
     const reading = await findByTestId('cloud-reading')
@@ -160,8 +168,8 @@ describe('EmbeddingCloud (§6)', () => {
     const { findByTestId, getByTestId } = render(EmbeddingCloud)
     expect(await findByTestId('cloud-missing')).toBeInTheDocument()
     // The measured result and the bridge to §7 do not depend on the plate.
-    expect(getByTestId('cloud-result')).toHaveTextContent('only two of our seven sit there')
-    expect(getByTestId('glitch-bridge')).toHaveTextContent('§7')
+    expect(getByTestId('cloud-result')).toHaveTextContent('many glitch tokens crowding it')
+    expect(getByTestId('glitch-bridge')).toHaveTextContent('The same habit decides what your own text costs, most visibly outside English (§7).')
   })
 
   it('scales the backing canvas and exposes an image description', () => {
@@ -217,7 +225,7 @@ describe('EmbeddingCloud (§6)', () => {
   it('states the finding in the image description', () => {
     const { getByRole } = render(EmbeddingCloud)
     const name = getByRole('img').getAttribute('aria-label')!
-    expect(name).toContain('externalToEVA and RandomRedditor')
+    expect(name).toContain('␣externalToEVA and ␣RandomRedditor')
     expect(name).toContain('rawdownloadcloneembedreportprint')
     expect(name).toContain('the map does not show those distances')
   })
@@ -278,6 +286,9 @@ describe('EmbeddingCloud (§6)', () => {
     const { findByTestId, getByTestId } = render(EmbeddingCloud)
     const fig = await findByTestId('cloud-projection')
     expect(fig.querySelectorAll('rect')).toHaveLength(768 + 50)
+    const how = fig.closest('details')!
+    expect(how.open).toBe(false)
+    expect(how.querySelector('summary')).toHaveTextContent('How the map was drawn')
     expect(fig.querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(/␣SolidGoldMagikarp.*768.*50/)
     expect(fig).toHaveTextContent('about 22% of their variation')
     const chart = await findByTestId('centroid-chart')
@@ -287,7 +298,7 @@ describe('EmbeddingCloud (§6)', () => {
     expect(chart.querySelector('desc')?.textContent).toMatch(/␣SolidGoldMagikarp rank 14,357/)
     // The caption names the two nearest specimens with their ranks, from the data.
     expect(chart.querySelector('figcaption')).toHaveTextContent(
-      '␣SolidGoldMagikarp is the 14,357th nearest of all 50,257 tokens and ␣petertodd 17,841st. Bars count all tokens by distance.',
+      'Of all 50,257 tokens, ␣SolidGoldMagikarp is the 14,357th closest to the center and ␣petertodd the 17,841st closest. Bars count all tokens by distance.',
     )
     await fireEvent.click(getByTestId('cloud-pick-37444'))
     await waitFor(() => expect(chart.querySelector('text.label')?.textContent).toBe('␣petertodd'))
@@ -309,13 +320,38 @@ describe('EmbeddingCloud (§6)', () => {
     })
     const caption = getByTestId('centroid-chart').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ').trim()
     expect(caption).toBe(
-      '␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st; the other specimens (red lines) sit in the crowd or beyond it. Bars count all tokens by distance.',
+      'Of all 50,257 tokens, ␣externalToEVA is the closest to the center and ␣RandomRedditor the 51st closest; the other specimens (red lines) sit in the crowd or beyond it. Bars count all tokens by distance.',
     )
+    // The chart shows its own finding: both groups named on the drawing.
+    const groups = [...getByTestId('centroid-chart').querySelectorAll('text.group')].map((t) => t.textContent!.trim())
+    expect(groups).toEqual(['␣externalToEVA, ␣RandomRedditor:', 'at the center', 'the other five'])
+    // Both near-center lines stand clear of the left edge (which read as an axis).
+    for (const line of [...getByTestId('centroid-chart').querySelectorAll('line.mark')]) {
+      expect(Number(line.getAttribute('x1'))).toBeGreaterThan(30)
+    }
+    // The label of the far group is bracketed over all five of its lines, the
+    // lone one on the right included.
+    const chart = getByTestId('centroid-chart')
+    const xs = [...chart.querySelectorAll('line.mark')].map((l) => Number(l.getAttribute('x1'))).sort((a, b) => a - b)
+    const bracket = chart.querySelector('path.bracket')!
+    const [, from, to] = bracket.getAttribute('d')!.match(/^M([\d.]+),[\d.]+V[\d.]+H([\d.]+)V[\d.]+$/)!
+    expect(Number(from)).toBeCloseTo(xs[2])
+    expect(Number(to)).toBeCloseTo(xs[xs.length - 1])
+    const far = chart.querySelectorAll('text.group')[2]
+    expect(Number(far.getAttribute('x'))).toBeCloseTo((xs[2] + xs[xs.length - 1]) / 2)
+    // jsdom measures no width, so this is the narrow layout: the far group's
+    // name has a row of its own, below the two-line name of the near group.
+    expect(Number(far.getAttribute('y'))).toBeGreaterThanOrEqual(Number(chart.querySelectorAll('text.group')[1].getAttribute('y')) + 15)
+    // Every bin is readable without a pointer.
+    const rows = getByTestId('centroid-table').querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(figures.centroid_hist.counts.length)
+    expect(getByTestId('centroid-table')).toHaveClass('sr-only')
+    // Bin edges are read to two places, not as raw floats.
+    expect(rows[0].querySelector('td')!.textContent).toBe('1.53 to 1.60')
     expect(caption).not.toMatch(/\btwo of\b|\bseven\b/)
     const result = render(EmbeddingCloud).getByTestId('cloud-result').textContent!.replace(/\s+/g, ' ')
-    // The paragraph gives the finding; the names and ranks live only in the caption.
-    expect(result).toContain('only two of our seven sit there, so a search near the centroid would miss the other five')
-    expect(result).not.toMatch(/externalToEVA|51st/)
+    // The count is stated once, in the section lede; names and ranks live in the chart.
+    expect(result).not.toMatch(/two of|seven sit|externalToEVA|51st/)
   })
 
   it('drops the "crowd" clause when another specimen is among the nearest 100', () => {
@@ -326,6 +362,7 @@ describe('EmbeddingCloud (§6)', () => {
       .map((t: { token: string; centroid_rank: number }) => (t.token === ' petertodd' ? { ...t, centroid_rank: 60 } : t))
     const { getByTestId } = render(CentroidChart, { hist: figures.centroid_hist, specimens, selectedId: 43453, vocabSize: figures.vocab_size })
     const caption = getByTestId('centroid-chart').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ').trim()
-    expect(caption).toBe('␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st. Bars count all tokens by distance.')
+    expect(caption).toBe('Of all 50,257 tokens, ␣externalToEVA is the closest to the center and ␣RandomRedditor the 51st closest. Bars count all tokens by distance.')
+    expect(getByTestId('centroid-chart').querySelectorAll('text.group')).toHaveLength(0)
   })
 })

@@ -278,11 +278,12 @@
     </p>
   {:else}
     <p>
-      The map below places all 50,257 GPT-2 tokens by how the model uses them,
-      so tokens that play similar roles sit close together. Pick a specimen
-      with the buttons below, a card above or a ring on the map to see its ten
-      nearest neighbors. ␣SolidGoldMagikarp’s include two other
-      r/counting usernames, ␣RandomRedditorWithNo and ␣davidjl.
+      The map below places all 50,257 GPT-2 tokens by their embeddings, the
+      vectors the model learned for them; tokens it uses alike tend to sit close
+      together. Pick a specimen with the buttons below, a card above or a ring
+      on the map to see its ten nearest neighbors. ␣SolidGoldMagikarp’s neighbors
+      are a different crowd: mostly other usernames, control characters and byte
+      fragments.
     </p>
     <div class="picker" role="group" aria-label="Specimen on the map">
       {#each GLITCH_TOKENS as g (g.gpt2Id)}
@@ -299,7 +300,7 @@
     <div class="plot">
       <div
         role="img"
-        aria-label="Map of all 50,257 GPT-2 small token embeddings, with the glitch specimens circled. In the original 768 dimensions, externalToEVA and RandomRedditor are among the tokens closest to the centroid and rawdownloadcloneembedreportprint among the farthest; the map does not show those distances. Details follow below."
+        aria-label="Map of all 50,257 GPT-2 small token embeddings, with the glitch specimens circled. In the original 768 dimensions, ␣externalToEVA and ␣RandomRedditor are among the tokens closest to the centroid and rawdownloadcloneembedreportprint among the farthest; the map does not show those distances. Details follow below."
       >
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} onmousemove={(e) => (overRing = ringAt(e) !== null)} onmouseleave={() => (overRing = false)} class:over-ring={overRing} data-testid="cloud-canvas"></canvas>
@@ -315,7 +316,7 @@
     </div>
     {#if selected && meta}
       <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
-        <strong>{selected.token.trim()}</strong>
+        <strong>{visibleWhitespace(selected.token)}</strong>
         {#if rank(selected, meta.vocab_size) === 1}
           is the closest of all {meta.vocab_size.toLocaleString()} tokens to the
           centroid, measured in the full 768 dimensions.
@@ -337,22 +338,19 @@
   {/if}
   <h4 class="centroid-head">Do glitch tokens gather at the center?</h4>
   <p data-testid="cloud-result">
+    The <em>centroid</em>, or center, is the average of all the embeddings.
     <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
-    found many of them crowding the <em>centroid</em>, the average of all the
-    embeddings, in GPT-2 small and GPT-J; in GPT-2 XL the pattern was
-    reversed. On GPT-2 small, only two of our seven sit there, so a search
-    near the centroid would miss the other five.
+    found many glitch tokens crowding it in GPT-2 small and GPT-J; in GPT-2 XL
+    the pattern was reversed. The histogram places every GPT-2 small token by
+    its distance from it.
   </p>
   {#if figures}
     <CentroidChart hist={figures.centroid_hist} specimens={specimenFigures} selectedId={glitchSelection.id} vocabSize={figures.vocab_size} />
   {/if}
   <p data-testid="glitch-bridge">
-    A tokenizer’s vocabulary is fixed before the model trains (<SectionRef n={2} />), and it
-    keeps whatever the tokenizer’s training text repeated: Reddit usernames, a
-    Pastebin button bar, the field names of a space game. The same rule decides
-    how many tokens your own text costs. Text the tokenizer saw often gets
-    whole tokens; text it saw rarely is cut into smaller pieces, and <SectionRef n={7} />
-    measures what that does to languages other than English.
+    Glitch tokens are the odd side of a plain habit: a tokenizer keeps whatever
+    its training text repeated. The same habit decides what your own text costs,
+    most visibly outside English (<SectionRef n={7} />).
   </p>
 </div>
 

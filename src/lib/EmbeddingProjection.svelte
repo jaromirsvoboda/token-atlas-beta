@@ -29,6 +29,8 @@
   const fmt = (v: number) => v.toFixed(2).replace('-', '−')
 </script>
 
+<details class="how">
+<summary>How the map was drawn</summary>
 <figure class="projection" data-testid="cloud-projection">
   <div
     class="steps"
@@ -44,7 +46,7 @@
       <p class="what"><strong>768 numbers</strong><br />{label}’s embedding in GPT-2 small</p>
     </div>
     <div class="arrow" aria-hidden="true">
-      <span>PCA</span>→
+      <span>PCA</span><b>→</b>
     </div>
     <div class="step">
       <svg viewBox={`0 0 ${C50 * S50} ${(50 / C50) * S50}`} width={C50 * S50} height={(50 / C50) * S50} aria-hidden="true">
@@ -55,7 +57,7 @@
       <p class="what"><strong>50 numbers</strong><br />its position along the 50 directions in which the tokens differ most</p>
     </div>
     <div class="arrow" aria-hidden="true">
-      <span>UMAP</span>→
+      <span>UMAP</span><b>→</b>
     </div>
     <div class="step">
       <p class="xy" aria-hidden="true">x {fmt(token.xy[0])}<br />y {fmt(token.xy[1])}</p>
@@ -63,7 +65,7 @@
     </div>
   </div>
   <figcaption>
-    <strong>How the map was drawn.</strong> Every token is a list of 768 numbers
+    Every token is a list of 768 numbers
     (squares: rust above zero, ink below, darker for larger values). No one can
     picture 768 dimensions, so the map squeezes them twice. PCA keeps the 50
     directions in which the 50,257 tokens differ most, about
@@ -74,10 +76,18 @@
     are measured on the full 768 numbers, not on the drawing.
   </figcaption>
 </figure>
+</details>
 
 <style>
+  .how {
+    margin: 1rem 0;
+  }
+  .how summary {
+    cursor: pointer;
+    color: var(--rust);
+  }
   .projection {
-    margin: 1.5rem 0;
+    margin: 0.6rem 0 0;
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 4px;
@@ -123,6 +133,9 @@
     font-size: 1.4rem;
     color: var(--ink-soft);
   }
+  .arrow b {
+    font-weight: 400;
+  }
   .arrow span {
     font-family: var(--display);
     font-size: 0.7rem;
@@ -136,6 +149,20 @@
     padding: 0.4rem 0.7rem;
     border: 1px solid var(--line);
     border-radius: 50%;
+  }
+  /* Phones: one step under another, the arrows pointing down. */
+  @media (max-width: 520px) {
+    .steps {
+      flex-direction: column;
+    }
+    .arrow {
+      flex-direction: row;
+      gap: 0.4rem;
+    }
+    .arrow b {
+      display: inline-block;
+      transform: rotate(90deg);
+    }
   }
   figcaption {
     margin-top: 0.9rem;

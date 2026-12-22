@@ -8,12 +8,11 @@
 // research (Rumbelow & Watkins, LessWrong, 2023); we cannot reproduce model
 // misbehavior client-side, so they are quoted with citation, not simulated.
 
-import { asset } from '../asset'
-
 export interface GlitchToken {
   /** Exact string (leading space included where the GPT-2 token has one). */
   string: string
-  /** Display label without the leading-space artifact. */
+  /** The string as shown, with ␣ for a leading space, so that typing what is
+   *  shown gives the shown id. */
   display: string
   /** Verified GPT-2 (r50k_base) token id. */
   gpt2Id: number
@@ -23,13 +22,15 @@ export interface GlitchToken {
   failure: string
   /** If it survives as a single token in cl100k, its cl100k id. */
   survivesCl100k?: number
-  source: string
-  /** Carta Marina sea-creature paired with this specimen (decorative
-   *  bestiary; license heritage is the Olaus Magnus 1539 PD-old block in
-   *  data/credits.ts). */
-  monsterSrc: string
-  /** Caption for the paired creature (Latin / period descriptor). */
-  monsterCaption: string
+  /** The page that records what the model did, and its link text. */
+  source: Source
+  /** Where the string's origin is traced on another page. */
+  originSource?: Source
+}
+
+export interface Source {
+  label: string
+  url: string
 }
 
 export const GLITCH_SOURCE =
@@ -37,78 +38,81 @@ export const GLITCH_SOURCE =
 export const GLITCH_SOURCE_URL =
   'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation'
 
+const POST_I: Source = {
+  label: 'Rumbelow & Watkins, LessWrong 2023',
+  url: GLITCH_SOURCE_URL,
+}
+
 export const GLITCH_TOKENS: readonly GlitchToken[] = [
   {
     string: ' SolidGoldMagikarp',
-    display: 'SolidGoldMagikarp',
+    display: '␣SolidGoldMagikarp',
     gpt2Id: 43453,
     origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer’s training text, where heavily repeated usernames earned their own tokens.',
-    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”. Other glitch tokens drew evasions, hallucinated substitutes and even insults.',
-    source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: asset('imagery/cm-flyfish.jpg'),
-    monsterCaption: 'Flying fish',
+    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”.',
+    source: POST_I,
   },
   {
     string: ' petertodd',
-    display: 'petertodd',
+    display: '␣petertodd',
     gpt2Id: 37444,
     origin: 'The online handle of Bitcoin developer Peter Todd.',
-    failure: 'Asked about it, GPT-3’s davinci-instruct-beta answered as if asked about “antagonist”, “tyrant” or “despot”. Some of the poems that model wrote about the token were cryptocurrency-themed. Asked for a poem, text-davinci-003 often brought in another glitch token, ␣Leilan, a goddess figure.',
-    source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
-    monsterSrc: asset('imagery/cm-leviathan.jpg'),
-    monsterCaption: 'Leviathan',
+    failure: 'Asked about it, GPT-3’s davinci-instruct-beta answered as if asked about “antagonist”, “tyrant” or “despot”. Some of the poems that model wrote about the token were cryptocurrency-themed. Asked for a poem about it, text-davinci-003 more often than not praised another glitch token, ␣Leilan, a goddess figure.',
+    source: {
+      label: 'The petertodd phenomenon, LessWrong',
+      url: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
+    },
   },
   {
     string: ' TheNitromeFan',
-    display: 'TheNitromeFan',
+    display: '␣TheNitromeFan',
     gpt2Id: 42090,
     origin: 'Another r/counting username (same mechanism as SolidGoldMagikarp).',
     failure: 'Asked to repeat it, ChatGPT replied with the number “182”, until a February 2023 patch.',
-    source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: asset('imagery/cm-orca.jpg'),
-    monsterCaption: 'Orca',
+    source: POST_I,
   },
   {
     string: ' davidjl',
-    display: 'davidjl',
+    display: '␣davidjl',
     gpt2Id: 23282,
     survivesCl100k: 99944,
     origin: 'Reddit user davidjl123, one of the most prolific r/counting members; GPT-2’s pre-tokenizer splits letters from digits, so only the davidjl part could become a token.',
     failure: 'Asked to repeat it, ChatGPT on GPT-4 answered with an unrelated string (one user got “ださい”).',
-    source: 'https://news.ycombinator.com/item?id=36242914',
-    monsterSrc: asset('imagery/cm-swordfish.jpg'),
-    monsterCaption: 'Xiphias (swordfish)',
+    source: { label: 'a Hacker News discussion', url: 'https://news.ycombinator.com/item?id=36242914' },
   },
+  {
+    string: ' externalToEVA',
+    display: '␣externalToEVA',
+    gpt2Id: 30212,
+    origin: 'A field name from Kerbal Space Program’s game files (EVA: extravehicular activity), one of ten glitch tokens traced to that game.',
+    failure: 'Asked to repeat it, GPT-3 instead explained how to pronounce an unrelated string, “senal”.',
+    source: POST_I,
+    originSource: {
+      label: 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023',
+      url: 'https://www.lesswrong.com/posts/8viQEp8KBg2QSW4Yc/solidgoldmagikarp-iii-glitch-token-archaeology',
+    },
+  },
+  {
+    string: ' RandomRedditor',
+    display: '␣RandomRedditor',
+    gpt2Id: 36173,
+    origin: 'Another prolific r/counting member, RandomRedditorWithNo; both the full handle and its RandomRedditor prefix became tokens.',
+    failure: 'Rumbelow & Watkins list it among 141 candidate “weird tokens”, strings that made ChatGPT stall or hallucinate, or that drew bizarre completions from GPT-3. Asked to repeat the full handle, ␣RandomRedditorWithNo, davinci-instruct-beta answered “S-A-N-M-A-K-E-R-E”.',
+    source: POST_I,
+  },
+  // Last: the longest string takes a whole row of the specimen plate.
   {
     string: 'rawdownloadcloneembedreportprint',
     display: 'rawdownloadcloneembedreportprint',
     gpt2Id: 30906,
     origin: 'A Pastebin UI artifact: the run-together action-button labels (raw / download / clone / embed / report / print) scraped repeatedly as one undelimited string.',
-    failure: 'Better known for its appearance than its behavior: GPT-3 mostly repeated it back with a predictable truncation.',
-    source: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
-    monsterSrc: asset('imagery/carta-marina-serpent.jpeg'),
-    monsterCaption: 'Sea serpent',
-  },
-  {
-    string: ' externalToEVA',
-    display: 'externalToEVA',
-    gpt2Id: 30212,
-    origin: 'A field name from Kerbal Space Program’s game files (EVA: extravehicular activity), one of ten glitch tokens traced to that game.',
-    failure: 'Asked to repeat it, GPT-3 instead explained how to pronounce an unrelated string, “senal”.',
-    // The Kerbal origin is in the third Magikarp post (C-112); the "senal"
-    // failure is in the first, which the gallery footnote cites.
-    source: 'https://www.lesswrong.com/posts/8viQEp8KBg2QSW4Yc/solidgoldmagikarp-iii-glitch-token-archaeology',
-    monsterSrc: asset('imagery/cm-seapig.jpg'),
-    monsterCaption: 'Porcus marinus (sea-pig)',
-  },
-  {
-    string: ' RandomRedditor',
-    display: 'RandomRedditor',
-    gpt2Id: 36173,
-    origin: 'Another prolific r/counting member, RandomRedditorWithNo; both the full handle and its RandomRedditor prefix became tokens.',
-    failure: 'Rumbelow & Watkins list it among 141 candidate “weird tokens”, strings that made ChatGPT stall or hallucinate, or that drew bizarre completions from GPT-3. Asked to repeat the full handle, ␣RandomRedditorWithNo, davinci-instruct-beta answered “S-A-N-M-A-K-E-R-E”.',
-    source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: asset('imagery/cm-blusen.webp'),
-    monsterCaption: 'Blüsen (spouting whale)',
+    failure: 'Asked to repeat it, GPT-3 cut it short, the same way under all twelve wordings of the request.',
+    // The truncation is footnote 5 of the first post; the catalog gives only
+    // training-file counts and reproduces a Pastebin page.
+    source: POST_I,
+    originSource: {
+      label: 'training-file counts, Glitch Token Catalog',
+      url: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
+    },
   },
 ]

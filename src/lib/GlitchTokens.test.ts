@@ -75,29 +75,62 @@ describe('GlitchTokens (§6)', () => {
     }
   })
 
-  // Mobile: the cabinet is a horizontally scrollable strip of compact tags,
-  // not seven full-width cards stacked down the page. jsdom can't evaluate the
-  // media query, so assert the rule is present and targets the right elements.
-  it('defines a mobile horizontal-scroll strip for the specimen grid', () => {
-    const src = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), 'GlitchTokens.svelte'),
-      'utf8',
-    )
-    // A max-width media query that switches .grid to a flex row and scrolls it.
-    expect(src).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.grid\s*{[^}]*display:\s*flex[\s\S]*?overflow-x:\s*auto/)
-    // The sea-creature image and its caption are dropped from the mobile tag.
-    expect(src).toMatch(/@media \(max-width: 639px\)[\s\S]*?\.specimen-monster,\s*\.specimen-monster-caption\s*{[^}]*display:\s*none/)
+  // The cards are type specimens: no pictures, no creature captions.
+  it('sets the specimens as type, with no pictures', () => {
+    const { container, getByTestId } = render(GlitchTokens)
+    expect(container.querySelectorAll('img, figcaption')).toHaveLength(0)
+    expect(getByTestId('specimen-43453').textContent).toMatch(/№ 01\s*␣SolidGoldMagikarp\s*GPT-2 · 43453/)
   })
 
-  // The mobile tags drop their pictures, so the detail panel must carry the
-  // selected specimen's creature (a 2026-12-10 draft hid the images on phones
-  // with nothing in their place).
-  it("shows the selected specimen's creature in the detail panel", async () => {
+  // The long unspaced string is last so it can take a whole row: the plate
+  // then ends flush at three columns (3+3+1) and at two (2+2+2+1).
+  it('sets the long string last, across the whole plate', () => {
+    expect(GLITCH_TOKENS.at(-1)!.gpt2Id).toBe(30906)
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'GlitchTokens.svelte'), 'utf8')
+    expect(src).toMatch(/\.specimen:last-child\s*{[^}]*grid-column:\s*1 \/ -1/)
+  })
+
+  // Typing the shown name into a tokenizer must give the shown ID.
+  it('shows each specimen with its leading space, and that string is the shown ID', async () => {
+    const { default: r50k } = await import('gpt-tokenizer/encoding/r50k_base')
+    for (const g of GLITCH_TOKENS) {
+      expect(g.display).toBe(g.string.replace(' ', '␣'))
+      expect(r50k.encode(g.display.replace('␣', ' '))).toEqual([g.gpt2Id])
+    }
+  })
+
+  it('claims about GPT-4 and o200k only what the tokenizers do', async () => {
+    const { default: cl100k } = await import('gpt-tokenizer/encoding/cl100k_base')
+    const { default: o200k } = await import('gpt-tokenizer/encoding/o200k_base')
+    expect(GLITCH_TOKENS.filter((g) => cl100k.encode(g.string).length === 1).map((g) => g.string)).toEqual([' davidjl'])
+    expect(GLITCH_TOKENS.filter((g) => o200k.encode(g.string).length === 1)).toEqual([])
     const { getByTestId } = render(GlitchTokens)
-    const g = GLITCH_TOKENS.find((t) => t.gpt2Id === 37444)!
+    expect(getByTestId('glitch-footnote').textContent!.replace(/\s+/g, ' ')).toContain(
+      'only ␣davidjl is still one token in GPT-4’s cl100k (ID 99944), and none is in o200k. Newer models have glitch tokens of their own',
+    )
+  })
+
+  // A reader who clicks a source must find the claim there: behaviour and
+  // origin are linked separately where one page does not carry both.
+  it('links behaviour and origin separately where they come from different pages', async () => {
+    const { getByTestId } = render(GlitchTokens)
+    const hrefs = () => [...getByTestId('specimen-sources').querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    const first = 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation'
+    await fireEvent.click(getByTestId('specimen-30212'))
+    expect(hrefs()).toEqual([first, expect.stringContaining('solidgoldmagikarp-iii')])
+    await fireEvent.click(getByTestId('specimen-30906'))
+    expect(hrefs()).toEqual([first, expect.stringContaining('glitch-token-catalog')])
+    expect(getByTestId('specimen-sources')).toHaveTextContent('training-file counts, Glitch Token Catalog')
+    expect(getByTestId('specimen-detail')).toHaveTextContent('Asked to repeat it, GPT-3 cut it short, the same way under all twelve wordings of the request.')
+    await fireEvent.click(getByTestId('specimen-43453'))
+    expect(hrefs()).toEqual([first])
+  })
+
+  it('says how often the petertodd poems praised Leilan', async () => {
+    const { getByTestId } = render(GlitchTokens)
     await fireEvent.click(getByTestId('specimen-37444'))
-    const fig = getByTestId('detail-monster')
-    expect(fig.querySelector('img')).toHaveAttribute('src', g.monsterSrc)
-    expect(fig).toHaveTextContent(g.monsterCaption)
+    expect(getByTestId('specimen-detail')).toHaveTextContent(
+      'Asked for a poem about it, text-davinci-003 more often than not praised another glitch token, ␣Leilan, a goddess figure.',
+    )
   })
 })
