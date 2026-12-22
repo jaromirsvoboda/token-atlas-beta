@@ -46,23 +46,23 @@
   "steps": [
     {
       "step": 1,
-      "a": "e",
-      "b": " ",
-      "merged": "e ",
+      "a": "m",
+      "b": "e",
+      "merged": "me",
       "id": 38,
-      "count": 11,
+      "count": 8,
       "vocabSize": 39,
-      "tokensRemaining": 340
+      "tokensRemaining": 343
     },
     {
       "step": 2,
-      "a": "s",
-      "b": " ",
-      "merged": "s ",
+      "a": " ",
+      "b": "t",
+      "merged": " t",
       "id": 39,
       "count": 7,
       "vocabSize": 40,
-      "tokensRemaining": 333
+      "tokensRemaining": 336
     },
     {
       "step": 3,
@@ -72,17 +72,17 @@
       "id": 40,
       "count": 6,
       "vocabSize": 41,
-      "tokensRemaining": 327
+      "tokensRemaining": 330
     },
     {
       "step": 4,
-      "a": "m",
-      "b": "e",
-      "merged": "me",
+      "a": " ",
+      "b": "d",
+      "merged": " d",
       "id": 41,
       "count": 6,
       "vocabSize": 42,
-      "tokensRemaining": 321
+      "tokensRemaining": 324
     },
     {
       "step": 5,
@@ -92,17 +92,17 @@
       "id": 42,
       "count": 5,
       "vocabSize": 43,
-      "tokensRemaining": 316
+      "tokensRemaining": 319
     },
     {
       "step": 6,
-      "a": "e ",
-      "b": "t",
-      "merged": "e t",
+      "a": " ",
+      "b": "c",
+      "merged": " c",
       "id": 43,
       "count": 5,
       "vocabSize": 44,
-      "tokensRemaining": 311
+      "tokensRemaining": 314
     },
     {
       "step": 7,
@@ -112,7 +112,7 @@
       "id": 44,
       "count": 5,
       "vocabSize": 45,
-      "tokensRemaining": 306
+      "tokensRemaining": 309
     },
     {
       "step": 8,
@@ -122,37 +122,37 @@
       "id": 45,
       "count": 5,
       "vocabSize": 46,
-      "tokensRemaining": 301
+      "tokensRemaining": 304
     },
     {
       "step": 9,
-      "a": " ",
-      "b": "c",
-      "merged": " c",
+      "a": "r",
+      "b": "e",
+      "merged": "re",
       "id": 46,
       "count": 4,
       "vocabSize": 47,
-      "tokensRemaining": 297
+      "tokensRemaining": 300
     },
     {
       "step": 10,
-      "a": "m",
-      "b": "me",
-      "merged": "mme",
+      "a": "h",
+      "b": "e",
+      "merged": "he",
       "id": 47,
       "count": 4,
       "vocabSize": 48,
-      "tokensRemaining": 293
+      "tokensRemaining": 296
     },
     {
       "step": 11,
-      "a": "o",
-      "b": "r",
-      "merged": "or",
+      "a": "m",
+      "b": "me",
+      "merged": "mme",
       "id": 48,
       "count": 4,
       "vocabSize": 49,
-      "tokensRemaining": 289
+      "tokensRemaining": 292
     },
     {
       "step": 12,
@@ -162,157 +162,157 @@
       "id": 49,
       "count": 4,
       "vocabSize": 50,
-      "tokensRemaining": 285
+      "tokensRemaining": 288
     },
     {
       "step": 13,
-      "a": " c",
+      "a": " ",
       "b": "o",
-      "merged": " co",
+      "merged": " o",
       "id": 50,
-      "count": 3,
+      "count": 4,
       "vocabSize": 51,
-      "tokensRemaining": 282
+      "tokensRemaining": 284
     },
     {
       "step": 14,
-      "a": "m",
-      "b": "p",
-      "merged": "mp",
+      "a": " c",
+      "b": "o",
+      "merged": " co",
       "id": 51,
       "count": 3,
       "vocabSize": 52,
-      "tokensRemaining": 279
+      "tokensRemaining": 281
     },
     {
       "step": 15,
-      "a": "’",
-      "b": "s ",
-      "merged": "’s ",
+      "a": "m",
+      "b": "p",
+      "merged": "mp",
       "id": 52,
       "count": 3,
       "vocabSize": 53,
-      "tokensRemaining": 276
+      "tokensRemaining": 278
     },
     {
       "step": 16,
-      "a": "d",
-      "b": "a",
-      "merged": "da",
+      "a": " t",
+      "b": "he",
+      "merged": " the",
       "id": 53,
       "count": 3,
       "vocabSize": 54,
-      "tokensRemaining": 273
+      "tokensRemaining": 275
     },
     {
       "step": 17,
-      "a": "v",
-      "b": "e",
-      "merged": "ve",
+      "a": " t",
+      "b": "o",
+      "merged": " to",
       "id": 54,
       "count": 3,
       "vocabSize": 55,
-      "tokensRemaining": 270
+      "tokensRemaining": 272
     },
     {
       "step": 18,
-      "a": "nd",
-      "b": " ",
-      "merged": "nd ",
+      "a": "’",
+      "b": "s",
+      "merged": "’s",
       "id": 55,
       "count": 3,
       "vocabSize": 56,
-      "tokensRemaining": 267
+      "tokensRemaining": 269
     },
     {
       "step": 19,
-      "a": "t",
-      "b": "e",
-      "merged": "te",
+      "a": " d",
+      "b": "a",
+      "merged": " da",
       "id": 56,
       "count": 3,
       "vocabSize": 57,
-      "tokensRemaining": 264
+      "tokensRemaining": 266
     },
     {
       "step": 20,
-      "a": "o",
-      "b": "f",
-      "merged": "of",
+      "a": "h",
+      "b": "o",
+      "merged": "ho",
       "id": 57,
       "count": 3,
       "vocabSize": 58,
-      "tokensRemaining": 261
+      "tokensRemaining": 263
     },
     {
       "step": 21,
-      "a": ",",
-      "b": "\n",
-      "merged": ",\n",
+      "a": "v",
+      "b": "e",
+      "merged": "ve",
       "id": 58,
       "count": 3,
       "vocabSize": 59,
-      "tokensRemaining": 258
+      "tokensRemaining": 260
     },
     {
       "step": 22,
-      "a": " ",
-      "b": "f",
-      "merged": " f",
+      "a": "t",
+      "b": "e",
+      "merged": "te",
       "id": 59,
       "count": 3,
       "vocabSize": 60,
-      "tokensRemaining": 255
+      "tokensRemaining": 257
     },
     {
       "step": 23,
-      "a": "l",
-      "b": "l",
-      "merged": "ll",
+      "a": " o",
+      "b": "f",
+      "merged": " of",
       "id": 60,
-      "count": 2,
+      "count": 3,
       "vocabSize": 61,
-      "tokensRemaining": 253
+      "tokensRemaining": 254
     },
     {
       "step": 24,
-      "a": "ll",
-      "b": " ",
-      "merged": "ll ",
+      "a": "A",
+      "b": "nd",
+      "merged": "And",
       "id": 61,
-      "count": 2,
+      "count": 3,
       "vocabSize": 62,
       "tokensRemaining": 251
     },
     {
       "step": 25,
-      "a": " co",
-      "b": "mp",
-      "merged": " comp",
+      "a": " ",
+      "b": "f",
+      "merged": " f",
       "id": 62,
-      "count": 2,
+      "count": 3,
       "vocabSize": 63,
-      "tokensRemaining": 249
+      "tokensRemaining": 248
     },
     {
       "step": 26,
-      "a": "e t",
-      "b": "h",
-      "merged": "e th",
+      "a": "l",
+      "b": "l",
+      "merged": "ll",
       "id": 63,
       "count": 2,
       "vocabSize": 64,
-      "tokensRemaining": 247
+      "tokensRemaining": 246
     },
     {
       "step": 27,
-      "a": "e t",
-      "b": "o",
-      "merged": "e to",
+      "a": " co",
+      "b": "mp",
+      "merged": " comp",
       "id": 64,
       "count": 2,
       "vocabSize": 65,
-      "tokensRemaining": 245
+      "tokensRemaining": 244
     },
     {
       "step": 28,
@@ -322,7 +322,7 @@
       "id": 65,
       "count": 2,
       "vocabSize": 66,
-      "tokensRemaining": 243
+      "tokensRemaining": 242
     },
     {
       "step": 29,
@@ -332,7 +332,7 @@
       "id": 66,
       "count": 2,
       "vocabSize": 67,
-      "tokensRemaining": 241
+      "tokensRemaining": 240
     },
     {
       "step": 30,
@@ -342,277 +342,247 @@
       "id": 67,
       "count": 2,
       "vocabSize": 68,
-      "tokensRemaining": 239
+      "tokensRemaining": 238
     },
     {
       "step": 31,
       "a": " summer",
-      "b": "’s ",
-      "merged": " summer’s ",
+      "b": "’s",
+      "merged": " summer’s",
       "id": 68,
       "count": 2,
       "vocabSize": 69,
-      "tokensRemaining": 237
+      "tokensRemaining": 236
     },
     {
       "step": 32,
-      "a": "h",
-      "b": "o",
-      "merged": "ho",
+      "a": "r",
+      "b": "t",
+      "merged": "rt",
       "id": 69,
       "count": 2,
       "vocabSize": 70,
-      "tokensRemaining": 235
+      "tokensRemaining": 234
     },
     {
       "step": 33,
-      "a": "t",
-      "b": " ",
-      "merged": "t ",
+      "a": " ",
+      "b": "m",
+      "merged": " m",
       "id": 70,
       "count": 2,
       "vocabSize": 71,
-      "tokensRemaining": 233
+      "tokensRemaining": 232
     },
     {
       "step": 34,
-      "a": "m",
-      "b": "or",
-      "merged": "mor",
+      "a": " m",
+      "b": "o",
+      "merged": " mo",
       "id": 71,
       "count": 2,
       "vocabSize": 72,
-      "tokensRemaining": 231
+      "tokensRemaining": 230
     },
     {
       "step": 35,
-      "a": "o",
-      "b": " s",
-      "merged": "o s",
+      "a": " mo",
+      "b": "re",
+      "merged": " more",
       "id": 72,
       "count": 2,
       "vocabSize": 73,
-      "tokensRemaining": 229
+      "tokensRemaining": 228
     },
     {
       "step": 36,
-      "a": "l",
-      "b": "in",
-      "merged": "lin",
+      "a": " ",
+      "b": "l",
+      "merged": " l",
       "id": 73,
       "count": 2,
       "vocabSize": 74,
-      "tokensRemaining": 227
+      "tokensRemaining": 226
     },
     {
       "step": 37,
-      "a": "of",
-      "b": " ",
-      "merged": "of ",
+      "a": "l",
+      "b": "in",
+      "merged": "lin",
       "id": 74,
       "count": 2,
       "vocabSize": 75,
-      "tokensRemaining": 225
+      "tokensRemaining": 224
     },
     {
       "step": 38,
-      "a": ",\n",
-      "b": "A",
-      "merged": ",\nA",
+      "a": "s",
+      "b": "e",
+      "merged": "se",
       "id": 75,
       "count": 2,
       "vocabSize": 76,
-      "tokensRemaining": 223
+      "tokensRemaining": 222
     },
     {
       "step": 39,
-      "a": "l",
-      "b": "e",
-      "merged": "le",
+      "a": " to",
+      "b": "o",
+      "merged": " too",
       "id": 76,
       "count": 2,
       "vocabSize": 77,
-      "tokensRemaining": 221
+      "tokensRemaining": 220
     },
     {
       "step": 40,
-      "a": "t",
-      "b": "h",
-      "merged": "th",
-      "id": 77,
-      "count": 2,
-      "vocabSize": 78,
-      "tokensRemaining": 219
-    },
-    {
-      "step": 41,
-      "a": ";",
-      "b": "\n",
-      "merged": ";\n",
-      "id": 78,
-      "count": 2,
-      "vocabSize": 79,
-      "tokensRemaining": 217
-    },
-    {
-      "step": 42,
       "a": "o",
       "b": "me",
       "merged": "ome",
-      "id": 79,
+      "id": 77,
       "count": 2,
-      "vocabSize": 80,
-      "tokensRemaining": 215
+      "vocabSize": 78,
+      "tokensRemaining": 218
     },
     {
-      "step": 43,
+      "step": 41,
       "a": "ome",
       "b": "t",
       "merged": "omet",
-      "id": 80,
+      "id": 78,
       "count": 2,
-      "vocabSize": 81,
-      "tokensRemaining": 213
+      "vocabSize": 79,
+      "tokensRemaining": 216
     },
     {
-      "step": 44,
+      "step": 42,
       "a": "omet",
       "b": "i",
       "merged": "ometi",
+      "id": 79,
+      "count": 2,
+      "vocabSize": 80,
+      "tokensRemaining": 214
+    },
+    {
+      "step": 43,
+      "a": "ometi",
+      "b": "me",
+      "merged": "ometime",
+      "id": 80,
+      "count": 2,
+      "vocabSize": 81,
+      "tokensRemaining": 212
+    },
+    {
+      "step": 44,
+      "a": " ",
+      "b": "e",
+      "merged": " e",
       "id": 81,
       "count": 2,
       "vocabSize": 82,
-      "tokensRemaining": 211
+      "tokensRemaining": 210
     },
     {
       "step": 45,
-      "a": "ometi",
-      "b": "m",
-      "merged": "ometim",
-      "id": 82,
-      "count": 2,
-      "vocabSize": 83,
-      "tokensRemaining": 209
-    },
-    {
-      "step": 46,
       "a": "e",
       "b": "s",
       "merged": "es",
+      "id": 82,
+      "count": 2,
+      "vocabSize": 83,
+      "tokensRemaining": 208
+    },
+    {
+      "step": 46,
+      "a": "es",
+      "b": ",",
+      "merged": "es,",
       "id": 83,
       "count": 2,
       "vocabSize": 84,
-      "tokensRemaining": 207
+      "tokensRemaining": 206
     },
     {
       "step": 47,
-      "a": "n",
-      "b": " ",
-      "merged": "n ",
+      "a": "i",
+      "b": "s",
+      "merged": "is",
       "id": 84,
       "count": 2,
       "vocabSize": 85,
-      "tokensRemaining": 205
+      "tokensRemaining": 204
     },
     {
       "step": 48,
       "a": "i",
-      "b": "s ",
-      "merged": "is ",
+      "b": "mme",
+      "merged": "imme",
       "id": 85,
       "count": 2,
       "vocabSize": 86,
-      "tokensRemaining": 203
+      "tokensRemaining": 202
     },
     {
       "step": 49,
-      "a": "i",
-      "b": "mme",
-      "merged": "imme",
-      "id": 86,
-      "count": 2,
-      "vocabSize": 87,
-      "tokensRemaining": 201
-    },
-    {
-      "step": 50,
       "a": "imme",
       "b": "d",
       "merged": "immed",
-      "id": 87,
+      "id": 86,
       "count": 2,
-      "vocabSize": 88,
-      "tokensRemaining": 199
+      "vocabSize": 87,
+      "tokensRemaining": 200
     },
     {
-      "step": 51,
+      "step": 50,
       "a": " f",
       "b": "a",
       "merged": " fa",
-      "id": 88,
+      "id": 87,
       "count": 2,
-      "vocabSize": 89,
-      "tokensRemaining": 197
+      "vocabSize": 88,
+      "tokensRemaining": 198
     },
     {
-      "step": 52,
+      "step": 51,
       "a": " fa",
       "b": "i",
       "merged": " fai",
-      "id": 89,
+      "id": 88,
       "count": 2,
-      "vocabSize": 90,
-      "tokensRemaining": 195
+      "vocabSize": 89,
+      "tokensRemaining": 196
     },
     {
-      "step": 53,
+      "step": 52,
       "a": " fai",
       "b": "r",
       "merged": " fair",
+      "id": 89,
+      "count": 2,
+      "vocabSize": 90,
+      "tokensRemaining": 194
+    },
+    {
+      "step": 53,
+      "a": " c",
+      "b": "ha",
+      "merged": " cha",
       "id": 90,
       "count": 2,
       "vocabSize": 91,
-      "tokensRemaining": 193
+      "tokensRemaining": 192
     },
     {
       "step": 54,
-      "a": "ha",
+      "a": " cha",
       "b": "n",
-      "merged": "han",
+      "merged": " chan",
       "id": 91,
       "count": 2,
       "vocabSize": 92,
-      "tokensRemaining": 191
-    },
-    {
-      "step": 55,
-      "a": "e",
-      "b": ",",
-      "merged": "e,",
-      "id": 92,
-      "count": 2,
-      "vocabSize": 93,
-      "tokensRemaining": 189
-    },
-    {
-      "step": 56,
-      "a": "e,",
-      "b": " ",
-      "merged": "e, ",
-      "id": 93,
-      "count": 2,
-      "vocabSize": 94,
-      "tokensRemaining": 187
-    },
-    {
-      "step": 57,
-      "a": "u",
-      "b": "r",
-      "merged": "ur",
-      "id": 94,
-      "count": 2,
-      "vocabSize": 95,
-      "tokensRemaining": 185
+      "tokensRemaining": 190
     }
   ]
 }

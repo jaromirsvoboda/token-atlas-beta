@@ -56,7 +56,7 @@
 
 <section class="hook">
   <label class="field">
-    <span class="label">Type a prompt. This is what GPT-4 receives, one chip per token:</span>
+    <span class="label">Type a prompt. This is how GPT-4’s tokenizer cuts it, one chip per token:</span>
     <textarea data-testid="prompt-input" rows="2" bind:value={prompt}></textarea>
   </label>
 

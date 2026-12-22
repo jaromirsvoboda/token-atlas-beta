@@ -77,11 +77,8 @@
 
 <div class="spell">
   <p>
-    Whether strawberry is one token depends on what comes before it. With a
-    leading space it is the single token shown above. In quotes it falls into three
-    pieces: <code>str</code>, <code>aw</code> and <code>berry</code>. With a
-    comma in front, the comma fuses onto <code>str</code>. Spelled out with spaces,
-    each letter finally gets a token of its own.
+    Whether strawberry is one token depends on what comes before it. Compare a
+    space, a quotation mark, a comma, and spaces between the letters:
   </p>
 
   <label class="field">
@@ -120,14 +117,13 @@
   </div>
 
   <p data-testid="spell-note">
-    Counting letters is hard for models in other ways too: they learn
-    spelling late in training
-    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>),
-    and counting itself is hard for them
+    Tokens are not the only obstacle. Models learn spelling late in training
+    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>), and even when they
+    recognize the letters they can miscount them
     (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626<span class="sr-only"> (opens in a new tab)</span></a>).
-    Reasoning models write out intermediate steps before they answer, and
-    there they can do what the last line of the box does: spell the word out
-    and count the letters.
+    A reasoning model writes out intermediate steps before it answers, so it
+    can first spell the word out, as the last line of the box does, and then
+    count.
   </p>
 </div>
 

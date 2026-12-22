@@ -105,9 +105,11 @@
     <strong>256 values</strong>. The seven tokenizers compared in <SectionRef n={4} /> give each
     of those 256 values a token, so any text
     can be spelled out byte by byte, even a character absent from the
-    tokenizer’s training text. Older tokenizers, BERT’s for one, worked from a
-    fixed list of words and characters. Anything not on the list became a
-    single “unknown” token, and the model never saw what had been there.
+    tokenizer’s training text. Older tokenizers, BERT’s for one, had no such
+    fallback. Their lists held words, word pieces and characters, and a word
+    that could not be assembled from them, usually because it held an unlisted
+    character, became a single “unknown” token, so the model never saw what had
+    been there.
   </p>
   <p class="byte-floor muted" data-testid="byte-fragments">
     Which strings get a token of their own is settled when the tokenizer is

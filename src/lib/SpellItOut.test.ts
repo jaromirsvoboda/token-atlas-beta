@@ -34,13 +34,15 @@ describe('SpellItOut (§1 companion)', () => {
     })
   })
 
-  // The ID itself is stated once, in StrawberryHook's callout just above
-  // (pass 11 re-grade P2); this paragraph points back to it.
-  it('reconciles the one-token hook with the multi-token splits (leading space, the token above)', () => {
+  // Pass 13 (F60): the box below shows the splits, so the paragraph names the
+  // contexts to compare and does not narrate the pieces. The ID stays in
+  // StrawberryHook's callout.
+  it('introduces the four contexts without restating their splits', () => {
     const { container } = render(SpellItOut)
-    const txt = container.textContent ?? ''
-    expect(txt.replace(/\s+/g, ' ')).toMatch(/with a leading space it is the single token shown above/i)
-    expect(txt).not.toContain('73700')
+    const txt = (container.querySelector('.spell > p')!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(txt).toContain('depends on what comes before it')
+    expect(txt).not.toMatch(/\b(str|aw|berry)\b/)
+    expect(container.textContent).not.toContain('73700')
   })
 
   it('frames the cause honestly (representation + counting, with a citation)', () => {
@@ -56,7 +58,7 @@ describe('SpellItOut (§1 companion)', () => {
     const { getByTestId, findAllByTestId } = render(SpellItOut)
     const note = getByTestId('spell-note').textContent ?? ''
     expect(note).not.toMatch(/usually get the count right/)
-    expect(note).toMatch(/what the last line of the box does: spell the word out/)
+    expect(note.replace(/\s+/g, ' ')).toContain('spell the word out, as the last line of the box does, and then count')
     const input = getByTestId('spell-word') as HTMLTextAreaElement
     expect(input.value.split('\n').at(-1)).toBe('s t r a w b e r r y')
     expect((await findAllByTestId('spell-line')).length).toBe(input.value.split('\n').length)

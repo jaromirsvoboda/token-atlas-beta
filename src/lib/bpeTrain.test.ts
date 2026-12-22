@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { trainBpe, applyMerges } from './bpeTrain'
+import { trainBpe, applyMerges, pretokenize } from './bpeTrain'
 
 describe('applyMerges', () => {
   it('returns the bare characters when no merges are applied', () => {
@@ -66,5 +66,23 @@ describe('trainBpe', () => {
     expect(trainBpe('the cat sat on the mat', 20)).toEqual(
       trainBpe('the cat sat on the mat', 20),
     )
+  })
+})
+
+// Pass 13 (F30): like the real tokenizers, the toy cuts its text before every
+// space and at every line break, and no merge crosses a cut.
+describe('pre-splitting', () => {
+  it('keeps the space on the front of the next word and a newline alone', () => {
+    expect(pretokenize('to be,\nor  not')).toEqual(['to', ' be,', '\n', 'or', ' ', ' not'])
+    expect(pretokenize('to be').join('')).toBe('to be')
+  })
+
+  it('never counts or merges a pair across a cut', () => {
+    // Without the cut, "e " would be the most frequent pair here.
+    const { corpus, steps } = trainBpe('the the the', 50)
+    expect(steps.some((s) => /.[ \n]/.test(s.merged))).toBe(false)
+    expect(applyMerges(corpus, steps)).toEqual(['the', ' the', ' the'])
+    // A merge learned inside a word does nothing across a space.
+    expect(applyMerges('a b', [{ a: 'a', b: ' ', merged: 'a ' }])).toEqual(['a', ' ', 'b'])
   })
 })

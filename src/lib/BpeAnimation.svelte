@@ -14,12 +14,40 @@
   const tokens = $derived(applyMerges(data.corpus, data.steps.slice(0, step)))
   const vocabSize = $derived(data.initialVocab.length + step)
 
+  // New text goes through the merges learned so far, in the order they were
+  // learned. The prefill puts a word before "summer" so it keeps its space,
+  // as it has in the sonnet.
+  let sample = $state('a summer strawberry')
+  const sampleTokens = $derived(applyMerges(sample, data.steps.slice(0, step)))
+
+  // The toy's pieces start from the sonnet's characters. Anything else has no
+  // piece at all, so its chip is hatched and named under the output.
+  const known = new Set(data.initialVocab)
+  const unseen = $derived([...new Set([...sample].filter((c) => !known.has(c)))])
+  // Quoted, so that an apostrophe or a comma reads as a character in the list.
+  const unseenList = $derived.by(() => {
+    const q = unseen.slice(0, 3).map((c) => `“${c}”`)
+    if (unseen.length > 3) return `${q.join(', ')} and others`
+    return q.length > 1 ? `${q.slice(0, -1).join(', ')} or ${q.at(-1)}` : q[0]
+  })
+
   // The payoff paragraph's numbers come from the training data, so they stay
   // true if the toy is retrained on another text. What each merge saves is
   // the chart's caption (BpeChart).
   const startTokens = applyMerges(data.corpus, []).length
   const endTokens = applyMerges(data.corpus, data.steps).length
   const endSaving = Math.round(100 - (100 * endTokens) / startTokens)
+
+  // A line's ⏎ chip is drawn in one unbreakable run with the chip before it,
+  // so it never wraps onto a row of its own.
+  const groups = $derived.by(() => {
+    const out: { tok: string; i: number }[][] = []
+    tokens.forEach((tok, i) => {
+      if (tok === '\n' && i > 0 && tokens[i - 1] !== '\n') out[out.length - 1].push({ tok, i })
+      else out.push([{ tok, i }])
+    })
+    return out
+  })
 
   // Make whitespace visible in chips/labels.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
@@ -34,7 +62,11 @@
   )
   // The slider speaks the merge; this announces the counts, and stays quiet
   // during playback (a merge every 600 ms would talk over itself).
-  const spoken = $derived(playing ? '' : `${vocabSize} pieces in the vocabulary, ${tokens.length} tokens in the sonnet`)
+  const spoken = $derived(
+    playing
+      ? ''
+      : `${vocabSize} pieces in the vocabulary, ${tokens.length} tokens in the sonnet, ${sampleTokens.length} in your text`,
+  )
 
   function togglePlay() {
     if (step >= data.steps.length) step = 0 // replay from the start
@@ -85,27 +117,71 @@
     </span>
   </div>
 
-  <div class="tokens">
-    {#each tokens as tok, i (i)}<span
-        class="tok"
-        class:tok--alt={i % 2 === 1}
-        class:tok--new={current !== null && tok === current.merged}>{vis(tok)}</span
-      >{#if tok.includes('\n')}<br />{/if}{/each}
+  <!-- Above the sonnet so that on a phone it shares a screen with the slider;
+       kept to the controls so that the sonnet stays close to it too. -->
+  <div class="try" data-testid="bpe-try">
+    <label>
+      <span>Try new text:</span>
+      <input
+        data-testid="bpe-try-input"
+        bind:value={sample}
+        maxlength="80"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+      />
+    </label>
+    <div class="tokens">
+      <span data-testid="bpe-try-output"
+        >{#each sampleTokens as tok, i (i)}<span
+            class="tok"
+            class:tok--alt={i % 2 === 1}
+            class:tok--new={current !== null && tok === current.merged}
+            class:tok--unseen={!known.has(tok[0])}>{vis(tok)}</span
+          >{/each}</span
+      >
+      <span class="muted count" data-testid="bpe-try-count">
+        {sampleTokens.length} token{sampleTokens.length === 1 ? '' : 's'} at step {step}
+      </span>
+    </div>
+    {#if unseen.length > 0}
+      <p class="muted unseen" data-testid="bpe-try-unseen">
+        The toy has never seen {unseenList}, so it has no piece for
+        {unseen.length === 1 ? 'it' : 'them'} (hatched). Real GPT tokenizers
+        avoid this by starting from all 256 byte values.
+      </p>
+    {/if}
+  </div>
+
+  <div class="tokens" data-testid="bpe-sonnet">
+    {#each groups as group (group[0].i)}<span class:keep={group.length > 1}
+        >{#each group as { tok, i } (i)}<span
+            class="tok"
+            class:tok--alt={i % 2 === 1}
+            class:tok--new={current !== null && tok === current.merged}>{vis(tok)}</span
+          >{/each}</span
+      >{#if group.some((g) => g.tok.includes('\n'))}<br />{/if}{/each}
   </div>
 
   <p class="source muted">Training text: {bpe.source}</p>
   <p data-testid="bpe-payoff">
     Each merge adds one piece to the vocabulary and saves one token for every
     pair it joins. All {data.steps.length} merges take the sonnet from
-    {startTokens} to {endTokens} tokens, {endSaving}% shorter.
-    <SectionRef n={5} /> returns to that trade at full size.
+    {startTokens} to {endTokens} tokens, {endSaving}% shorter; the toy stops
+    there because no pair inside a word occurs twice. A real tokenizer stops
+    when it reaches the vocabulary size its builders chose.
+    <SectionRef n={5} /> shows what a bigger vocabulary buys and costs.
+  </p>
+  <p data-testid="bpe-try-explain">
+    Training ends with the list of merges. To tokenize new text, the tokenizer
+    replays that list in order, as the box above the sonnet does. The sonnet
+    says “summer’s” twice, and by the last merge ␣summer is one token, while
+    strawberry, which the sonnet never uses, is still in ten pieces.
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
-    This toy trains on characters and lets merges run across the whole text,
-    so its first merge glues a space to the end of a word (e␣). The real
-    tokenizers (<SectionRef n={4} />) cut the text into chunks before merging,
-    which keeps the space on the front of the next word (␣the);
-    <SectionRef n={5} /> shows how.
+    Like the real tokenizers, the toy first cuts the text before each space
+    that starts a word, so no merge crosses from one word into the next. It
+    also cuts at line breaks, to keep the sonnet’s lines.
   </p>
 </div>
 
@@ -167,6 +243,12 @@
     border-color: var(--rust);
     box-shadow: 0 0 0 1px var(--rust);
   }
+  .tok--unseen {
+    background: repeating-linear-gradient(45deg, transparent 0 3px, var(--line) 3px 4px);
+  }
+  .keep {
+    white-space: nowrap;
+  }
   code.new {
     background: var(--parchment-dark);
     border: 1px solid var(--rust);
@@ -175,6 +257,40 @@
   }
   .muted {
     color: var(--ink-soft);
+  }
+  .try {
+    border-block: 1px solid var(--line);
+    margin-bottom: 0.75rem;
+    padding-block: 0.4rem;
+  }
+  .try label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+  }
+  .try input {
+    flex: 1;
+    min-width: 0;
+    max-width: 24rem;
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.2rem 0.5rem;
+  }
+  .try .tokens {
+    line-height: 1.9;
+  }
+  .try .count {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .try .unseen {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
   }
   .source {
     font-size: 0.8rem;

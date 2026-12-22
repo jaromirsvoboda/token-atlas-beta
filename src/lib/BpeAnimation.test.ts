@@ -18,7 +18,7 @@ describe('BpeAnimation (§3)', () => {
     const { container } = render(BpeAnimation)
     const newlines = [...bpe.corpus].filter((c) => c === '\n').length
     expect(newlines).toBeGreaterThan(0)
-    expect(container.querySelectorAll('.tokens br').length).toBe(newlines)
+    expect(container.querySelectorAll('[data-testid="bpe-sonnet"] br').length).toBe(newlines)
   })
 
   it('scrubber spans all merges', () => {
@@ -77,13 +77,75 @@ describe('BpeAnimation (§3)', () => {
     expect(getByTestId('bpe-chart').querySelector('figcaption')).toHaveTextContent('the first saves')
   })
 
-  // Pass 12 review P3: the toy note says what training across the whole
-  // text does. Merge 1 really is "e" + space; the real tokenizers' " the"
-  // is checked against cl100k/o200k in the claims ledger.
-  it('toy note names the toy’s first merge', () => {
+  // Pass 13 (F30): the toy cuts before spaces like the real tokenizers, so no
+  // learned piece reaches across a word, and the note says so.
+  it('no merge crosses a word boundary, and the note says so', () => {
+    for (const m of bpe.steps) expect(m.merged).not.toMatch(/.[ \n]|\n./)
     const { getByTestId } = render(BpeAnimation)
-    expect(bpe.steps[0].merged).toBe('e ')
-    expect(getByTestId('bpe-toy-note')).toHaveTextContent('first merge glues a space to the end of a word (e␣)')
+    const note = (getByTestId('bpe-toy-note').textContent ?? '').replace(/\s+/g, ' ')
+    expect(note).toContain('no merge crosses from one word into the next')
+    expect(note).not.toContain('e␣')
+    // cl100k and o200k do merge punctuation with a newline, so the line-break
+    // cut is stated as the toy's own, not as what real tokenizers do.
+    expect(note).not.toMatch(/Like the real tokenizers[^.]*line break/)
+  })
+
+  // Pass 13 review: the box shares a screen with the slider and the sonnet, so
+  // it holds no prose.
+  it('keeps the try box to its controls, with the explanation below the sonnet', () => {
+    const { getByTestId } = render(BpeAnimation)
+    expect(getByTestId('bpe-try').textContent).not.toMatch(/replays/)
+    const explain = getByTestId('bpe-try-explain')
+    expect(explain.textContent).toMatch(/replays/)
+    expect(
+      getByTestId('bpe-sonnet').compareDocumentPosition(explain) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('marks characters the toy has no piece for, and says so only then', async () => {
+    const { getByTestId, queryByTestId } = render(BpeAnimation)
+    const unseen = () =>
+      [...getByTestId('bpe-try-output').querySelectorAll('.tok--unseen')].map((c) => c.textContent)
+    expect(unseen()).toEqual([])
+    expect(queryByTestId('bpe-try-unseen')).toBeNull()
+    await fireEvent.input(getByTestId('bpe-try-input'), { target: { value: 'ZEBRA Z' } })
+    await waitFor(() => expect(unseen()).toEqual(['Z', 'E', 'Z']))
+    expect(getByTestId('bpe-try-unseen').textContent?.replace(/\s+/g, ' ')).toContain(
+      'never seen “Z” or “E”,',
+    )
+  })
+
+  // Pass 13 review: a ⏎ chip must not wrap onto a row of its own.
+  it('binds each newline chip to the chip before it', () => {
+    const { getByTestId } = render(BpeAnimation)
+    const marks = [...getByTestId('bpe-sonnet').querySelectorAll('.tok')].filter(
+      (c) => c.textContent === '⏎',
+    )
+    expect(marks.length).toBeGreaterThan(0)
+    for (const m of marks) {
+      expect(m.parentElement!.classList.contains('keep')).toBe(true)
+      expect(m.previousElementSibling?.classList.contains('tok')).toBe(true)
+    }
+  })
+
+  // Pass 13 (F29): the merges applied to text the toy did not train on.
+  it('tokenizes new text with the merges learned so far', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const pieces = () =>
+      [...getByTestId('bpe-try-output').querySelectorAll('.tok')].map((c) => c.textContent)
+    const text = 'a summer strawberry'
+    expect((getByTestId('bpe-try-input') as HTMLInputElement).value).toBe(text)
+    expect(pieces()).toEqual([...text.replaceAll(' ', '␣')])
+    await fireEvent.input(getByTestId('bpe-scrubber'), {
+      target: { value: String(bpe.steps.length) },
+    })
+    // The lead-in's claim: ␣summer is one token, strawberry is in ten.
+    await waitFor(() =>
+      expect(pieces()).toEqual(['a', '␣summer', '␣s', 't', 'r', 'a', 'w', 'b', 'e', 'r', 'r', 'y']),
+    )
+    expect(getByTestId('bpe-try-count')).toHaveTextContent(`12 tokens at step ${bpe.steps.length}`)
+    await fireEvent.input(getByTestId('bpe-try-input'), { target: { value: 'thee' } })
+    await waitFor(() => expect(pieces()).toEqual(['t', 'he', 'e']))
   })
 
   // Pass 12 (Lane A): the figure next to the slider marks the current step.
@@ -122,13 +184,13 @@ describe('BpeAnimation (§3)', () => {
     const slider = getByRole('slider', { name: 'Merge step' })
     expect(slider).toHaveAttribute('aria-valuetext', `Step 0 of ${bpe.steps.length}, no merges yet`)
     await fireEvent.input(slider, { target: { value: '1' } })
-    // Merge 1 of the toy is "e" + " " (a space).
+    // Merge 1 of the toy is "m" + "e"; merge 2 is a space + "t".
     await waitFor(() =>
-      expect(slider).toHaveAttribute('aria-valuetext', `Merge 1 of ${bpe.steps.length}: e plus space becomes e space`),
+      expect(slider).toHaveAttribute('aria-valuetext', `Merge 1 of ${bpe.steps.length}: m plus e becomes me`),
     )
-    await fireEvent.input(slider, { target: { value: '6' } })
+    await fireEvent.input(slider, { target: { value: '2' } })
     await waitFor(() =>
-      expect(slider).toHaveAttribute('aria-valuetext', `Merge 6 of ${bpe.steps.length}: e space plus t becomes e space t`),
+      expect(slider).toHaveAttribute('aria-valuetext', `Merge 2 of ${bpe.steps.length}: space plus t becomes space t`),
     )
   })
 
@@ -138,7 +200,7 @@ describe('BpeAnimation (§3)', () => {
     await fireEvent.input(getByRole('slider'), { target: { value: '3' } })
     await waitFor(
       () => expect(getByRole('status').textContent).toBe(
-        `${bpe.initialVocab.length + 3} pieces in the vocabulary, ${bpe.steps[2].tokensRemaining} tokens in the sonnet`,
+        `${bpe.initialVocab.length + 3} pieces in the vocabulary, ${bpe.steps[2].tokensRemaining} tokens in the sonnet, 16 in your text`,
       ),
       { timeout: 4000 },
     )
