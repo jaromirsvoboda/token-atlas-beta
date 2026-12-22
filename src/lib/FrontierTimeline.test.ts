@@ -103,7 +103,7 @@ describe('FrontierTimeline', () => {
   })
 
   // Pass 13 J2: the section's answer is on the path; the timeline is folded.
-  it('keeps one sentence on byte models in view and folds the timeline', () => {
+  it('keeps one paragraph on byte models in view and folds the timeline', () => {
     const { container, getByTestId } = render(FrontierTimeline)
     const fold = getByTestId('frontier-expedition') as HTMLDetailsElement
     expect(fold.tagName).toBe('DETAILS')
@@ -111,8 +111,20 @@ describe('FrontierTimeline', () => {
     expect(fold.contains(getByTestId('milestone-detail'))).toBe(true)
     const onPath = [...container.querySelectorAll('.timeline > p')]
     expect(onPath).toHaveLength(1)
-    expect(onPath[0].textContent!.match(/[.?!](\s|$)/g)).toHaveLength(1)
+    expect(onPath[0].textContent!.match(/[.?!](\s|$)/g)).toHaveLength(3)
     expect(onPath[0].textContent).toMatch(/byte/i)
+  })
+
+  // Pass 13 R24, R79: the answer carries evidence and what a switch would change.
+  it('gives the H-Net result and what a switch would change, in view', () => {
+    const { container } = render(FrontierTimeline)
+    const p = container.querySelector('.timeline > p')!
+    const text = p.textContent!.replace(/\s+/g, ' ')
+    expect(text).toContain(
+      'H-Net, beat a transformer reading BPE tokens when both had the same data and compute',
+    )
+    expect(text).toContain('bills, context windows and prompt caches may no longer be counted in tokens')
+    expect(p.querySelector('a[href="https://arxiv.org/abs/2507.07955"]')!.textContent).toContain('(opens in a new tab)')
   })
 
   // Pass 13 J3 (F98): the Llama 3.1 gain came after further training.

@@ -36,7 +36,8 @@ describe('FieldGuide (§10)', () => {
   // The sections carry the figures; only the output multiple stays.
   it('repeats no figures from the sections, only the output multiple', () => {
     const lines = rules().map((r) => `${r.querySelector('.rule')!.textContent} ${r.querySelector('.line')!.textContent}`)
-    const figures = lines.join(' ').match(/\d[\d,.]*/g)
+    // Digits in a model's name are not figures.
+    const figures = lines.join(' ').replace(/GPT-\d+o?/g, '').match(/\d[\d,.]*/g)
     expect(figures).toEqual(['4', '8'])
   })
 
@@ -44,8 +45,18 @@ describe('FieldGuide (§10)', () => {
     const ratios = MODEL_PRICES.map((m) => m.outputPerM / m.inputPerM)
     const low = Math.round(Math.min(...ratios))
     const high = Math.round(Math.max(...ratios))
-    expect(ruleAbout(/Trim answers/)).toContain(`output costs ${low} to ${high} times as much as input`)
+    expect(ruleAbout(/Trim answers/)).toContain(`output costs about ${low} to ${high} times as much as input`)
     expect(ruleAbout(/Trim answers/)).toContain('Thinking is billed as output')
+  })
+
+  it('names the effort control in the output rule', () => {
+    expect(ruleAbout(/Trim answers/)).toContain('Trim answers, and turn reasoning effort down, if quality holds.')
+  })
+
+  // A cache miss on Claude and GPT-6 is billed at the write price, not full price.
+  it('says a changed prefix costs the discount, not that it costs full price', () => {
+    expect(ruleAbout(/Cache your prompt/)).toContain('costs you the discount on everything after it')
+    expect(ruleAbout(/Cache your prompt/)).not.toMatch(/full price/)
   })
 
   it('offers batches at half price', () => {
@@ -55,9 +66,9 @@ describe('FieldGuide (§10)', () => {
   it('keeps the two warnings the page cannot shorten away', () => {
     expect(ruleAbout(/the model by cost per finished task/)).toMatch(/retries or longer answers.*may cost more/)
     // Characters/4 is closer for German or French than for English, so the
-    // warning names the scripts where it undercounts, not "outside English".
+    // warning names the scripts that get fewer, not "outside English".
     expect(ruleAbout(/non-English/)).toContain(
-      'Dividing characters by four badly undercounts Chinese, Japanese, Thai or Amharic tokens',
+      'Four characters a token is an English rule of thumb; Chinese, Japanese, Thai or Amharic get far fewer.',
     )
   })
 
@@ -65,6 +76,9 @@ describe('FieldGuide (§10)', () => {
     const counting = rules().filter((r) => /count/i.test(r.querySelector('.rule')!.textContent!))
     expect(counting).toHaveLength(1)
     for (const p of [/OpenAI/, /Anthropic/, /Google/, /new model/]) expect(text(counting[0])).toMatch(p)
+    // The free local count is on the path, not only in §8's closed box.
+    expect(text(counting[0])).toContain('tiktoken counts GPT-4o and GPT-5 locally')
+    expect(text(counting[0])).toContain('A new tokenizer changes counts:')
   })
 
   it('ends on the last rule, not on a closing aphorism', () => {

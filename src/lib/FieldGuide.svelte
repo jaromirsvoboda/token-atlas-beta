@@ -14,8 +14,8 @@
       ref: '§8',
     },
     {
-      rule: 'Trim answers and thinking if quality holds.',
-      why: `Thinking is billed as output, and output costs ${outputRange(livePriceRows())} times as much as input.`,
+      rule: 'Trim answers, and turn reasoning effort down, if quality holds.',
+      why: `Thinking is billed as output, and output costs about ${outputRange(livePriceRows())} times as much as input.`,
       ref: '§8',
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       rule: 'Cache your prompt; keep its start identical.',
-      why: 'One changed byte near the top, such as a timestamp, makes the rest full price.',
+      why: 'One changed byte near the top, such as a timestamp, costs you the discount on everything after it.',
       ref: '§8',
     },
     {
@@ -45,12 +45,12 @@
     },
     {
       rule: 'Budget more for non-English text.',
-      why: 'Dividing characters by four badly undercounts Chinese, Japanese, Thai or Amharic tokens.',
+      why: 'Four characters a token is an English rule of thumb; Chinese, Japanese, Thai or Amharic get far fewer.',
       ref: '§7',
     },
     {
       rule: 'Count tokens, and recount on a new model.',
-      why: 'A new tokenizer changes counts; OpenAI, Anthropic and Google have a token-count endpoint.',
+      why: 'A new tokenizer changes counts: tiktoken counts GPT-4o and GPT-5 locally; OpenAI, Anthropic and Google have token-count endpoints.',
       ref: '§4, §8',
     },
   ])

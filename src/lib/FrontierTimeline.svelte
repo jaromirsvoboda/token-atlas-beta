@@ -73,7 +73,7 @@
       year: '2025',
       short: 'H-Net',
       title: 'H-Net: learned chunking',
-      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Given the same data and compute, it beats a transformer reading BPE tokens, and its lead grows where tokenizers fit badly: Chinese, code and DNA.',
+      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Its lead over a transformer reading BPE tokens grows where tokenizers fit badly: Chinese, code and DNA.',
       cite: 'Hwang, Wang & Gu 2025 · arXiv:2507.07955',
       url: 'https://arxiv.org/abs/2507.07955',
     },
@@ -114,7 +114,13 @@
 <div class="timeline">
   <p>
     Reading one byte at a time makes the input far longer, so newer designs gather bytes into
-    larger pieces before the main model sees them.
+    larger pieces before the main model sees them. In 2025 one such design, H-Net, beat a
+    transformer reading BPE tokens when both had the same data and compute (<a
+      href="https://arxiv.org/abs/2507.07955"
+      target="_blank"
+      rel="noreferrer">Hwang et al.<span class="sr-only"> (opens in a new tab)</span></a
+    >). If providers move to such models, bills, context windows
+    and prompt caches may no longer be counted in tokens.
   </p>
 
   <details class="expedition" data-testid="frontier-expedition">
