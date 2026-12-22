@@ -75,7 +75,7 @@
     }
   })
 
-  // The rows of the chart, cheapest first in the selected tokenizer. The
+  // The rows of the chart, costliest first in the selected tokenizer. The
   // order is the point of the section; it re-sorts when you switch tokenizers
   // (watch Chinese and Japanese drop with GPT-4o).
   const ordered = $derived.by(() => {
@@ -94,7 +94,7 @@
         ratio: ratios[e.id]![l.code],
       })),
     }))
-    return current ? rows.sort((a, b) => a.ratio! - b.ratio!) : rows
+    return current ? rows.sort((a, b) => b.ratio! - a.ratio!) : rows
   })
 
   // Gridlines at each doubling from 1×, the English baseline, where every bar
@@ -173,17 +173,21 @@
   }
 
   // The chart scrolls inside its own box so the tokenizer controls and the
-  // passage stay within a screen of it. Bring the selected row into view when
+  // passage stay within a screen of it. It opens at the top, on the costliest
+  // rows; once the reader has chosen, bring the selected row into view when
   // the selection or the tokenizer changes, or the ranking first arrives,
   // moving only the box, never the page. The marks arriving later do not
   // re-run this, so a box the reader has scrolled stays where it is.
   let box = $state<HTMLElement | null>(null)
   const rankedNow = $derived(Boolean(ratios[encoding]))
+  const opening = untrack(() => ({ selected, encoding }))
+  let chosen = false
   $effect(() => {
     const code = selected
-    void encoding
+    const enc = encoding // read on every run, so a later change re-runs this
+    chosen ||= code !== opening.selected || enc !== opening.encoding
     void rankedNow
-    if (!box) return
+    if (!box || !chosen) return
     const row = box.querySelector<HTMLElement>(`[data-testid="lang-${code}"]`)
     if (!row) return
     const head = box.querySelector<HTMLElement>('.axis')?.offsetHeight ?? 0
@@ -193,14 +197,6 @@
       box.scrollTop = top - (box.clientHeight - head - row.offsetHeight) / 2
     }
   })
-
-  // Characters (code points) per token in the English passage, for the
-  // read-out's comparison; §10's field guide quotes these figures.
-  const englishCpt = $derived(
-    stats
-      ? ([...UDHR_ARTICLE1.find((l) => l.code === 'en')!.text].length / Math.round(stats.tokens / stats.ratioVsEnglish)).toFixed(1)
-      : '',
-  )
 
   const encLabel = $derived(ENCODINGS.find((e) => e.id === encoding)!.label)
   const otherEncodings = $derived(ENCODINGS.filter((e) => e.mark && e.id !== encoding))
@@ -320,6 +316,10 @@
         {/each}
       </ul>
     </div>
+    <p class="reading-key" data-testid="tax-key">
+      Tokens for the passage relative to English, costliest first. Each bar
+      starts at English, and each gridline doubles the count.
+    </p>
 
     <div class="ledger" role="presentation" onpointerleave={() => (hovered = null)}>
     <div class="box" bind:this={box} onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}>
@@ -412,6 +412,9 @@
     {/if}
     </div>
 
+  <!-- On a small screen the selected row can be out of the box, so the chips
+       carry their own name. The group below voices it. -->
+  <p class="passage-name" data-testid="tax-passage-name" aria-hidden="true">{lang.name}</p>
   <!-- Kept: this group is English and sits outside the passage's own lang, so
        the row is voiced in English; the chips inherit the passage language. -->
   <div role="group" aria-label={rowName}>
@@ -441,17 +444,25 @@
         <strong data-testid="tax-tokens">{stats!.tokens}</strong> tokens to
         English’s {englishTokens},
         <strong data-testid="tax-ratio">{stats!.ratioVsEnglish.toFixed(1)} times</strong>
-        as many:{#if encoding !== 'gpt2'}{' '}{cheaper
-            ? 'here the input bill is smaller than for English, and'
-            : 'the input bill grows by that factor, and'}{/if}
-        <span data-testid="tax-window">{cheaper ? 'a' : 'any'} context window holds {windowPct < 90 ? 'only ' : ''}about
-        <strong>{windowPct}%</strong> as much content in {stats!.name} as in English.</span>
+        {#if !cheaper && encoding !== 'gpt2'}
+          as many. Text that ran at this ratio throughout would cost
+          that many times as much to send, and
+          <span data-testid="tax-window">a context window would hold about
+          <strong>{windowPct}%</strong> as much of it as of English.</span>
+        {:else}
+          as many:{#if encoding !== 'gpt2'}{' '}here the input bill is smaller than for English, and{/if}
+          <span data-testid="tax-window">{cheaper ? 'a' : 'any'} context window holds {windowPct < 90 ? 'only ' : ''}about
+          <strong>{windowPct}%</strong> as much content in {stats!.name} as in English.</span>
+        {/if}
         {#if !DENSE_SCRIPTS.has(lang.scriptCode)}Each {stats!.name} token carries
         <span data-testid="tax-cpt">{(stats!.chars / stats!.tokens).toFixed(1)}</span> characters
-        on average; each English token, {englishCpt}.{/if}
+        on average.{/if}
         {#if selected === 'am' && encoding === 'o200k'}<span data-testid="tax-letters"
           >GPT-4o gives no letter in this Amharic passage a token of its own.</span
         >{/if}
+        {#if !cheaper && encoding !== 'gpt2'}
+          One short passage is a small sample, so count your own text.
+        {/if}
       {/if}
   </p>
   {#if others.length}
@@ -467,13 +478,19 @@
   {/if}
 
     <figcaption>
-      Tokens for the passage relative to English, cheapest first. Each bar
-      starts at English, and each gridline doubles the count. GPT-4o narrows
+      GPT-4o narrows
       GPT-4’s gap for every language. Gemma 4 has the mildest worst case, under
       three times English. Qwen and DeepSeek, both from Chinese labs, need
       almost a fifth fewer tokens for Chinese than for English.
     </figcaption>
   </figure>
+
+  <!-- §10's field guide cites these figures. -->
+  <p data-testid="tax-rule">
+    A common rule of thumb says four characters to a token. On GPT-4o’s
+    tokenizer the English version of the passage averages 5.2, the Chinese and
+    Japanese versions only about 1.2, the Thai 2.1 and the Amharic 0.5.
+  </p>
 
   <p data-testid="tax-studies">
     Larger studies also find that many languages need far more tokens than
@@ -500,13 +517,12 @@
   <p data-testid="tax-nfc">
     Part of a language’s cost can come from how its text is encoded. The
     passages here come from the Unicode UDHR project, which stores each
-    Vietnamese tone mark as a character of its own. Normalized to Unicode NFC,
-    which merges each mark into its letter, the text looks no different on
-    screen, and the Vietnamese passage drops from 112 GPT-4o tokens to 50.
-    Amharic has a similar catch: typed with ordinary spaces instead of the
-    traditional word mark ፡, its passage takes 187 GPT-4o tokens, not 206.
-    Every passage here is normalized to NFC. On your own text, count both forms
-    before you choose.
+    Vietnamese tone mark as a character of its own. Unicode normalization (NFC)
+    merges each mark into its letter: the text looks the same on screen, and
+    the Vietnamese passage drops from 112 GPT-4o tokens to 50. Every passage
+    here is normalized this way. Amharic allows a separate saving that NFC does
+    not make: typed with ordinary spaces instead of the traditional word mark
+    ፡, its passage takes 187 GPT-4o tokens instead of 206.
   </p>
   <!-- Loads o200k, so it waits for the section like the chart does. -->
   {#if visible}<NfcFigure />{/if}
@@ -518,7 +534,7 @@
    * dark leather. */
   .tax {
     --fam-latin: #3f6283;
-    --fam-greek-cyrillic: #55703a;
+    --fam-greek-cyrillic: #4b6432;
     --fam-arabic-hebrew: #7a5510;
     --fam-east-asian: #954365;
     --fam-south-asian: #68498a;
@@ -622,6 +638,13 @@
     width: 0.8rem;
     height: 0.55rem;
     background: var(--fam);
+  }
+
+  .reading-key {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
   }
 
   /* The rows, a 1880s ledger of ruled lines: name, track, ratio. */
@@ -864,6 +887,12 @@
     .box {
       max-height: min(15rem, 34vh);
     }
+    /* A long name takes a second line rather than being cut short. */
+    .name {
+      overflow: visible;
+      white-space: normal;
+      line-height: 1.2;
+    }
     .legend,
     .key {
       gap: 0.1rem 0.6rem;
@@ -871,8 +900,13 @@
     }
   }
 
+  .passage-name {
+    margin: 1rem 0 0.2rem;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
   .passage {
-    margin: 1rem 0;
+    margin: 0 0 1rem;
   }
   .passage :global(.token) {
     unicode-bidi: isolate;

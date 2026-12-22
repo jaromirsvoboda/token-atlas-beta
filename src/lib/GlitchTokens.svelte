@@ -159,6 +159,12 @@
     overflow-wrap: anywhere;
     padding: 0.2rem 0;
   }
+  /* Wide enough for one line: a name broken in two reads as two tokens. */
+  @media (min-width: 640px) {
+    .specimen-name {
+      font-size: 0.8rem;
+    }
+  }
   .specimen-id {
     font-family: var(--hand, serif);
     font-size: 0.8rem;

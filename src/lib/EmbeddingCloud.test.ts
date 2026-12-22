@@ -95,7 +95,7 @@ describe('EmbeddingCloud (§6)', () => {
     const { container } = render(EmbeddingCloud)
     const text = container.textContent!.replace(/\s+/g, ' ')
     expect(text).toContain('by their embeddings, the vectors the model learned for them')
-    expect(text).toContain('␣SolidGoldMagikarp’s neighbors are a different crowd: mostly other usernames, control characters and byte fragments.')
+    expect(text).toContain('␣SolidGoldMagikarp’s neighbors are mostly other usernames, control characters and byte fragments.')
     expect(text).not.toMatch(/how the model uses them|similar roles/)
   })
 
@@ -107,6 +107,16 @@ describe('EmbeddingCloud (§6)', () => {
     expect(reading).toHaveTextContent('sits almost at the centroid, measured in the full 768 dimensions.')
     // Pass 12 (owner): no percentiles, ranks or token IDs in the reading.
     expect(reading.textContent).not.toMatch(/%|rank|ID/)
+  })
+
+  it('words a middling distance without placing the ring in the drawn cloud', async () => {
+    const meta = fixtureMeta()
+    meta.glitch_tokens[0].centroid_percentile = 0.5
+    const inner = fetch
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) =>
+      String(url).endsWith('cloud.meta.json') ? new Response(JSON.stringify(meta), { status: 200 }) : inner(url, init)))
+    const { findByTestId } = render(EmbeddingCloud)
+    expect(await findByTestId('cloud-reading')).toHaveTextContent('SolidGoldMagikarp is at a middling distance from the centroid, measured')
   })
 
   it('syncs card selection into the cloud and canvas selection back to the cards', async () => {
@@ -352,6 +362,45 @@ describe('EmbeddingCloud (§6)', () => {
     const result = render(EmbeddingCloud).getByTestId('cloud-result').textContent!.replace(/\s+/g, ' ')
     // The count is stated once, in the section lede; names and ranks live in the chart.
     expect(result).not.toMatch(/two of|seven sit|externalToEVA|51st/)
+  })
+
+  // Review: the one-row picker on phones must show the pressed button, and
+  // show that more buttons are off to the side, without moving the page.
+  it('scrolls the picker to the selected specimen and fades its edge while more follow', async () => {
+    const WIDTH = 100
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const picker = this.closest<HTMLElement>('.picker')
+      if (!picker) return new DOMRect()
+      if (this === picker) return new DOMRect(0, 0, WIDTH, 30)
+      const i = [...picker.children].indexOf(this)
+      return new DOMRect(i * 80 - picker.scrollLeft, 0, 70, 30)
+    })
+    const client = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(WIDTH)
+    const scroll = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(GLITCH_TOKENS.length * 80 - 10)
+    const page = vi.fn()
+    Element.prototype.scrollIntoView = page
+    try {
+      glitchSelection.id = GLITCH_TOKENS[0].gpt2Id
+      const { getByTestId } = render(EmbeddingCloud)
+      const last = GLITCH_TOKENS.length - 1
+      const picker = getByTestId(`cloud-pick-${GLITCH_TOKENS[0].gpt2Id}`).parentElement!
+      await waitFor(() => expect(picker).toHaveClass('more'))
+      expect(picker.scrollLeft).toBeLessThanOrEqual(0) // jsdom does not clamp
+      glitchSelection.id = GLITCH_TOKENS[last].gpt2Id
+      await waitFor(() => expect(picker.scrollLeft).toBeGreaterThanOrEqual(last * 80 + 70 - WIDTH))
+      await fireEvent.scroll(picker)
+      picker.scrollLeft = GLITCH_TOKENS.length * 80 - 10 - WIDTH
+      await fireEvent.scroll(picker)
+      await waitFor(() => expect(picker).not.toHaveClass('more'))
+      glitchSelection.id = GLITCH_TOKENS[0].gpt2Id
+      await waitFor(() => expect(picker.scrollLeft).toBeLessThanOrEqual(0))
+      expect(page).not.toHaveBeenCalled()
+    } finally {
+      rect.mockRestore()
+      client.mockRestore()
+      scroll.mockRestore()
+      delete (Element.prototype as Partial<Element>).scrollIntoView
+    }
   })
 
   it('drops the "crowd" clause when another specimen is among the nearest 100', () => {

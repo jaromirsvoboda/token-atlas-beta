@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import SectionRef from './SectionRef.svelte'
   import { whenSectionNear } from './inView'
   import { tokenTexts } from './tokenize'
@@ -262,11 +263,41 @@
         : p < 0.25
           ? 'is closer to the centroid than most tokens'
           : p < 0.75
-            ? 'sits mid-cloud'
+            ? 'is at a middling distance from the centroid'
             : p < 0.99
               ? 'is farther from the centroid than most tokens'
               : 'is farther from the centroid than almost every token'
   const visibleWhitespace = (s: string) => s.replaceAll(' ', '␣').replaceAll('\n', '⏎').replaceAll('\t', '⇥').replaceAll('\r', '␍').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
+
+  // On phones the specimen buttons are one sideways-scrolling row. Keep the
+  // pressed or focused one in view, moving the row and never the page
+  // (scrollIntoView could move both).
+  let picker = $state<HTMLElement | null>(null)
+  let moreSpecimens = $state(false)
+  function updateMore() {
+    if (picker) moreSpecimens = picker.scrollLeft + picker.clientWidth < picker.scrollWidth - 1
+  }
+  function reveal(button: HTMLElement) {
+    if (!picker) return
+    const row = picker.getBoundingClientRect()
+    const b = button.getBoundingClientRect()
+    const pad = Math.max(0, Math.min(40, (row.width - b.width) / 2)) // clears the fade
+    if (b.left - pad < row.left) picker.scrollLeft += b.left - pad - row.left
+    else if (b.right + pad > row.right) picker.scrollLeft += b.right + pad - row.right
+    updateMore()
+  }
+  $effect(() => {
+    const button = picker?.querySelector<HTMLElement>(`[data-testid="cloud-pick-${glitchSelection.id}"]`)
+    if (button) untrack(() => reveal(button))
+  })
+  $effect(() => {
+    if (!picker) return
+    updateMore()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(updateMore)
+    observer.observe(picker)
+    return () => observer.disconnect()
+  })
 </script>
 
 <div class="cloud">
@@ -281,21 +312,29 @@
       vectors the model learned for them; tokens it uses alike tend to sit close
       together. Pick a specimen with the buttons below, a card above or a ring
       on the map to see its ten nearest neighbors. ␣SolidGoldMagikarp’s neighbors
-      are a different crowd: mostly other usernames, control characters and byte
-      fragments.
+      are mostly other usernames, control characters and byte fragments.
     </p>
-    <div class="picker" role="group" aria-label="Specimen on the map">
+    <div
+      class="picker"
+      class:more={moreSpecimens}
+      role="group"
+      aria-label="Specimen on the map"
+      bind:this={picker}
+      onscroll={updateMore}
+    >
       {#each GLITCH_TOKENS as g (g.gpt2Id)}
         <button
           type="button"
           data-testid={`cloud-pick-${g.gpt2Id}`}
           class:active={glitchSelection.id === g.gpt2Id}
           aria-pressed={glitchSelection.id === g.gpt2Id}
-          onclick={() => (glitchSelection.id = g.gpt2Id)}>{g.display}</button
+          onclick={() => (glitchSelection.id = g.gpt2Id)}
+          onfocus={(e) => reveal(e.currentTarget)}>{g.display}</button
         >
       {/each}
     </div>
 
+    <div class="map">
     <div class="plot">
       <div
         role="img"
@@ -331,6 +370,7 @@
         {/each}
       </div>
     {/if}
+    </div>
     {#if selectedFigure && figures}
       <EmbeddingProjection token={selectedFigure} keptVariance={figures.pca_explained_variance} />
     {/if}
@@ -461,6 +501,37 @@
     .legend {
       position: static;
       margin-top: 0.5rem;
+      order: 2;
+    }
+    /* The list a specimen button changes comes straight after the drawing:
+       the buttons are one sideways-scrolling row, and the legend and reading
+       follow the neighbors. */
+    .picker {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      /* Room for the focus ring, which the scroll box would clip. */
+      padding: 0.25rem;
+    }
+    .picker button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    /* A fading right edge says that more buttons are off to the side. */
+    .picker.more {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    }
+    .map {
+      display: flex;
+      flex-direction: column;
+    }
+    .plot {
+      display: contents;
+    }
+    .neighbors {
+      order: 1;
+    }
+    .reading {
+      order: 3;
     }
   }
   .retry {
