@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you cite this work, please use these details."
+title: "Token Atlas: how language models cut text into tokens, and what tokens cost"
+type: software
+authors:
+  - family-names: Svoboda
+    given-names: Jaromír
+  - name: Claude
+url: "https://jaromirsvoboda.github.io/token-atlas/"
+repository-code: "https://github.com/jaromirsvoboda/token-atlas"
+license: MIT
+date-released: "2026-12-08"

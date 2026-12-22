@@ -8,19 +8,62 @@
   import { IMAGE_CREDITS } from './data/credits'
   import { GLITCH_SOURCE, GLITCH_SOURCE_URL } from './data/glitchTokens'
   import { asset } from './asset'
+
+  const PAGE_URL = 'https://jaromirsvoboda.github.io/token-atlas/'
+  const TITLE = 'Token Atlas: how language models cut text into tokens, and what tokens cost'
+  // The same authors, title, year and URL as CITATION.cff and the JSON-LD in index.html.
+  const BIBTEX = `@misc{svoboda2026tokenatlas,
+  author = {Svoboda, Jaromír and {Claude}},
+  title  = {{Token Atlas}: how language models cut text into tokens, and what tokens cost},
+  year   = {2026},
+  url    = {${PAGE_URL}}
+}`
+
+  let copied = $state<boolean | null>(null)
+
+  async function copyBibtex() {
+    // Emptied first, so a second press is announced again.
+    copied = null
+    try {
+      await navigator.clipboard.writeText(BIBTEX)
+      copied = true
+    } catch {
+      copied = false
+    }
+  }
 </script>
 
 <footer class="credits" data-testid="credits">
   <h2>About this atlas</h2>
   <p data-testid="colophon">
-    Every tokenizer on this page runs in your browser, and nothing you type
-    leaves it. The only request to another site fetches public price data
-    (LiteLLM’s cost map) when you reach <SectionRef n={8} />. The source code and the editorial
-    record, including every review and the claims ledger behind the facts,
-    are on
+    Every tokenizer on this page runs in your browser, and the page does not send
+    what you type anywhere. Your text travels only if you press “Copy link to this
+    text” and pass the link on: the link carries the text after the #, a part
+    browsers do not send to servers. The one request to another site fetches a
+    public price file (LiteLLM’s cost map) from GitHub when you reach
+    <SectionRef n={8} />. The source code and the editorial record, including every
+    review and the claims ledger behind the facts, are on
     <a href="https://github.com/jaromirsvoboda/token-atlas" target="_blank" rel="noreferrer">GitHub</a>.
     Created by Jaromír Svoboda and Claude.
   </p>
+  <div class="cite">
+    <p data-testid="cite">
+      Cite this atlas: Svoboda, J. and Claude (2026). <em>{TITLE}</em>.
+      <a href={PAGE_URL}>{PAGE_URL}</a>
+    </p>
+    <button type="button" onclick={copyBibtex}>Copy BibTeX</button>
+    <span class="status" aria-live="polite" data-testid="cite-status"
+      >{copied === null ? '' : copied ? 'BibTeX copied.' : 'Could not copy. Select the entry below.'}</span
+    >
+    {#if copied === false}
+      <textarea
+        readonly
+        rows="9"
+        aria-label="BibTeX entry"
+        value={BIBTEX}
+        onfocus={(event) => event.currentTarget.select()}></textarea>
+    {/if}
+  </div>
   <p>
     Further reading: Andrej Karpathy,
     <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noreferrer">“Let’s build the GPT Tokenizer”</a>
@@ -31,15 +74,19 @@
     (2023).
   </p>
   <p class="muted" data-testid="data-credits">
-    Tokenizers: gpt-tokenizer 4.1.2 and llama3-tokenizer-js 1.2.0 (MIT);
-    @huggingface/tokenizers 0.2.0 (Apache-2.0) running the published tokenizer
-    files of Google’s Gemma 4 and Alibaba’s Qwen3.6 (Apache-2.0) and of
-    DeepSeek V4.1 (MIT), as listed in the repository’s vocabulary licence notes.
-    Type: EB Garamond, Cinzel and IM Fell English (SIL Open Font License 1.1,
-    via Fontsource). Translations of Article 1 of the Universal Declaration of
-    Human Rights: United Nations, via the Unicode UDHR project. Training texts
-    for <SectionRef n={3} />: <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet
-    18 (public domain). Glitch-token specimens for <SectionRef n={6} />:
+    Seven tokenizers: GPT-2, GPT-4 (cl100k) and GPT-4o (o200k) through
+    gpt-tokenizer 4.1.2, Llama 3 through llama3-tokenizer-js 1.2.0 (both MIT), and
+    the published tokenizer files of Google’s Gemma 4 and Alibaba’s Qwen3.6
+    (Apache-2.0) and of DeepSeek V4.1 (MIT), run by @huggingface/tokenizers 0.2.0
+    (Apache-2.0). Built with Meta Llama 3. Type: EB Garamond, Cinzel and IM Fell
+    English (SIL Open Font License 1.1, via Fontsource).
+    <a href={asset('third-party-licenses.txt')}>Licenses for the bundled code, vocabularies and type</a>.
+  </p>
+  <p class="muted">
+    Translations of Article 1 of the Universal Declaration of Human Rights: United
+    Nations, via the Unicode UDHR project. Training texts for <SectionRef n={3} />:
+    <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet 18 (public
+    domain). Glitch-token specimens for <SectionRef n={6} />:
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
     Live prices: the LiteLLM cost map.
   </p>
@@ -109,6 +156,45 @@
     text-transform: uppercase;
     text-align: center;
     margin: 0 0 0.6rem;
+  }
+  .cite {
+    border-block: 1px solid var(--line);
+    padding: 0.6rem 0;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  .cite p {
+    margin: 0 0 0.5rem;
+  }
+  .cite button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+  }
+  .cite button:hover {
+    border-color: var(--rust);
+  }
+  .status {
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-left: 0.5rem;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.5rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: var(--ink);
+    background: var(--parchment-light);
+    border: 1px solid var(--control-line, var(--line));
+    border-radius: 3px;
   }
   .lede-credit {
     text-align: center;

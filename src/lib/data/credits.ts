@@ -1,8 +1,8 @@
 // Single source of truth for shipped imagery provenance. Every image under
 // /public/imagery/ is covered by exactly one entry here. One entry per
 // LICENSE HERITAGE: when several files share the same source-work and the
-// same license tag (e.g. the seven Carta Marina sea-creature crops), they
-// belong in a single entry with a multi-element `srcs` array; that's cleaner
+// same license tag (several crops of one map, say), they belong
+// in a single entry with a multi-element `srcs` array; that's cleaner
 // for the page-foot audit list and avoids restating the same license quote.
 // Verbatim quotes are mandatory per the editorial standard
 // (research/editorial/README.md); paraphrasing license language is exactly
@@ -81,32 +81,5 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
     licenseVerified: '2026-12-08',
     courtesy:
       'Detail from the Hunt-Lenox Globe (c. 1510), Rare Book Division, The New York Public Library. CC0.',
-  },
-  {
-    // Seven sea-creature crops used in the §6 specimen catalog, all from
-    // the same source-work and license-heritage (Olaus Magnus 1539, PD-old).
-    srcs: [
-      '/imagery/cm-flyfish.jpg',
-      '/imagery/cm-leviathan.jpg',
-      '/imagery/cm-orca.jpg',
-      '/imagery/cm-swordfish.jpg',
-      '/imagery/carta-marina-serpent.jpeg',
-      '/imagery/cm-seapig.jpg',
-      '/imagery/cm-blusen.webp',
-    ],
-    work:
-      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): the seven creatures in the §6 specimen catalog',
-    // The license text is on each file page, not on the category page, so
-    // the link goes to one of the seven (ledger C-077).
-    source:
-      'Wikimedia Commons (file pages under Category:Details of Carta marina (Magnus))',
-    sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Carta_Marina_Blüsen.png',
-    license: 'PD-old (life + 100)',
-    licenseQuote:
-      'The author died in 1557, so this work is in the public domain in its country of origin and other countries and areas where the copyright term is the author’s life plus 100 years or fewer. This work is in the public domain in the United States because it was published (or registered with the U.S. Copyright Office) before January 1, 1931.',
-    licenseVerified: '2026-12-08',
-    courtesy:
-      'Sea-creature crops from Olaus Magnus, Carta Marina (1539). Public domain.',
   },
 ]
