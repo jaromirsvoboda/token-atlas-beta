@@ -2,21 +2,19 @@
   import { GEMINI_DEFAULT_TOKENS, claudeTokens, openaiTokens } from './imageTokens'
   import { formatUsd } from './cost'
   import { PRICE_SNAPSHOT } from './data/pricing'
-  import { livePriceRows } from './data/livePrices.svelte'
 
-  // The prose prices the phone photo on GPT-6.2 Astra at the snapshot rate
-  // (images are input tokens; ledger C-179), at the live rate once the §8
-  // refresh lands, like the rest of §8.
-  const astraRate = $derived(
-    livePriceRows().find((m) => m.id === 'gpt-6.2-astra')?.inputPerM ??
-      PRICE_SNAPSHOT.find((m) => m.id === 'gpt-6.2-astra')?.inputPerM ??
-      0,
-  )
-  const perThousand = (tokens: number) => formatUsd((tokens * astraRate * 1000) / 1e6)
+  // OpenAI's image guide lists gpt-6-astra, not the later Astra releases, so
+  // the figure and its dollar amounts use that model at its own listed input
+  // rate. It has no row in PRICE_SNAPSHOT (checked 2026-12-22, pass 13 F97).
+  const ASTRA_IMAGE_RATE = 10
+  const perThousand = (tokens: number) => formatUsd((tokens * ASTRA_IMAGE_RATE * 1000) / 1e6)
   const phoneDefault = openaiTokens(4032, 3024, 'original') ?? 0
   const phoneHigh = openaiTokens(4032, 3024, 'high') ?? 0
   const phoneClaude = claudeTokens(4032, 3024, 'high').tokens
   const phoneClaudeSmall = claudeTokens(1024, 768, 'high').tokens
+  // Claude 4.7 and later share one image rule, so the label follows whichever
+  // Opus the price table carries.
+  const claudeName = PRICE_SNAPSHOT.find((m) => m.id.startsWith('claude-opus'))?.name ?? 'Claude Opus 5.5'
 
   const IMAGES = [
     { id: 'phone', label: 'Phone photo, 4032 × 3024', w: 4032, h: 3024 },
@@ -25,9 +23,9 @@
     { id: 'thumb', label: 'Thumbnail, 512 × 512', w: 512, h: 512 },
   ]
   const MODELS = [
-    { id: 'claude', label: 'Claude Opus 5.5', cls: 'm-claude' },
-    { id: 'astra', label: 'GPT-6.2 Astra, default', cls: 'm-astra' },
-    { id: 'astrahigh', label: 'GPT-6.2 Astra, detail high', cls: 'm-astrahigh' },
+    { id: 'claude', label: claudeName, cls: 'm-claude' },
+    { id: 'astra', label: 'GPT-6 Astra, default', cls: 'm-astra' },
+    { id: 'astrahigh', label: 'GPT-6 Astra, detail high', cls: 'm-astrahigh' },
     { id: 'gemini', label: 'Gemini 4, default', cls: 'm-gemini' },
   ]
 
@@ -68,7 +66,9 @@
 
 <div class="imgtok">
   <h3>A picture is tokens too</h3>
-  <p data-testid="image-intro">Anthropic and OpenAI shrink an image that exceeds their size cap, cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge for each square; GPT-6.2 Astra’s default cap is so large that a phone photo goes through whole. Gemini 4 charges a flat {GEMINI_DEFAULT_TOKENS.toLocaleString('en-US')} tokens per image at its default setting, so a thumbnail costs more there than anywhere else.</p>
+  <details class="expedition" data-testid="image-details">
+  <summary data-testid="image-summary">Side expedition: one phone photo can cost {phoneDefault.toLocaleString('en-US')} tokens</summary>
+  <p data-testid="image-intro">Anthropic and OpenAI shrink an image that exceeds their size cap, cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge by the square (GPT-6 Astra adds 20%). Astra’s default cap is so large that a phone photo goes through whole. Gemini 4 charges a flat {GEMINI_DEFAULT_TOKENS.toLocaleString('en-US')} tokens per image at its default setting, so a thumbnail takes three to four times as many tokens there as on Claude or GPT.</p>
 
   <figure data-testid="image-tokens" role="img" aria-label={label} bind:this={figure}>
     <ul class="legend" aria-hidden="true">
@@ -77,7 +77,7 @@
     {#each rows as r}
       <div class="row" class:narrow data-testid={`image-row-${r.id}`} aria-hidden="true">
         <div class="pic">
-          <svg width="90" height={r.h * SCALE + 2} viewBox={`0 0 90 ${r.h * SCALE + 2}`}>
+          <svg width="91" height={r.h * SCALE + 2} viewBox={`0 0 91 ${r.h * SCALE + 2}`}>
             <rect class="outline" x="0.5" y="0.5" width={r.w * SCALE} height={r.h * SCALE} />
           </svg>
           <div class="cap">{r.label}</div>
@@ -94,20 +94,26 @@
     {/each}
     <figcaption data-testid="image-caption">Input tokens per image; outlines drawn to scale.</figcaption>
   </figure>
-  <p data-testid="image-phone">The phone photo is the trap. At GPT-6.2 Astra’s default setting one photo costs {phoneDefault.toLocaleString('en-US')} tokens, or {perThousand(phoneDefault)} per thousand photos; asking for <code>detail: "high"</code> caps it at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On Claude Opus 5.5 the same photo costs {phoneClaude.toLocaleString('en-US')} tokens, and {phoneClaudeSmall.toLocaleString('en-US')} if you shrink it to 1024 × 768 pixels before sending.</p>
+  <p data-testid="image-phone">The phone photo is the trap. At GPT-6 Astra’s default setting and ${ASTRA_IMAGE_RATE} per million input tokens, a thousand such photos cost {perThousand(phoneDefault)}; asking for <code>detail: "high"</code> caps each at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On {claudeName} the same photo costs {phoneClaude.toLocaleString('en-US')} tokens, and {phoneClaudeSmall.toLocaleString('en-US')} if you shrink it to 1024 × 768 pixels before sending.</p>
   <p data-testid="image-pdf">A PDF sent to Claude is billed twice over: the text of each page, typically 1,500 to 3,000 tokens, and a picture of the page, up to 1,568 more.</p>
-  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic vision</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Anthropic PDF support</a>, <a href="https://developers.openai.com/api/docs/guides/images-vision">OpenAI images and vision</a>, <a href="https://aistudio.google.com/docs/media-resolution">Gemini media resolution</a>.</p>
+  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic vision</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Anthropic PDF support</a>, <a href="https://developers.openai.com/api/docs/guides/images-vision">OpenAI images and vision</a>, <a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a>, <a href="https://aistudio.google.com/docs/media-resolution">Gemini media resolution</a>.</p>
+  </details>
 </div>
 
 <style>
+  .imgtok { --prov-google: #3d6470; }
+  @media (prefers-color-scheme: dark) { .imgtok { --prov-google: #8db7c0; } }
   .imgtok p { line-height: 1.6; }
+  .expedition { margin: 0.8rem 0 1.5rem; border: 1px solid var(--line); border-radius: 5px; padding: 0 1rem; }
+  summary { cursor: pointer; padding: 0.7rem 0; font-family: var(--display, serif); color: var(--rust); letter-spacing: 0.02em; }
+  .expedition[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 0.8rem; }
   figure { margin: 1rem 0; }
   .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0.4rem 0; margin: 0 0 0.5rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 0.8rem; color: var(--ink-soft); }
   .sw { display: inline-block; width: 0.9rem; height: 0.6rem; margin-right: 0.35rem; }
   .m-claude { background: var(--rust); }
   .m-astra { background: var(--ink); }
-  .m-astrahigh { background: var(--rust-soft); }
-  .m-gemini { background: repeating-linear-gradient(135deg, var(--ink-soft) 0 2px, var(--parchment-light) 2px 4px); outline: 1px solid var(--ink-soft); outline-offset: -1px; }
+  .m-astrahigh { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--parchment-light) 2px 4px); outline: 1px solid var(--ink); outline-offset: -1px; }
+  .m-gemini { background: var(--prov-google); }
   .row { display: flex; gap: 1.5rem; align-items: flex-start; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
   .row.narrow { flex-direction: column; gap: 0.5rem; }
   .pic { flex: 0 0 auto; }
@@ -119,6 +125,5 @@
   .fill { height: 0.9rem; flex: none; }
   .num { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
   .sources { font-size: 0.8rem; color: var(--ink-soft); }
-  .imgtok p { line-height: 1.6; }
   figcaption { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; margin-top: 0.5rem; }
 </style>

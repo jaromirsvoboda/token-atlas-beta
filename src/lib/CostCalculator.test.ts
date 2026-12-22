@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CostCalculator from './CostCalculator.svelte'
 import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
 import { keptAtPublishedRate, liveOverlay } from './data/livePrices.svelte'
+import { bill } from './billState.svelte'
 import { LITELLM_URL } from './data/livePricing'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -26,6 +27,8 @@ describe('CostCalculator (§8)', () => {
   afterEach(() => {
     vi.useRealTimers()
     liveOverlay.prices = null
+    bill.modelId = null
+    bill.replyTokens = 200
   })
 
   it('renders a row with a cost for every priced model', async () => {
@@ -70,6 +73,69 @@ describe('CostCalculator (§8)', () => {
       expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeGreaterThan(before),
     )
   })
+
+  it('says what the typed text costs out of the total', async () => {
+    const { getByTestId } = render(CostCalculator)
+    const line = () => getByTestId('cost-readout').textContent!.replace(/\s+/g, ' ')
+    await waitFor(() => expect(line()).toMatch(/^Sent 1,000 times to .+, your text costs (≈ )?\$[\d.,]+ of the (≈ )?\$[\d.,]+\. The rest is the replies\./), { timeout: 15000 })
+    // The two amounts are the picked row's own input cost and total.
+    const row = getByTestId(`row-${MODEL_PRICES[0].id}`)
+    const cells = () => [row.querySelector('td.split'), row.querySelector(`[data-testid^="cost-"]`)].map((c) => c!.textContent!.replace(/[^$\d.,]/g, ''))
+    expect(line().match(/\$[\d.,]*\d/g)).toEqual(cells())
+    // One request is named as such, so the price never reads as per 1,000.
+    await fireEvent.change(getByTestId('requests-select'), { target: { value: '1' } })
+    await waitFor(() => expect(line()).toMatch(/^Sent once to .+\. The rest is the reply\./))
+    expect(line().match(/\$[\d.,]*\d/g)).toEqual(cells())
+    const before = line()
+    await fireEvent.input(getByTestId('cost-input'), { target: { value: 'hi' } })
+    await waitFor(() => expect(line()).not.toBe(before))
+  }, 30000)
+
+  it('follows the model and reply length shared by §8', async () => {
+    const other = MODEL_PRICES.find((m) => m.id === 'gpt-5.5') ?? MODEL_PRICES[1]
+    const { getByTestId } = render(CostCalculator)
+    bill.modelId = other.id
+    bill.replyTokens = 1500
+    await waitFor(() => expect(getByTestId('cost-readout').textContent).toContain(`to ${other.name},`))
+    expect((getByTestId('output-select') as HTMLSelectElement).value).toBe('1500')
+    await fireEvent.change(getByTestId('output-select'), { target: { value: '4000' } })
+    expect(bill.replyTokens).toBe(4000)
+    bill.replyTokens = 321
+    await waitFor(() => expect((getByTestId('output-custom') as HTMLInputElement).value).toBe('321'))
+  })
+
+  it('falls back to the first row for a model id the table does not have', () => {
+    bill.modelId = 'no-such-model'
+    const { getByTestId } = render(CostCalculator)
+    expect(getByTestId('cost-readout').textContent).toContain('your text costs')
+  })
+
+  it('warns beside the table that Claude counts run low, and folds the fine print', () => {
+    const { getByTestId } = render(CostCalculator)
+    const note = getByTestId('estimate-note')
+    expect(note.textContent!.replace(/\s+/g, ' ')).toContain('Claude counts here run low')
+    // Scoped to the models the September 2026 article measured (Opus 4.8 to Fable 5.1).
+    expect(note.textContent!.replace(/\s+/g, ' ')).toContain('Claude models from Opus 4.8 to Fable 5.1 counted about 1.4 to 1.7 times as many tokens as o200k')
+    expect(note.textContent).not.toContain('4.7')
+    // o200k is not the stand-in for every other row (DeepSeek, GPT-3.5 Turbo).
+    expect(note.textContent!.replace(/\s+/g, ' ')).toContain('o200k stands in for the first two and the Gemma 4 tokenizer for Gemini')
+    expect(note.querySelector('a')!.getAttribute('href')).toContain('playcode.io')
+    const fine = getByTestId('cost-fine') as HTMLDetailsElement
+    expect(fine.open).toBe(false)
+    expect(fine.contains(getByTestId('cost-notes'))).toBe(true)
+    expect(fine.contains(getByTestId('price-disclaimer'))).toBe(true)
+    expect(fine.contains(note)).toBe(false)
+  })
+
+  it('announces the summary after the reader changes something, not on load', async () => {
+    const { getByTestId, container } = render(CostCalculator)
+    await waitFor(() => expect(getByTestId('cost-readout').textContent).toContain('replies'), { timeout: 15000 })
+    const status = container.querySelector('[role="status"]')!
+    await new Promise((r) => setTimeout(r, 1500))
+    expect(status.textContent).toBe('')
+    await fireEvent.input(getByTestId('cost-input'), { target: { value: 'hi' } })
+    await waitFor(() => expect(status.textContent).toMatch(/tokens; cheapest .+ dearest /), { timeout: 5000 })
+  }, 30000)
 
   it('shows a dated price disclaimer', () => {
     const { getByTestId } = render(CostCalculator)
@@ -168,6 +234,7 @@ describe('CostCalculator (§8)', () => {
     const text = render(CostCalculator).getByTestId('price-disclaimer').textContent ?? ''
     expect(text).toContain(PRICING_VERIFIED)
     expect(text).not.toMatch(/refreshed/i)
+    expect(document.querySelector('[data-testid=cost-fine] summary')!.textContent).toContain(`prices checked ${PRICING_VERIFIED}`)
   })
 
   it('prices every row through the shared live overlay and says so once', async () => {
@@ -186,6 +253,10 @@ describe('CostCalculator (§8)', () => {
     const n = MODEL_PRICES.length
     expect(note).toContain(`Rates for ${held ? `${n - held} of our ${n} models` : `all ${n} of our models`} were refreshed`)
     expect(getByTestId('live-prices-note').textContent).toMatch(/refreshed just now/)
+    // The closed summary is the only provenance in view, so it follows.
+    const summary = getByTestId('cost-fine').querySelector('summary')!.textContent
+    expect(summary).toContain('prices refreshed just now from LiteLLM')
+    expect(summary).not.toContain(PRICING_VERIFIED)
     // Pass 11 P1-2: no second, older-looking "Prices as of" date beside it.
     expect(note).not.toMatch(/as of/i)
   })

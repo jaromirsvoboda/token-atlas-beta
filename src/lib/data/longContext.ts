@@ -1,5 +1,5 @@
-// Long-context accuracy data for the §8 figure "A bigger window is not a
-// better window". Both panels are snapshots fetched 2026-12-11; the panel A
+// Long-context accuracy data for the two §8 charts under "Long contexts lose
+// accuracy". Both are snapshots fetched 2026-12-11; the panel A
 // snapshot is kept verbatim in research/editorial/contextarena-mrcr8-2026-12-11.json
 // (avg_score x 100, one decimal) and a test compares the two.
 
@@ -45,7 +45,7 @@ export const MRCR_SERIES: LengthSeries[] = [
 ]
 
 export interface SlopeRow {
-  id: 'argon' | 'astra' | 'opus55'
+  id: 'astra' | 'opus55'
   label: string
   /** GraphWalks BFS F1 up to 128K. */
   short: number
@@ -53,13 +53,14 @@ export interface SlopeRow {
   long: number
 }
 
+// The card is for Gemini 4 Argon, which Google retired on 2026-12-15; its own
+// row is not plotted, the two rival runs on the card are.
 export const GRAPHWALKS_SOURCE = 'https://deepmind.google/models/model-cards/gemini-4-argon/'
 export const GRAPHWALKS_NOTE = 'GraphWalks BFS F1, self-computed by Google for all models'
 export const GRAPHWALKS_SHORT = 'up to 128K'
 export const GRAPHWALKS_LONG = '256K–1M'
 
 export const GRAPHWALKS: SlopeRow[] = [
-  { id: 'argon', label: 'Gemini 4 Argon', short: 99.7, long: 84.2 },
   { id: 'astra', label: 'GPT-6 Astra', short: 98.7, long: 71.8 },
   { id: 'opus55', label: 'Claude Opus 5.5', short: 90.6, long: 66.8 },
 ]

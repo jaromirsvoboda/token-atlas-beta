@@ -76,8 +76,8 @@
 </script>
 
 <div class="format">
-  <h3>The same table, six ways</h3>
-  <p data-testid="format-intro">Compacting JSON is one choice; the format is a bigger one. Below, one twenty-row table of employees is written six ways. CSV names each field once, in its header. JSON and YAML repeat every field name in every row, and XML writes it twice, to open the field and to close it, so XML costs 2.8 times as much as CSV.</p>
+  <h3>What your data format costs</h3>
+  <p data-testid="format-intro">Whitespace and markup are billed like any other text. Below, one twenty-row table of employees is written six ways. CSV names each field once, in its header. JSON and YAML repeat every field name in every row, and XML writes it twice, to open the field and to close it, so XML costs 2.8 times as much as CSV.</p>
 
   <figure data-testid="format-bars" bind:this={figure}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={chartLabel}>
@@ -122,7 +122,8 @@
     <summary>Show the six versions</summary>
     {#each FORMAT_SAMPLES as s (s.id)}
       <h4>{s.label}</h4>
-      <pre data-testid={`format-sample-${s.id}`}>{s.text}</pre>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- A scrolling sample must be reachable by keyboard. -->
+      <pre data-testid={`format-sample-${s.id}`} tabindex="0" role="group" aria-label={`${s.label} sample`}>{s.text}</pre>
     {/each}
   </details>
 </div>
@@ -133,9 +134,9 @@
   svg { display: block; max-width: 100%; }
   .lab { font-family: var(--serif, serif); font-size: 13px; fill: var(--ink); }
   .num { font-family: var(--serif, serif); font-size: 13px; font-variant-numeric: tabular-nums; fill: var(--ink); }
-  .mult { font-family: var(--serif, serif); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; fill: var(--rust); }
+  .mult { font-family: var(--serif, serif); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; fill: var(--ink); }
   .bar { fill: var(--ink-soft); opacity: 0.55; }
-  .bar.cheap { fill: var(--rust); opacity: 1; }
+  .bar.cheap { fill: var(--ink); opacity: 1; }
   figcaption { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
   details { margin: 0.5rem 0 1rem; }
   summary { cursor: pointer; }

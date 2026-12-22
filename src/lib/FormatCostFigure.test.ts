@@ -52,6 +52,16 @@ describe('FormatCost figure', () => {
     expect(getByTestId('html-count-text').closest('text')!.textContent).not.toContain('×')
   })
 
+  it('makes every sample reachable and named for the keyboard', () => {
+    const { getByTestId } = render(FormatCost)
+    for (const id of Object.keys(EXPECTED)) {
+      const pre = getByTestId(`format-sample-${id}`)
+      expect(pre.getAttribute('tabindex')).toBe('0')
+      expect(pre.getAttribute('role')).toBe('group')
+      expect(pre.getAttribute('aria-label')).toMatch(/sample$/)
+    }
+  })
+
   it('says so when counting fails, instead of "counting"', async () => {
     mode.fail = true
     try {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    GRAPHWALKS, GRAPHWALKS_LONG, GRAPHWALKS_SHORT, MRCR_SERIES, MRCR_TICKS, MRCR_TEST,
+    GRAPHWALKS, GRAPHWALKS_LONG, GRAPHWALKS_SHORT, GRAPHWALKS_SOURCE, MRCR_SERIES, MRCR_TICKS, MRCR_TEST,
   } from './data/longContext'
 
   // Two static panels. Each measures its own width so the pair sits side by
@@ -28,18 +28,29 @@
   const WA = $derived(Math.max(300, Math.round(wA)))
   const WB = $derived(Math.max(300, Math.round(wB)))
 
+  // The path states the range across all four series; the charts stay folded.
+  const at = (tokens: number) => MRCR_SERIES.flatMap((s) => s.points.filter((p) => p.tokens === tokens).map((p) => p.score))
+  const SHORT_MIN = Math.min(...at(8192))
+  const LONG_MIN = Math.min(...at(524288)), LONG_MAX = Math.max(...at(524288))
+
   const H = 230, T = 12, B = 34
-  const DASH: Record<string, string> = { opus5: '', gpt56: '6 3', gpt55: '2 3', gemini37: '9 3 2 3' }
-  const COLOR: Record<string, string> = {
-    opus5: 'var(--rust)', gpt56: 'var(--ink)', gpt55: 'var(--ink-soft)', gemini37: 'var(--rust)',
-  }
-  const pct = (v: number) => `${v}%`
+  const DASH: Record<string, string> = { opus5: '', gpt56: '', gpt55: '6 3', gemini37: '9 3 2 3' }
+  // One colour per provider, in both charts and in the image figure; a second
+  // line from the same provider is told apart by its dash.
+  const ANTHROPIC = 'var(--rust)', OPENAI = 'var(--ink)', GOOGLE = 'var(--prov-google)'
+  const COLOR: Record<string, string> = { opus5: ANTHROPIC, gpt56: OPENAI, gpt55: OPENAI, gemini37: GOOGLE }
+  const SLOPE_COLOR: Record<string, string> = { astra: OPENAI, opus55: ANTHROPIC }
 
   // Panel A: log2 length axis, accuracy 0-100.
   const AL = 34, AR = 112
   const lo = Math.log2(8192), hi = Math.log2(1048576)
   const ax = (tokens: number) => AL + ((Math.log2(tokens) - lo) / (hi - lo)) * (WA - AL - AR)
   const ay = (v: number) => T + (1 - v / 100) * (H - T - B)
+
+  // On a phone the last two ticks are one octave apart and would touch, so
+  // they grow away from each other.
+  const tickAnchor = (tokens: number) =>
+    WA >= 420 || tokens < 524288 ? 'middle' : tokens === 524288 ? 'end' : 'start'
 
   // Push labels apart (top to bottom) so none sits closer than `gap` px.
   function spread<R extends { y: number }>(rows: R[], gap: number): R[] {
@@ -109,25 +120,30 @@
     return { left, top: svgRect.bottom - figRect.top + 4, above: false }
   })
 
-  // Panel B: slope chart, two columns.
-  const BL = 44, BR = 140
+  // Panel B: slope chart, two columns, on the same 0-100% scale as panel A so
+  // the two sets of drops can be compared by eye.
+  const BL = 78, BR = 122
   const bx0 = $derived(BL), bx1 = $derived(WB - BR)
-  const by = (v: number) => T + (1 - (v - 50) / 50) * (H - T - B)
+  const by = ay
   // Slope-chart end labels, spread apart on each side (min 14 px).
   const slopeL = $derived(Object.fromEntries(spread(GRAPHWALKS.map((g) => ({ id: g.id, y: by(g.short) })), 14).map((r) => [r.id, r.y])))
-  const slopeR = $derived(Object.fromEntries(spread(GRAPHWALKS.map((g) => ({ id: g.id, y: by(g.long) })), 14).map((r) => [r.id, r.y])))
+  const slopeR = $derived(Object.fromEntries(spread(GRAPHWALKS.map((g) => ({ id: g.id, y: by(g.long) })), 30).map((r) => [r.id, r.y])))
   const labelB =
     `GraphWalks BFS F1, ${GRAPHWALKS_SHORT} versus ${GRAPHWALKS_LONG}: ` +
     GRAPHWALKS.map((g) => `${g.label} ${g.short} to ${g.long}`).join('; ') + '.'
 </script>
 
 <h3>Long contexts lose accuracy</h3>
-<p data-testid="rot-intro">A long chat costs more, and past some length it also works worse. Anthropic’s documentation says: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” The left panel shows one retrieval test at up to eight lengths: identical requests are hidden in a long conversation, and the model must repeat the answer to one of them, named by position. The score is how closely its reply matches the right one. At 8,000 tokens every model scores 98.7% or more; Claude Opus 5 scores 42.5% at 512,000, half its window.</p>
+<p data-testid="rot-intro">A long chat costs more, and past some length it also works worse. Anthropic’s documentation says: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” In one test, identical requests are buried in a long conversation, each answered differently, and the model has to reproduce the answer to one of them, named by its position. The score is how closely its reply matches. Context Arena had not run the newest models in December 2026, but four slightly older ones all reach {SHORT_MIN}% or more at 8,000 tokens; at 512,000 they score between {LONG_MIN}% and {LONG_MAX}%. Send the part of a document the question needs, not the archive.</p>
+
+<details class="expedition" data-testid="rot-details">
+<summary>Side expedition: the curves, and two newer models</summary>
+<p data-testid="rot-how">The first chart shows the retrieval test at up to eight lengths.</p>
 
 <figure class="rot" data-testid="context-rot" bind:this={figureEl} onpointerleave={() => (hovered = null)}>
   <div class="panels">
     <div class="panel" bind:this={elA}>
-      <div class="cap">Same test at eight lengths</div>
+      <div class="cap">One test at eight lengths</div>
       <svg viewBox={`0 0 ${WA} ${H}`} width={WA} height={H} role="img" aria-label={labelA} data-testid="rot-panel-a" bind:this={svgA} onpointerleave={() => (hovered = null)}>
         {#if shownCol}
           <rect class="band" x={shownCol.left} y={0} width={shownCol.right - shownCol.left} height={H} />
@@ -140,7 +156,7 @@
         <line class="axis" x1={AL} x2={AL} y1={ay(100)} y2={ay(0)} />
         {#each MRCR_TICKS as t (t.tokens)}
           <line class="axis" x1={ax(t.tokens)} x2={ax(t.tokens)} y1={ay(0)} y2={ay(0) + 4} />
-          <text class="tick" x={ax(t.tokens)} y={ay(0) + 17} text-anchor="middle">{t.label}</text>
+          <text class="tick" x={ax(t.tokens)} y={ay(0) + 17} text-anchor={tickAnchor(t.tokens)}>{t.label}</text>
         {/each}
         <text class="tick" x={(AL + WA - AR) / 2} y={H - 3} text-anchor="middle">context length (tokens)</text>
         {#each MRCR_SERIES as s (s.id)}
@@ -179,21 +195,27 @@
     </div>
 
     <div class="panel" bind:this={elB}>
-      <div class="cap">Current flagships, two lengths</div>
+      <div class="cap">Newer models, two lengths</div>
       <svg viewBox={`0 0 ${WB} ${H}`} width={WB} height={H} role="img" aria-label={labelB} data-testid="rot-panel-b">
-        <line class="ref" x1={bx0} x2={bx1} y1={by(50)} y2={by(50)} />
-        <text class="tick" x={bx0 + 4} y={by(50) - 3}>50</text>
-        <text class="tick" x={bx0} y={H - 6} text-anchor="middle">{GRAPHWALKS_SHORT}</text>
-        <text class="tick" x={bx1} y={H - 6} text-anchor="middle">{GRAPHWALKS_LONG}</text>
-        <line class="axis" x1={bx0} x2={bx0} y1={by(100)} y2={by(50)} />
-        <line class="axis" x1={bx1} x2={bx1} y1={by(100)} y2={by(50)} />
-        {#each GRAPHWALKS as g, i (g.id)}
-          {@const c = ['var(--rust)', 'var(--ink)', 'var(--ink-soft)'][i]}
-          <line class="line" data-testid={`rot-slope-${g.id}`} x1={bx0} y1={by(g.short)} x2={bx1} y2={by(g.long)} stroke={c} stroke-dasharray={['', '6 3', '2 3'][i] || undefined} />
+        <line class="ref" x1={AL} x2={bx1} y1={by(50)} y2={by(50)} />
+        <text class="tick" x={AL - 5} y={by(50) + 4} text-anchor="end">50%</text>
+        <text class="tick" x={AL - 5} y={by(100) + 4} text-anchor="end">100%</text>
+        <text class="tick" x={AL - 5} y={by(0) + 4} text-anchor="end">0</text>
+        <line class="axis" x1={AL} x2={bx1} y1={by(0)} y2={by(0)} />
+        <line class="axis" x1={AL} x2={AL} y1={by(100)} y2={by(0)} />
+        <line class="axis" x1={bx0} x2={bx0} y1={by(0)} y2={by(0) + 4} />
+        <line class="axis" x1={bx1} x2={bx1} y1={by(0)} y2={by(0) + 4} />
+        <text class="tick" x={bx0} y={by(0) + 17} text-anchor="middle">{GRAPHWALKS_SHORT}</text>
+        <text class="tick" x={bx1} y={by(0) + 17} text-anchor="middle">{GRAPHWALKS_LONG}</text>
+        <text class="tick" x={(bx0 + bx1) / 2} y={H - 3} text-anchor="middle">context length (tokens)</text>
+        {#each GRAPHWALKS as g (g.id)}
+          {@const c = SLOPE_COLOR[g.id]}
+          <line class="line" data-testid={`rot-slope-${g.id}`} x1={bx0} y1={by(g.short)} x2={bx1} y2={by(g.long)} stroke={c} />
           <circle cx={bx0} cy={by(g.short)} r="3" fill={c} />
           <circle cx={bx1} cy={by(g.long)} r="3" fill={c} />
-          <text class="lab" x={bx0 - 8} y={slopeL[g.id] + 4} text-anchor="end" fill={c}>{g.short}</text>
-          <text class="lab" x={bx1 + 8} y={slopeR[g.id] + 4} fill={c}>{g.long} {g.label}</text>
+          <text class="lab" x={bx0 - 6} y={slopeL[g.id] + 4} text-anchor="end" fill={c}>{g.short}%</text>
+          <text class="lab" x={bx1 + 8} y={slopeR[g.id]} fill={c}>{g.long}%</text>
+          <text class="lab" x={bx1 + 8} y={slopeR[g.id] + 13} fill={c}>{g.label}</text>
         {/each}
       </svg>
     </div>
@@ -216,16 +238,36 @@
     </div>
   {/if}
   <figcaption data-testid="context-rot-caption">
-    Left: how closely each reply matches the right one on the same retrieval test (MRCR v2, eight hidden requests) at each length, run independently by <a href="https://contextarena.ai/">Context Arena</a>; models one generation older than the price table, as the newest are not yet tested there. Right: OpenAI’s graph-search test GraphWalks on current models, run by Google on Gemini 4 Argon, GPT-6 Astra and Claude Opus 5.5 and published on the <a href="https://deepmind.google/models/model-cards/gemini-4-argon/">Gemini 4 Argon model card</a>.
+    First chart: MRCR v2 with eight hidden requests, run independently by <a href="https://contextarena.ai/">Context Arena</a>, which had not tested the newest models when we took these figures in December 2026. Second chart: GraphWalks, OpenAI’s graph-search test, as run by Google for the <a href={GRAPHWALKS_SOURCE}>model card of Gemini 4 Argon</a>, a model it has since retired.
   </figcaption>
 </figure>
-<p data-testid="rot-current">The current flagships hold up better. On GraphWalks, Claude Opus 5.5 scores 90.6% up to 128,000 tokens and 66.8% from 256,000 to a million, and GPT-6 Astra falls from 98.7% to 71.8%; Google’s own Gemini 4 Argon falls least, from 99.7% to 84.2%. On OpenAI’s version of the retrieval test at the left, OpenAI reports 96.3% for GPT-6 Astra from 512,000 to a million tokens, its best run across effort settings and the one result here that stays flat. Send the part of a document the question needs, not the archive.</p>
+<div class="sr-only">
+  <table data-testid="rot-table">
+    <caption>Accuracy on {MRCR_TEST} by context length, percent</caption>
+    <thead><tr><th scope="col">Length</th>{#each MRCR_SERIES as s (s.id)}<th scope="col">{s.label}</th>{/each}</tr></thead>
+    <tbody>
+      {#each LENGTHS as tokens (tokens)}
+        <tr>
+          <th scope="row">{lengthLabel(tokens)}</th>
+          {#each MRCR_SERIES as s (s.id)}<td>{s.points.find((p) => p.tokens === tokens)?.score ?? 'not run'}</td>{/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</div>
+<p data-testid="rot-current">On the second test, GPT-6 Astra scores 98.7% up to 128,000 tokens and 71.8% from 256,000 to a million; Claude Opus 5.5 goes from 90.6% to 66.8%. Not every result falls like that: on its own version of the first test, OpenAI reports 96.3% for GPT-6 Astra from 512,000 to a million tokens, its best run across effort settings.</p>
 <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic context windows</a>, <a href="https://openai.com/index/gpt-6-astra/">OpenAI GPT-6 Astra</a> (“Evaluation scores are the maximum at any effort”).</p>
+</details>
 
 <style>
-  .rot { margin: 1rem 0; position: relative; }
-  .panels { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; }
+  .rot { margin: 1rem 0; position: relative; --prov-google: #3d6470; }
+  @media (prefers-color-scheme: dark) { .rot { --prov-google: #8db7c0; } }
+  .expedition { margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 5px; padding: 0 1rem; }
+  summary { cursor: pointer; padding: 0.7rem 0; font-family: var(--display, serif); color: var(--rust); letter-spacing: 0.02em; }
+  .expedition[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 0.8rem; }
+  .panels { display: flex; flex-wrap: wrap; gap: 1.5rem 1rem; }
   .panel { flex: 1 1 300px; min-width: 0; }
+  .expedition p { line-height: 1.6; }
   .panel svg { display: block; max-width: 100%; }
   .cap {
     font-variant: small-caps;

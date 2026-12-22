@@ -13,7 +13,7 @@ describe('ContextRot figure', () => {
     expect(getByTestId('rot-panel-a').getAttribute('role')).toBe('img')
     expect(getByTestId('rot-panel-b').getAttribute('role')).toBe('img')
     for (const id of ['opus5', 'gpt56', 'gpt55', 'gemini37']) expect(getByTestId(`rot-line-${id}`)).toBeTruthy()
-    for (const id of ['argon', 'astra', 'opus55']) expect(getByTestId(`rot-slope-${id}`)).toBeTruthy()
+    for (const id of ['astra', 'opus55']) expect(getByTestId(`rot-slope-${id}`)).toBeTruthy()
     expect(getByTestId('context-rot-caption').textContent).toContain('Context Arena')
   })
 
@@ -118,19 +118,53 @@ describe('ContextRot label spacing', () => {
         .sort((a, b) => a - b)
     for (const side of [true, false]) {
       const y = ys(side)
-      expect(y).toHaveLength(3)
+      // Left: one value per line; right: a value and a name per line.
+      expect(y).toHaveLength(side ? 2 : 4)
       for (let i = 1; i < y.length; i++) expect(y[i] - y[i - 1]).toBeGreaterThanOrEqual(13)
     }
   })
 })
 
 describe('ContextRot prose', () => {
-  it('states the drop with numbers for current models and the counterexample', () => {
+  it('leads with the four-model range and keeps the charts closed', () => {
     const { getByTestId } = render(ContextRot)
-    expect(getByTestId('rot-intro').textContent).toContain('42.5%')
+    const intro = getByTestId('rot-intro').textContent ?? ''
+    expect(intro).toContain('98.7% or more at 8,000 tokens')
+    expect(intro).toContain('between 42.5% and 77.7%')
+    // The task, the score and the age of the models are all stated in view.
+    expect(intro).toContain('each answered differently')
+    expect(intro).toContain('named by its position')
+    expect(intro).toContain('how closely')
+    expect(intro).toContain('four slightly older ones')
+    const details = getByTestId('rot-details') as HTMLDetailsElement
+    expect(details.tagName).toBe('DETAILS')
+    expect(details.open).toBe(false)
+    expect(details.contains(getByTestId('context-rot'))).toBe(true)
+    expect(details.contains(getByTestId('rot-intro'))).toBe(false)
+  })
+
+  it('states the newer models\' drop and the flat counterexample, without the retired model', () => {
+    const { getByTestId, container } = render(ContextRot)
     const cur = getByTestId('rot-current').textContent ?? ''
-    expect(cur).toContain('90.6% up to 128,000 tokens and 66.8%')
-    expect(cur).toContain('98.7% to 71.8%')
+    expect(cur).toContain('scores 98.7% up to 128,000 tokens and 71.8% from 256,000 to a million')
+    expect(cur).toContain('goes from 90.6% to 66.8%')
     expect(cur).toContain('96.3%')
+    expect(container.textContent).not.toMatch(/hold up better|flagship/i)
+    expect(getByTestId('rot-panel-b').textContent).not.toContain('Argon')
+  })
+
+  it('gives screen readers a table of every length and score', () => {
+    const { getByTestId } = render(ContextRot)
+    const rows = getByTestId('rot-table').querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(8)
+    expect(rows[6].textContent).toContain('42.5')
+    expect(rows[7].textContent).toContain('not run')
+  })
+
+  it('draws both charts on one percent scale', () => {
+    const { getByTestId } = render(ContextRot)
+    const tickY = (panel: string, label: string) =>
+      [...getByTestId(panel).querySelectorAll('text.tick')].find((t) => t.textContent === label)!.getAttribute('y')
+    for (const label of ['0', '50%', '100%']) expect(tickY('rot-panel-a', label)).toBe(tickY('rot-panel-b', label))
   })
 })

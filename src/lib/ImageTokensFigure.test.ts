@@ -15,7 +15,7 @@ describe('ImageTokens', () => {
   })
   it('has a legend, a caption and a spoken label', () => {
     const { container } = render(ImageTokens)
-    expect(container.textContent).toContain('GPT-6.2 Astra, detail high')
+    expect(container.textContent).toContain('GPT-6 Astra, detail high')
     expect(screen.getByTestId('image-caption').textContent).toContain('Input tokens per image')
     expect(screen.getByTestId('image-tokens').getAttribute('aria-label')).toContain('14,364')
   })
@@ -25,12 +25,22 @@ describe('ImageTokens prose', () => {
   it('prices the phone photo from the computed counts', () => {
     const { getByTestId } = render(ImageTokens)
     const text = getByTestId('image-phone').textContent ?? ''
-    expect(text).toContain('14,364 tokens')
-    expect(text).toContain('2,942 tokens')
+        expect(text).toContain('2,942 tokens')
     expect(text).toContain('4,740 tokens')
     expect(text).toContain('1,036')
-    expect(text).toContain('$114.91')
+    expect(text).toContain('$143.64')
+    expect(text).toContain('$29.42')
   })
+  it('keeps the figure behind a closed expedition that states the phone-photo cost', () => {
+    const { getByTestId } = render(ImageTokens)
+    const details = getByTestId('image-details') as HTMLDetailsElement
+    expect(details.open).toBe(false)
+    expect(details.contains(getByTestId('image-tokens'))).toBe(true)
+    const summary = getByTestId('image-summary').textContent ?? ''
+    expect(summary).toContain('14,364 tokens')
+    expect(details.textContent).not.toContain('6.2 Astra')
+  })
+
   it('sizes each outline to its own rectangle', () => {
     render(ImageTokens)
     const h = (id: string) => Number(screen.getByTestId(`image-row-${id}`).querySelector('svg')!.getAttribute('height'))
