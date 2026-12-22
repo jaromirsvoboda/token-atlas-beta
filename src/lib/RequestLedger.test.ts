@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { cacheEstimate } from './cost'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import RequestLedger from './RequestLedger.svelte'
 import CostCalculator from './CostCalculator.svelte'
@@ -7,6 +8,14 @@ import CostReference from './CostReference.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
 import { MODEL_PRICES } from './data/pricing'
 import { formatUsd } from './cost'
+
+import { bill } from './billState.svelte'
+
+// The model and reply length are shared by the figures, so reset them.
+beforeEach(() => {
+  bill.modelId = null
+  bill.replyTokens = 200
+})
 
 describe('RequestLedger', () => {
   afterEach(() => {
@@ -26,21 +35,21 @@ describe('RequestLedger', () => {
   it('uses verified Sonnet tool prompt counts only while tools are supplied', async () => {
     const { getByTestId, container } = render(RequestLedger)
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-sonnet-4-6' } })
-    await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('497 tokens'))
+    await waitFor(() => expect(container.querySelector('.stack .slice-2')?.getAttribute('title')).toContain('497 tokens'))
     await fireEvent.change(getByTestId('ledger-tool-choice'), { target: { value: 'any' } })
-    await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('589 tokens'))
+    await waitFor(() => expect(container.querySelector('.stack .slice-2')?.getAttribute('title')).toContain('589 tokens'))
     await fireEvent.input(getByTestId('ledger-tools'), { target: { value: '0' } })
-    await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('0 tokens'))
+    await waitFor(() => expect(container.querySelector('.stack .slice-2')?.getAttribute('title')).toContain('0 tokens'))
   })
 
   // Technical review P2-2: the ledger agreed with the table for o200k models only.
   it('counts the message with the selected model’s own tokenizer', async () => {
     const { getByTestId, container } = render(RequestLedger)
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-3.5-turbo' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-5.5' } })
     // Default text: 30 cl100k tokens against 20 o200k (facts.md #52; technical P2-2).
-    await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('30'))
-    expect(container.textContent).toContain('User message (cl100k_base)')
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('20'))
+    expect(container.textContent).toContain('User message (o200k_base)')
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-6' } })
     await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('20'))
     expect(container.textContent).toContain('User message (o200k estimate)')
   })
@@ -48,7 +57,7 @@ describe('RequestLedger', () => {
   // Technical review P1-3: the ledger priced from the snapshot while the
   // table above used the live rates.
   it('prices through the same live overlay as the table', async () => {
-    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     liveOverlay.prices = { [opus.id]: { inputPerM: opus.inputPerM * 2, outputPerM: opus.outputPerM * 2 } }
     const { getByTestId } = render(RequestLedger)
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: opus.id } })
@@ -56,7 +65,7 @@ describe('RequestLedger', () => {
     const input = Number(getByTestId('ledger-total-usd').getAttribute('data-input-tokens'))
     // Defaults: 1,500 reserved output tokens.
     expect(Number(getByTestId('ledger-total-usd').getAttribute('data-usd'))).toBeCloseTo(
-      (input * opus.inputPerM * 2 + 1500 * opus.outputPerM * 2) / 1e6,
+      (input * opus.inputPerM * 2 + 200 * opus.outputPerM * 2) / 1e6,
     )
   })
 
@@ -66,7 +75,7 @@ describe('RequestLedger', () => {
     expect(text).toContain('POST /v1/messages/count_tokens')
     expect(text).toContain('count_tokens call')
     // Editor-in-chief P2-2: say whether the ~30% is applied to the Claude rows.
-    expect(text).toMatch(/approximately 30%[^.]*so our counts do not add it/)
+    expect(text).toMatch(/approximately 30%[^.]*so the counts here do not add it/)
   })
 })
 
@@ -123,18 +132,18 @@ describe('§8 states each counting caveat once', () => {
     const usdEl = getByTestId('ledger-total-usd')
     const input = Number(usdEl.getAttribute('data-input-tokens'))
     const total = Number(usdEl.getAttribute('data-usd'))
-    const opus = MODEL_PRICES[0]
-    const outUsd = (1500 * opus.outputPerM) / 1e6
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
+    const outUsd = (200 * opus.outputPerM) / 1e6
     const width = parseFloat((getByTestId('ledger-usd-out') as HTMLElement).style.width)
     expect(width).toBeCloseTo((outUsd / total) * 100, 3)
-    expect(width).toBeGreaterThan((1500 / (input + 1500)) * 100)
+    expect(width).toBeGreaterThan((200 / (input + 200)) * 100)
     // Ledger C-161: every number in the caption comes from the totals line's rates.
-    const caption = getByTestId('ledger-dollars').querySelector('figcaption')?.textContent ?? ''
     const inUsd = (input * opus.inputPerM) / 1e6
     expect(inUsd + outUsd).toBeCloseTo(total, 9)
-    expect(caption).toContain(`input ${formatUsd(inUsd)} (solid)`)
-    expect(caption).toContain(`reserved output ${formatUsd(outUsd)} (hatched)`)
-    expect(caption).toContain(`Output is ${((1500 / (input + 1500)) * 100).toFixed(0)}% of the tokens and ${((outUsd / total) * 100).toFixed(0)}% of the cost`)
+    const caption = getByTestId('ledger-bars').querySelector('figcaption')?.textContent ?? ''
+    expect(caption).toContain(`input comes to $${inUsd.toFixed(4)} and the reply to ${formatUsd(outUsd)}`)
+    const shares = [...getByTestId('ledger-bars').querySelectorAll('.bar-share')].map((e) => e.textContent)
+    expect(shares).toEqual([`reply ${((200 / (input + 200)) * 100).toFixed(0)}%`, `reply ${((outUsd / total) * 100).toFixed(0)}%`])
     expect(getByTestId('ledger-dollars').querySelector('[aria-hidden="true"]')).not.toBeNull()
   })
 
@@ -142,7 +151,7 @@ describe('§8 states each counting caveat once', () => {
     const { getByTestId, container } = render(RequestLedger)
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-sonnet-4-6' } })
     await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toContain('497 tokens with tool choice auto or none; 589 with any or tool'))
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-6' } })
     await fireEvent.change(getByTestId('ledger-tool-choice'), { target: { value: 'any' } })
     await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toMatch(/entered as zero.*real total can be higher/))
     expect(container.querySelector('.sources')?.previousElementSibling?.textContent).not.toMatch(/497|589|286/)
@@ -152,7 +161,7 @@ describe('§8 states each counting caveat once', () => {
   // that selects between its figures shows only where a figure exists.
   it('offers the tool-choice control only for models with a published tool-prompt figure', async () => {
     const { getByTestId, queryByTestId } = render(RequestLedger)
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6.2-astra' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6.3-astra' } })
     await waitFor(() => expect(queryByTestId('ledger-tool-choice')).toBeNull())
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-haiku-5-5' } })
     await waitFor(() => expect(queryByTestId('ledger-tool-choice')).not.toBeNull())
@@ -191,5 +200,102 @@ describe('RequestLedger thinking paragraph', () => {
     expect(text).toContain('before any visible output tokens are produced')
     expect(text).toContain('25,000 tokens')
     expect(text).toContain('max_tokens')
+  })
+})
+
+describe('RequestLedger: the month and what would cut it', () => {
+  const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
+  async function ready() {
+    const view = render(RequestLedger)
+    await waitFor(() => expect(Number(view.getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+    return view
+  }
+
+  it('multiplies one request by the requests a month and works each remedy from it', async () => {
+    const { getByTestId } = await ready()
+    const one = usd(getByTestId('ledger-total-usd'))
+    expect(usd(getByTestId('ledger-month-usd'))).toBeCloseTo(one * 10_000, 6)
+    expect(usd(getByTestId('ledger-cut-batch'))).toBeCloseTo(one * 5_000, 6)
+    // Half of the 200-token reply at Opus 5.6's $20.
+    expect(usd(getByTestId('ledger-cut-reply'))).toBeCloseTo(100 * 10_000 * 20 / 1e6, 9)
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
+    const input = Number(getByTestId('ledger-total-usd').getAttribute('data-input-tokens'))
+    const prefix = 800 + 1200 + 285
+    const cache = cacheEstimate(opus, prefix, input - prefix, 10_000, 0.8)
+    expect(usd(getByTestId('ledger-cut-cache'))).toBeCloseTo(cache.naiveUsd - cache.cachedUsd, 6)
+    expect(getByTestId('ledger-cut-model').textContent).toContain('Claude Sonnet 5.6')
+    await fireEvent.input(getByTestId('ledger-monthly'), { target: { value: '100' } })
+    expect(usd(getByTestId('ledger-month-usd'))).toBeCloseTo(one * 100, 6)
+  })
+
+  it('follows a model and reply length chosen in another figure', async () => {
+    const { getByTestId } = await ready()
+    bill.modelId = 'deepseek-flash'
+    bill.replyTokens = 1000
+    await waitFor(() => expect((getByTestId('ledger-model') as HTMLSelectElement).value).toBe('deepseek-flash'))
+    expect((getByTestId('ledger-output') as HTMLInputElement).value).toBe('1000')
+    await waitFor(() => expect(usd(getByTestId('ledger-cut-reply'))).toBeCloseTo(500 * 10_000 * 1.2 / 1e6, 9))
+  })
+
+  it('passes a model chosen here to the other figures', async () => {
+    const { getByTestId } = await ready()
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6-luna' } })
+    expect(bill.modelId).toBe('gpt-6-luna')
+    await fireEvent.input(getByTestId('ledger-output'), { target: { value: '900' } })
+    expect(bill.replyTokens).toBe(900)
+  })
+
+  it('lets the reply box be emptied and retyped', async () => {
+    const { getByTestId } = await ready()
+    const box = getByTestId('ledger-output') as HTMLInputElement
+    await fireEvent.input(box, { target: { value: '' } })
+    expect(box.value).toBe('')
+    expect(bill.replyTokens).toBe(0)
+    await fireEvent.input(box, { target: { value: '800' } })
+    expect(box.value).toBe('800')
+    expect(bill.replyTokens).toBe(800)
+    // A length chosen in another figure still arrives in the box.
+    bill.replyTokens = 350
+    await waitFor(() => expect(box.value).toBe('350'))
+  })
+
+  it('puts the editable request table ahead of everything it changes', async () => {
+    const { getByTestId } = await ready()
+    for (const id of ['ledger-bars', 'ledger-total-usd', 'ledger-month-usd', 'ledger-cuts']) {
+      expect(getByTestId('ledger-output').compareDocumentPosition(getByTestId(id)) & Node.DOCUMENT_POSITION_FOLLOWING, id).toBeTruthy()
+    }
+  })
+
+  it('names a chosen next step down, not the nearest cheaper row', async () => {
+    const { getByTestId, queryByTestId } = await ready()
+    const step = async (id: string) => {
+      await fireEvent.change(getByTestId('ledger-model'), { target: { value: id } })
+      await waitFor(() => expect(Number(getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+      return queryByTestId('ledger-cut-model')?.querySelector('span')?.textContent ?? null
+    }
+    expect(await step('gpt-6.3-astra')).toBe('Move to GPT-6.2 Sol, at the same token counts')
+    expect(await step('gpt-6.2-sol')).toBe('Move to GPT-6 Luna, at the same token counts')
+    expect(await step('claude-opus-5-6')).toBe('Move to Claude Sonnet 5.6, at the same token counts')
+    expect(await step('gpt-6-luna')).toBeNull()
+  })
+
+  it('switches the whole request to the long rate and says so', async () => {
+    const { getByTestId, queryByTestId } = await ready()
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-haiku-5-5' } })
+    await waitFor(() => expect(Number(getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+    expect(queryByTestId('ledger-long-note')).toBeNull()
+    await fireEvent.input(getByTestId('ledger-history'), { target: { value: '150000' } })
+    const input = Number(getByTestId('ledger-total-usd').getAttribute('data-input-tokens'))
+    expect(usd(getByTestId('ledger-total-usd'))).toBeCloseTo((input * 0.5 + 200 * 2.5) / 1e6, 12)
+    expect(getByTestId('ledger-long-note')).toHaveTextContent('100,000 input tokens')
+    expect(getByTestId('ledger-long-note')).toHaveTextContent('$0.50 in and $2.50 out per million')
+  })
+
+  it('labels a Gemini row with the tokenizer it is counted with', async () => {
+    const { getByTestId, container } = await ready()
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gemini-4-neon' } })
+    expect(container.textContent).toContain('User message (Gemma 4 estimate)')
+    // The o200k count must not stand under the Gemma label while it loads.
+    expect(getByTestId('ledger-user-tokens').textContent).not.toMatch(/^[1-9]/)
   })
 })

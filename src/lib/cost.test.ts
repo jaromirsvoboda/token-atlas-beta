@@ -5,7 +5,7 @@ import { MODEL_PRICES } from './data/pricing'
 
 const gpt4o = MODEL_PRICES.find((m) => m.id === 'gpt-4o')!
 const luna = MODEL_PRICES.find((m) => m.id === 'gpt-6-luna')!
-const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
 
 describe('estimateCost', () => {
   it('tokens match the model encoding and input cost = tokens/1e6 × rate', async () => {
@@ -101,17 +101,16 @@ describe('full request and cache math', () => {
     expect(cacheEstimate(fable, 511, 0, 2, 1).eligible).toBe(false)
   })
 
-  // Gemini context caching page (2026-12-08): 4,096-token minimum for every
-  // Gemini 4 model and 3.8 Flash; Flash-Lite lists none.
-  it('gates the Gemini 4 models and 3.8 Flash at 4,096 tokens and leaves Flash-Lite ungated', () => {
+  // Gemini context caching page, Limitations (2026-12-22): "at least 4,096
+  // input tokens on Gemini 4 and Gemini 3 models".
+  it('gates the Gemini 4 and Gemini 3 models at 4,096 tokens', () => {
     const find = (id: string) => MODEL_PRICES.find((m) => m.id === id)!
-    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash']) {
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
       expect(minimumCacheTokens(find(id)), id).toBe(4096)
     }
     const carbon = find('gemini-4-carbon')
     expect(cacheEstimate(carbon, 1500, 120, 200, 0.8).eligible).toBe(false)
     expect(cacheEstimate(carbon, 1500, 120, 200, 0.8).cachedUsd).toBe(cacheEstimate(carbon, 1500, 120, 200, 0.8).naiveUsd)
-    expect(minimumCacheTokens(find('gemini-3.5-flash-lite'))).toBe(0)
   })
 
   // DeepSeek context caching page: on by default, no minimum prefix listed.
@@ -122,5 +121,36 @@ describe('full request and cache math', () => {
   // Anthropic prompt-caching page: 1,024 tokens for Sonnet 4.6.
   it('keeps the 1,024 token minimum for Claude Sonnet 4.6', () => {
     expect(minimumCacheTokens(MODEL_PRICES.find((m) => m.id === 'claude-sonnet-4-6')!)).toBe(1024)
+  })
+})
+
+describe('long prompts and Gemini 4’s held-back window', () => {
+  const find = (id: string) => MODEL_PRICES.find((m) => m.id === id)!
+
+  it('bills the whole request at Haiku 5.5’s long rate above 100,000 tokens', async () => {
+    const haiku = find('claude-haiku-5-5')
+    const at = (n: number) => cacheEstimate(haiku, n, 0, 1, 0).naiveUsd
+    expect(at(100_000)).toBeCloseTo(100_000 * 0.1 / 1e6, 12)
+    expect(at(100_001)).toBeCloseTo(100_001 * 0.5 / 1e6, 12)
+    // The calculator's estimate uses the same function.
+    const text = 'a '.repeat(100_001)
+    const e = await estimateCost(text, haiku, 1000)
+    expect(e.tokens).toBeGreaterThan(100_000)
+    expect(e.inputUsd).toBeCloseTo(e.tokens * 0.5 / 1e6, 12)
+    expect(e.outputUsd).toBeCloseTo(1000 * 2.5 / 1e6, 12)
+  }, 30_000)
+
+  // Google's worked rows (context caching page, 2026-12-22): 10,000 then 400
+  // more reads 7,950 from the cache; 3,200 more reads all 10,000.
+  it('reads Google’s own examples from the cache', () => {
+    const carbon = find('gemini-4-carbon')
+    const usd = (read: number, fresh: number) => (read * 0.2 + fresh * 4) / 1e6
+    const second = (prefix: number, unique: number) => {
+      const two = cacheEstimate(carbon, prefix, unique, 2, 1).cachedUsd
+      const one = cacheEstimate(carbon, prefix, unique, 1, 1).cachedUsd
+      return two - one
+    }
+    expect(second(10_000, 400)).toBeCloseTo(usd(8_350, 2_050), 12)
+    expect(second(10_000, 3_200)).toBeCloseTo(usd(10_000, 3_200), 12)
   })
 })

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render } from '@testing-library/svelte'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -11,6 +11,14 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 // Pass 11 wave 3 (re-grade: §8 reaches A only with its reference blocks set
 // apart): the counting and caching rules live in one cartouche after the
 // essay text of §8, as a counting list and a caching table.
+import { bill } from './billState.svelte'
+
+// The model and reply length are shared by the figures, so reset them.
+beforeEach(() => {
+  bill.modelId = null
+  bill.replyTokens = 200
+})
+
 describe('CostReference (§8 reference panel)', () => {
   it('is one cartouche with a counting list and a captioned caching table', () => {
     const { getByTestId } = render(CostReference)
@@ -29,7 +37,7 @@ describe('CostReference (§8 reference panel)', () => {
     // One row header per provider (OpenAI has two caching rows; DeepSeek has one).
     expect(getByTestId('cache-reference').querySelectorAll('tbody th[scope="row"]')).toHaveLength(5)
     // Lifetimes sit behind a disclosure, closed by default.
-    const details = getByTestId('cache-lifetimes') as HTMLDetailsElement
+    const details = getByTestId('cost-reference-fold') as HTMLDetailsElement
     expect(details.tagName).toBe('DETAILS')
     expect(details.open).toBe(false)
   })
@@ -45,9 +53,9 @@ describe('CostReference (§8 reference panel)', () => {
   it('names the current models and both OpenAI cache lifetimes', () => {
     const panel = render(CostReference)
     const text = (panel.getByTestId('cache-reference').textContent ?? '') + (panel.getByTestId('cache-lifetimes').textContent ?? '')
-    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 4.6')
-    expect(text).toContain('4,096 tokens on the Gemini 4 models and 3.8 Flash')
-    expect(text).toContain('Implicit caching only on the Gemini 4 models')
+    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5; 1,024 on Sonnet 4.6')
+    expect(text).toContain('4,096 tokens on the Gemini 4 and Gemini 3 models')
+    expect(text).toContain('Gemini 4: no extra charge until 2027-01-12, then 1.25× input')
     expect(text).toContain('at least 30 minutes')
     expect(text).toContain('12-hour')
     expect(text).toContain('we assume 1,024 tokens')
@@ -61,8 +69,8 @@ describe('CostReference (§8 reference panel)', () => {
     const panel = render(CostReference)
     const google = [...panel.getByTestId('cache-reference').querySelectorAll('tbody tr')].find((tr) => tr.querySelector('th')?.textContent === 'Google')!
     const writing = google.querySelectorAll('td')[1].textContent!
-    expect(writing).toBe('Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate')
-    expect(panel.getByTestId('cache-lifetimes').textContent).not.toMatch(/Google|Gemini/)
+    expect(writing).toBe('Gemini 4: no extra charge until 2027-01-12, then 1.25× input. Explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of the estimate')
+    expect(panel.getByTestId('cache-lifetimes').textContent).toContain('from 2027-01-12, at least 5 minutes')
   })
 
   // Pass 12: the cached-read field is a caching fact, not a counting one.
@@ -80,13 +88,13 @@ describe('CostReference (§8 reference panel)', () => {
       const m = PRICE_SNAPSHOT.find((r) => r.id === id)!
       return Math.round((m.cachedInputPerM! / m.inputPerM) * 1000) / 10
     }
-    expect([pct('gpt-6.2-astra'), pct('gpt-6.2-sol'), pct('gpt-6-luna')]).toEqual([5, 5, 10])
-    expect(text).toContain('5% of input on GPT-6.2 Astra and Sol, 10% on GPT-6 Luna')
+    expect([pct('gpt-6.3-astra'), pct('gpt-6.2-sol'), pct('gpt-6-luna')]).toEqual([5, 5, 10])
+    expect(text).toContain('5% of input on GPT-6.3 Astra and GPT-6.2 Sol, 10% on GPT-6 Luna')
     expect([pct('gpt-5.5'), pct('gpt-5.4-mini'), pct('gpt-4o')]).toEqual([10, 10, 50])
     expect(text).toContain('10% of input; 50% on GPT-4o (legacy)')
     expect([pct('claude-haiku-5-5'), pct('claude-sonnet-4-6')]).toEqual([10, 10])
-    expect([pct('claude-opus-5-5'), pct('claude-sonnet-5-5'), pct('claude-fable-5-2')]).toEqual([5, 5, 2.5])
-    expect(text).toContain('10% of input; 5% on Opus 5.5 and Sonnet 5.5; 2.5% on Fable 5.2')
+    expect([pct('claude-opus-5-6'), pct('claude-sonnet-5-6'), pct('claude-fable-5-2')]).toEqual([5, 5, 2.5])
+    expect(text).toContain('10% of input; 5% on Opus 5.6 and Sonnet 5.6; 2.5% on Fable 5.2')
     const gemini4 = PRICE_SNAPSHOT.filter((r) => r.name.startsWith('Gemini 4')).map((r) => pct(r.id))
     expect(gemini4.length).toBeGreaterThan(0)
     expect(new Set(gemini4)).toEqual(new Set([5]))

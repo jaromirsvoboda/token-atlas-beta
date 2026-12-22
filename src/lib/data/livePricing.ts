@@ -101,7 +101,7 @@ export function freshnessNote(
   const held = kept.length
     ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'keeps its verified rate, because a live rate could undo the dated price change its row shows' : 'keep their verified rates, because a live rate could undo the dated price changes their rows show'}.`
     : ''
-  return `Rates for ${which} were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on ${verified}${unlisted}.${held}`
+  return `Rates for ${which} were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios checked on ${verified}${unlisted}.${held}`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

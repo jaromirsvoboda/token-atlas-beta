@@ -17,12 +17,10 @@ import { MODEL_PRICES, PRICE_SNAPSHOT, PRICING_VERIFIED, priceSpread, pricesOn, 
 import { liveOverlay, priced } from './livePrices.svelte'
 
 // Verbatim entries for every table model, copied from the real LiteLLM map
-// downloaded on 2026-12-08 (research/editorial/pass-11/pricing.md). The
-// Gemini 4 models exist there only under a `gemini/` prefix.
-// The `deepseek-flash` entry was added later, verbatim from the map downloaded
-// on 2026-12-09, when the DeepSeek row joined the table; the rest is unchanged.
+// downloaded on 2026-12-22. The Gemini 4 models exist there only under a
+// `gemini/` prefix.
 const REAL_MAP: Record<string, unknown> = JSON.parse(
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'litellm-2026-12-08.fixture.json'), 'utf8'),
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'litellm-2026-12-22.fixture.json'), 'utf8'),
 )
 
 // Shape mirrors the real LiteLLM cost map: USD per TOKEN, 0 = unknown.
@@ -138,7 +136,7 @@ describe('freshnessNote', () => {
   it('with a live refresh, says in one sentence what was refreshed, from where and when', () => {
     const note = freshnessNote(17, 17, '2026-12-08')
     expect(note).toBe(
-      'Rates for all 17 of our models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on 2026-12-08.',
+      'Rates for all 17 of our models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios checked on 2026-12-08.',
     )
     expect(note).not.toMatch(/as of/i)
   })
@@ -149,7 +147,7 @@ describe('freshnessNote', () => {
   it('counts only refreshed rows and names the ones held back, and why', () => {
     const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
     expect(note).toBe(
-      'Rates for 16 of our 17 models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on 2026-12-08. Gemini 3.8 Flash keeps its verified rate, because a live rate could undo the dated price change its row shows.',
+      'Rates for 16 of our 17 models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios checked on 2026-12-08. Gemini 3.8 Flash keeps its verified rate, because a live rate could undo the dated price change its row shows.',
     )
     expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B keep their verified rates, because a live rate could undo the dated price changes their rows show.')
     expect(note.split(/(?<=\.) /)).toHaveLength(2)
@@ -178,7 +176,7 @@ describe('priced (shared overlay)', () => {
       expect([p.inputPerM, p.outputPerM]).toEqual([8, 40])
       expect(p.cachedInputPerM).toBeCloseTo(0.4)
       expect(p.cacheWritePerM).toBeUndefined()
-      const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-5')!
+      const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-6')!
       expect(priced(sonnet)).toBe(sonnet)
     } finally {
       liveOverlay.prices = null
@@ -201,7 +199,7 @@ describe('priced with a dated price change', () => {
     }
   }
 
-  it('keeps the new rate after the change date with the 2026-12-08 map', () => {
+  it('keeps the new rate after the change date with the 2026-12-22 map', () => {
     liveOverlay.prices = completeOverlay(parseLiteLlm(REAL_MAP, ids), ids)
     try {
       expect(liveOverlay.prices?.['gemini-3.8-flash']).toEqual({ inputPerM: 0.75, outputPerM: 3.75 })
@@ -280,5 +278,20 @@ describe('fetchLivePrices', () => {
     expect(await fetchLivePrices(ids, advertised)).toBeNull()
     const streamed = (async () => new Response(new Uint8Array(MAX_PRICE_BYTES + 1))) as typeof fetch
     expect(await fetchLivePrices(ids, streamed)).toBeNull()
+  })
+})
+
+describe('priced: long-prompt rates follow the live base rates', () => {
+  it('scales the long tier with the refreshed input and output rates', () => {
+    const haiku = MODEL_PRICES.find((m) => m.id === 'claude-haiku-5-5')!
+    liveOverlay.prices = { [haiku.id]: { inputPerM: 0.2, outputPerM: 1.5 } }
+    try {
+      const long = priced(haiku).longContext!
+      expect([long.above, long.inputPerM, long.outputPerM]).toEqual([100_000, 1, 7.5])
+      expect(long.cachedInputPerM).toBeCloseTo(0.1, 9)
+      expect(long.cacheWritePerM).toBeCloseTo(1.25, 9)
+    } finally {
+      liveOverlay.prices = null
+    }
   })
 })

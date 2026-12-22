@@ -2,7 +2,7 @@
 // billed input grows with the square of the turn count. Pure functions; the
 // rates come from a ModelPrice row (data/pricing.ts).
 import { minimumCacheTokens } from './cost'
-import type { ModelPrice } from './data/pricing'
+import { priceAt, type ModelPrice } from './data/pricing'
 
 /** The conversation's shape: S system-prompt tokens, U per user message, R per reply. */
 export interface ChatShape {
@@ -32,21 +32,31 @@ export function billedInput(c: ChatShape, T: number): number {
   return T * (c.S + c.U) + ((c.U + c.R) * T * (T - 1)) / 2
 }
 
-/** The whole chat priced as if nothing were cached. */
+/** The whole chat priced as if nothing were cached. Summed turn by turn,
+ *  because a long prompt can cross into a model's higher rates. */
 export function costNoCache(m: ModelPrice, c: ChatShape, T: number): number {
-  return (billedInput(c, T) * m.inputPerM) / 1e6 + (T * c.R * m.outputPerM) / 1e6
+  let usd = 0
+  for (let t = 1; t <= T; t++) {
+    const r = priceAt(m, prompt(c, t))
+    usd += (prompt(c, t) * r.inputPerM + c.R * r.outputPerM) / 1e6
+  }
+  return usd
 }
 
-/** Cost of turn t alone (its input plus its reply). Warm: later turns read the previous prompt from the cache and write only the new U+R. Cold (or turn 1, or the previous prompt too short to cache): the whole prompt is written to the cache, at plain input price when it is below the model's minimum, since nothing is cached then. */
+/** Cost of turn t alone (its input plus its reply). Warm: later turns read the previous prompt from the cache and write only the new tokens. Where the provider holds back the end of the previous prompt (`cacheHoldback`), only what lies before it is read and the rest is new. Cold (or turn 1, or the previous prompt too short to cache): the whole prompt is written to the cache, at plain input price when it is below the model's minimum, since nothing is cached then. */
 export function turnCost(m: ModelPrice, c: ChatShape, t: number, warm: boolean): number {
-  const min = minimumCacheTokens(m)
-  const write = m.cacheWritePerM ?? m.inputPerM
-  const whole = (n: number) => (n * (n >= min ? write : m.inputPerM)) / 1e6
-  const input =
-    warm && t > 1 && prompt(c, t - 1) >= min
-      ? (prompt(c, t - 1) * (m.cachedInputPerM ?? m.inputPerM) + (c.U + c.R) * write) / 1e6
-      : whole(prompt(c, t))
-  return input + (c.R * m.outputPerM) / 1e6
+  const r = priceAt(m, prompt(c, t))
+  const min = minimumCacheTokens(r)
+  const write = r.cacheWritePerM ?? r.inputPerM
+  const whole = (n: number) => (n * (n >= min ? write : r.inputPerM)) / 1e6
+  let input = whole(prompt(c, t))
+  if (warm && t > 1 && prompt(c, t - 1) >= min) {
+    const before = prompt(c, t - 1)
+    const held = prompt(c, t) - before < (r.cacheHoldback ?? 0) ? r.cacheHoldback! : 0
+    const read = Math.max(0, before - held)
+    if (read > 0) input = (read * (r.cachedInputPerM ?? r.inputPerM) + (prompt(c, t) - read) * write) / 1e6
+  }
+  return input + (c.R * r.outputPerM) / 1e6
 }
 
 /** The whole chat with a warm cache: the sum of the warm per-turn costs. */
@@ -65,5 +75,10 @@ export function compactTokens(n: number): string {
   return String(Math.round(n))
 }
 
-/** Above this many tokens in one request, several models change rate or refuse. */
-export const LONG_CONTEXT_TOKENS = 200_000
+/** The first turn whose prompt is billed at the model's long-context rates,
+ *  or null if the chat never gets there. */
+export function firstLongTurn(m: ModelPrice, c: ChatShape, T: number): number | null {
+  if (!m.longContext) return null
+  for (let t = 1; t <= T; t++) if (prompt(c, t) > m.longContext.above) return t
+  return null
+}

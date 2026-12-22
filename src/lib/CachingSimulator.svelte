@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MAX_COUNT, cacheEstimate, clampCount, formatUsd, minimumCacheTokens } from './cost'
   import Announce from './Announce.svelte'
+  import { bill, DEFAULT_MODEL_ID } from './billState.svelte'
   import { pricesOn, todayIso } from './data/pricing'
   import { liveOverlay, priced } from './data/livePrices.svelte'
 
@@ -17,13 +18,12 @@
   const discount =
     `at ${FRACTION[currentShare] ?? `${currentShare}%`} of the input price or less on every current model` +
     olderAbove.map((m, i) => `${i === 0 ? ', and at ' : ', '}${FRACTION[share(m)] ? `${FRACTION[share(m)]} of it` : `${share(m)}%`} on the older ${m.name}`).join('')
-  let modelId = $state(cacheRows[0]?.id ?? '')
   let prefix = $state(1500)
   let unique = $state(120)
   let requests = $state(200)
   let hitRate = $state(80)
   // Same rates as the table above: live when the refresh loaded.
-  const model = $derived(priced(cacheRows.find((m) => m.id === modelId) ?? cacheRows[0]))
+  const model = $derived(priced(cacheRows.find((m) => m.id === bill.modelId) ?? cacheRows.find((m) => m.id === DEFAULT_MODEL_ID) ?? cacheRows[0]))
   // Impossible entries are clamped (final QA P3-3): a hit rate above 100%
   // or no requests at all. The field shows the clamped value once the reader
   // leaves it, so the box and the result agree.
@@ -54,7 +54,7 @@
     return () => ro.disconnect()
   })
   const W = $derived(Math.max(300, Math.round(width)))
-  const H = 200, L = 64, R = 14, T = 14, B = 44
+  const H = 200, L = 64, R = 62, T = 14, B = 44
   const chart = $derived.by(() => {
     const at = (k: number) => cacheEstimate(model, prefix, unique, k, hits / 100)
     const first = at(1), last = at(calls)
@@ -125,6 +125,30 @@
   )
   // Before GPT-5.6 OpenAI's minimum varies by request settings; 1,024 is an assumption.
   const openAiAssumed = $derived(model.provider === 'OpenAI' && model.cacheWritePerM === undefined)
+  const eligibility = $derived.by(() => {
+    const min = minimumCacheTokens(model)
+    const assumed = openAiAssumed ? ' (our assumption; OpenAI’s varies)' : ''
+    if (min === 0) return `${model.provider} lists no minimum prefix for this model, so we apply none.`
+    if (!result.eligible) return `The prefix is shorter than the ${min.toLocaleString()}-token minimum${assumed}, so nothing is cached.`
+    const held = model.cacheHoldback ?? 0
+    const short = held && clampCount(unique) < held
+      ? ` Gemini 4 reprocesses the last ${held.toLocaleString()} tokens of the previous request when the new one adds fewer, so part of the prefix pays full price.`
+      : ''
+    return `The prefix is long enough to cache (minimum ${min.toLocaleString()} tokens${assumed}).${short}`
+  })
+  // Line-end labels, kept apart when the two lines finish close together.
+  const ends = $derived.by(() => {
+    const last = chart.at(calls)
+    let naive = chart.y(last.naiveUsd)
+    let cached = chart.y(last.cachedUsd)
+    if (Math.abs(naive - cached) < 13) {
+      const mid = Math.min((naive + cached) / 2, chart.y(0) - 7)
+      const sign = naive <= cached ? 1 : -1
+      naive = mid - sign * 6.5
+      cached = mid + sign * 6.5
+    }
+    return { naive: naive + 4, cached: cached + 4 }
+  })
 </script>
 
 <div class="cache">
@@ -132,14 +156,14 @@
   <p>Providers bill a repeated prompt prefix {discount}. The cache matches the exact token sequence, so a timestamp near the top breaks it; put stable instructions and tool schemas first.</p>
 
   <div class="controls">
-    <label>Model <select data-testid="cache-model" bind:value={modelId}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
+    <label>Model <select data-testid="cache-model" value={model.id} onchange={(e) => (bill.modelId = e.currentTarget.value)}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
     <label>Shared prefix tokens <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-prefix" bind:value={prefix} /></label>
     <label>Unique tokens per call <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-unique" bind:value={unique} /></label>
     <label>Requests <input type="number" min="1" max={MAX_COUNT} placeholder="0" data-testid="cache-requests" bind:value={requests} onchange={() => (requests = calls)} /></label>
     <label>Cache hit rate (%) <input type="number" min="0" max="100" placeholder="0" data-testid="cache-hit-rate" bind:value={hitRate} onchange={() => (hitRate = hits)} /></label>
   </div>
 
-  <p data-testid="cache-eligibility">{minimumCacheTokens(model) === 0 ? 'Google lists no minimum prefix for this model, so we apply none.' : result.eligible ? `The prefix is long enough to cache (minimum ${minimumCacheTokens(model).toLocaleString()} tokens${openAiAssumed ? '; OpenAI’s varies, so this is our assumption' : ''}).` : `The prefix is shorter than the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption)' : ''}, so nothing is cached.`}</p>
+  <p data-testid="cache-eligibility">{eligibility}</p>
   <div class="results">
     <div class="res"><div class="lbl">No caching</div><div class="amt" data-testid="cache-naive" data-usd={result.naiveUsd}>{formatUsd(result.naiveUsd)}</div></div>
     <div class="res res--win"><div class="lbl">With caching</div><div class="amt" data-testid="cache-cached" data-usd={result.cachedUsd}>{formatUsd(result.cachedUsd)}</div></div>
@@ -159,6 +183,8 @@
       {/if}
       <polyline class="naive" points={chart.naiveLine} />
       <polyline class="cached" points={chart.cachedLine} />
+      <text class="tick end-label" x={W - R + 4} y={ends.naive}>no cache</text>
+      <text class="tick end-label cached-label" x={W - R + 4} y={ends.cached}>cached</text>
       {#if chart.breakEven !== null}
         <line class="even" x1={chart.x(chart.breakEven)} y1={T} x2={chart.x(chart.breakEven)} y2={chart.y(0)} />
         <text class="tick even-label" x={chart.x(chart.breakEven) + (chart.x(chart.breakEven) > (L + W) / 2 ? -4 : 4)} y={T + 12} text-anchor={chart.x(chart.breakEven) > (L + W) / 2 ? 'end' : 'start'}>break-even: {chart.breakEven.toLocaleString('en-US')}</text>
@@ -196,11 +222,11 @@
         <span>With caching: {exact(costs.cachedUsd)}</span>
       </div>
     {/if}
-    <figcaption>Cumulative cost by request number. <span class="k naive-key">Dashed: no caching.</span> <span class="k cached-key">Solid: with caching.</span> {verdict}</figcaption>
+    <figcaption>Cumulative cost by request number. {verdict}</figcaption>
   </figure>
   <Announce text={spoken} baseline={liveOverlay.prices} />
 
-  <p class="note muted" data-testid="cache-note">Where a provider charges for writes, the first request pays that premium, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.</p>
+  <p class="note muted" data-testid="cache-note">A miss pays the write price again; the provider rules at the end of this section give it for each.</p>
 </div>
 
 <style>
@@ -289,7 +315,8 @@
     font-variant-numeric: tabular-nums;
   }
   .tip.above { transform: translateY(-100%); }
-  .k { white-space: nowrap; }
+  .end-label { pointer-events: none; }
+  .cached-label { fill: var(--rust); }
   .note {
     font-size: 0.85rem;
     line-height: 1.55;

@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CachingSimulator from './CachingSimulator.svelte'
 import { MODEL_PRICES } from './data/pricing'
@@ -9,6 +9,14 @@ const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
 
 // jsdom has no ResizeObserver; the chart binds its width with one.
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+
+import { bill } from './billState.svelte'
+
+// The model and reply length are shared by the figures, so reset them.
+beforeEach(() => {
+  bill.modelId = null
+  bill.replyTokens = 200
+})
 
 describe('CachingSimulator (§8 companion)', () => {
   it('shows a naive and a cached cost, with caching cheaper by default', () => {
@@ -44,7 +52,7 @@ describe('CachingSimulator (§8 companion)', () => {
     // Cache reads are percentages in the reference panel, never "0.1 times".
     expect(allText).not.toMatch(/0\.\d+ times/)
     // Pass 12: the note says only what the figure cannot show.
-    expect(getByTestId('cache-note').textContent?.trim()).toBe('Where a provider charges for writes, the first request pays that premium, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.')
+    expect(getByTestId('cache-note').textContent?.trim()).toBe('A miss pays the write price again; the provider rules at the end of this section give it for each.')
     expect(allText).toMatch(/exact token sequence/i)
   })
 
@@ -65,7 +73,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const { getByTestId } = render(CachingSimulator)
     expect((getByTestId('cache-hit-rate') as HTMLInputElement).value).toBe('80')
     const before = usd(getByTestId('cache-cached'))
-    const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    const claude = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-4-6')!
     await fireEvent.change(getByTestId('cache-model'), { target: { value: claude.id } })
     await waitFor(() => expect(usd(getByTestId('cache-cached'))).not.toBe(before))
   })
@@ -82,8 +90,8 @@ describe('CachingSimulator (§8 companion)', () => {
   // the simulator points there and no longer repeats them.
   it('points to the reference panel instead of repeating the provider rules', () => {
     const text = render(CachingSimulator).container.textContent ?? ''
-    expect(text).toContain('reference panel below')
-    expect(text).not.toContain('512 tokens')
+    expect(text).toContain('rules at the end of this section')
+    expect(text).not.toContain('512 tokens on')
     expect(text).not.toMatch(/Argon|Fable 5\.1/)
   })
 
@@ -172,7 +180,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const svg = getByTestId('cache-curve').querySelector('svg')!
     expect(svg.getAttribute('role')).toBe('img')
     expect(container.querySelectorAll('polyline')).toHaveLength(2)
-    const model = MODEL_PRICES.find((m) => m.cachedInputPerM != null)!
+    const model = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     let k = 1
     while (cacheEstimate(model, 1500, 120, k, 0.8).cachedUsd > cacheEstimate(model, 1500, 120, k, 0.8).naiveUsd) k++
     expect(container.querySelector('.even')).not.toBeNull()
@@ -185,7 +193,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const { getByTestId, queryByTestId } = render(CachingSimulator)
     const plot = getByTestId('caching-hit-plot')
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 0, 156, 142))
-    const model = MODEL_PRICES.find((m) => m.cachedInputPerM != null)!
+    const model = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     const { naiveUsd, cachedUsd } = cacheEstimate(model, 1500, 120, 40, 0.8)
     const usd = (n: number) => (n > 0 && n < 0.01 ? formatUsd(n).slice(1) : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }))
     const figure = getByTestId('cache-curve')
@@ -230,7 +238,7 @@ describe('CachingSimulator (§8 companion)', () => {
   // An exact tie (here at request 6) is a break-even request, not the next one.
   it('puts break-even on the request where the costs tie', async () => {
     const { getByTestId, container } = render(CachingSimulator)
-    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-6.2-astra' } })
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-6.3-astra' } })
     await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '1024' } })
     await fireEvent.input(getByTestId('cache-unique'), { target: { value: '120' } })
     await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '25' } })

@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import ChatMeter from './ChatMeter.svelte'
+import { bill } from './billState.svelte'
 import { pricesOn, todayIso } from './data/pricing'
 import { liveOverlay } from './data/livePrices.svelte'
 
@@ -13,6 +14,12 @@ vi.stubGlobal('ResizeObserver', class {
   disconnect() {}
 })
 
+// The model and reply length are shared by the figures, so reset them.
+beforeEach(() => {
+  bill.modelId = null
+  bill.replyTokens = 200
+})
+
 describe('ChatMeter (§8)', () => {
   it('renders the defaults: 41,000 chat tokens and 832,000 billed input', () => {
     const { getByTestId } = render(ChatMeter)
@@ -20,15 +27,21 @@ describe('ChatMeter (§8)', () => {
     expect(getByTestId('chat-billed').textContent).toBe('832,000')
   })
 
-  it('offers the current non-legacy rows with a cache price, defaulting to Claude Opus 5.5', () => {
+  it('offers every row with a cache price, as the cache figure does, defaulting to Claude Opus 5.6', () => {
     const { getByTestId } = render(ChatMeter)
     const options = [...getByTestId('chat-model').querySelectorAll('option')].map((o) => o.value)
     expect(options).toEqual(
       pricesOn(todayIso())
-        .filter((m) => !m.legacy && m.cachedInputPerM != null)
+        .filter((m) => m.cachedInputPerM != null)
         .map((m) => m.id),
     )
-    expect((getByTestId('chat-model') as HTMLSelectElement).value).toBe('claude-opus-5-5')
+    expect((getByTestId('chat-model') as HTMLSelectElement).value).toBe('claude-opus-5-6')
+  })
+
+  it('shows a legacy model picked in another figure', () => {
+    bill.modelId = 'gpt-4o'
+    const { getByTestId } = render(ChatMeter)
+    expect((getByTestId('chat-model') as HTMLSelectElement).value).toBe(pricesOn(todayIso()).some((m) => m.id === 'gpt-4o') ? 'gpt-4o' : 'claude-opus-5-6')
   })
 
   it('prices the defaults at $3.89 without caching and $0.92 with a warm cache', () => {
@@ -75,8 +88,8 @@ describe('ChatMeter (§8)', () => {
     expect(svg.getAttribute('aria-label')).toContain('41,000')
     expect(svg.getAttribute('aria-label')).toContain('832,000')
     const caption = getByTestId('chat-curve').querySelector('figcaption')!.textContent!
-    expect(caption).toContain('Dashed: tokens in the chat.')
-    expect(caption).toContain('Solid: input tokens billed so far.')
+    expect([...svg.querySelectorAll('.end-label')].map((e) => e.textContent)).toEqual(['in the chat', 'billed'])
+    expect(caption).not.toMatch(/Dashed|Solid/)
     expect(caption).toContain('By turn 40 you have paid for 20.3× the chat’s length.')
   })
 
@@ -136,15 +149,27 @@ describe('ChatMeter (§8)', () => {
     }
   })
 
-  it('shows the long-context note only when a prompt passes 200,000 tokens', async () => {
+  it('notes the long-prompt rate from the first turn that pays it', async () => {
     const { getByTestId, queryByTestId } = render(ChatMeter)
+    await fireEvent.change(getByTestId('chat-model'), { target: { value: 'claude-haiku-5-5' } })
     expect(queryByTestId('chat-long-note')).toBeNull()
-    await fireEvent.input(getByTestId('chat-turns'), { target: { value: '200' } })
+    await fireEvent.input(getByTestId('chat-turns'), { target: { value: '100' } })
     expect(getByTestId('chat-long-note').textContent).toBe(
-      'Past 200,000 tokens per request, several models charge a higher long-context rate or refuse the request; the meter prices every turn at the base rate.',
+      'From turn 100 the prompt is over 100,000 tokens, and Claude Haiku 5.5 charges its long-prompt rate on the whole request. The costs above include it.',
     )
-    await fireEvent.input(getByTestId('chat-turns'), { target: { value: '199' } })
+    await fireEvent.input(getByTestId('chat-turns'), { target: { value: '99' } })
     expect(queryByTestId('chat-long-note')).toBeNull()
+  })
+
+  it('takes a reply length set elsewhere in the section, and passes its own on', async () => {
+    const { getByTestId } = render(ChatMeter)
+    const reply = getByTestId('chat-reply') as HTMLInputElement
+    expect(reply.value).toBe('700')
+    bill.replyTokens = 1500
+    await waitFor(() => expect(reply.value).toBe('1500'))
+    await fireEvent.input(reply, { target: { value: '50' } })
+    await fireEvent.change(reply)
+    expect(bill.replyTokens).toBe(50)
   })
 
   it('hides the paid-for sentence when the ratio is below 1 and labels each cost', async () => {
@@ -183,7 +208,7 @@ describe('ChatMeter (§8)', () => {
   it('re-prices through the same live overlay as the table', async () => {
     const { getByTestId } = render(ChatMeter)
     const before = usd(getByTestId('chat-cost-naive'))
-    liveOverlay.prices = { 'claude-opus-5-5': { inputPerM: 8, outputPerM: 40 } }
+    liveOverlay.prices = { 'claude-opus-5-6': { inputPerM: 8, outputPerM: 40 } }
     try {
       await waitFor(() => expect(usd(getByTestId('chat-cost-naive'))).toBeCloseTo(before * 2))
     } finally {

@@ -4,7 +4,7 @@
     billedInput,
     chatLength,
     compactTokens,
-    LONG_CONTEXT_TOKENS,
+    firstLongTurn,
     prompt,
     costNoCache,
     costWarmCache,
@@ -16,19 +16,28 @@
     type ChatShape,
   } from './chatCost'
   import Announce from './Announce.svelte'
+  import { bill, DEFAULT_MODEL_ID } from './billState.svelte'
   import { pricesOn, todayIso } from './data/pricing'
   import { liveOverlay, priced } from './data/livePrices.svelte'
 
-  // The current, non-legacy rows with a cache-read price: the ones a warm
-  // cache can actually help.
-  const rows = pricesOn(todayIso()).filter((m) => !m.legacy && m.cachedInputPerM != null)
-  let modelId = $state(rows.find((m) => m.id === 'claude-opus-5-5')?.id ?? rows[0]?.id ?? '')
+  // Every row with a cache-read price, legacy ones too: a model picked in the
+  // ledger or the cache figure has to show here as itself.
+  const rows = pricesOn(todayIso()).filter((m) => m.cachedInputPerM != null)
   let rawTurns = $state(DEFAULT_TURNS)
   let rawSystem = $state(DEFAULT_CHAT.S)
   let rawMessage = $state(DEFAULT_CHAT.U)
-  let rawReply = $state(DEFAULT_CHAT.R)
+  // A chat reply starts longer than the single answer the section's other
+  // figures assume; once the reader sets a reply length anywhere, it is this one.
+  const untouched = 200
+  let rawReply = $state(bill.replyTokens === untouched ? DEFAULT_CHAT.R : bill.replyTokens)
+  let seenReply = bill.replyTokens
+  $effect(() => {
+    if (bill.replyTokens === seenReply) return
+    seenReply = bill.replyTokens
+    rawReply = seenReply
+  })
   // Same rates as the §8 table: live once the refresh lands.
-  const model = $derived(priced(rows.find((m) => m.id === modelId) ?? rows[0]))
+  const model = $derived(priced(rows.find((m) => m.id === bill.modelId) ?? rows.find((m) => m.id === DEFAULT_MODEL_ID) ?? rows[0]))
   // Impossible entries are clamped; onchange writes the clamped value back so
   // the box and the result agree.
   const T = $derived(Math.min(MAX_TURNS, Math.max(MIN_TURNS, clampCount(rawTurns))))
@@ -41,7 +50,7 @@
   const naive = $derived(costNoCache(model, shape, T))
   const cached = $derived(costWarmCache(model, shape, T))
   const ratio = $derived(chatLen > 0 ? Math.round((billed / chatLen) * 10) / 10 : 0)
-  const longPrompt = $derived(prompt(shape, T) > LONG_CONTEXT_TOKENS)
+  const longTurn = $derived(firstLongTurn(model, shape, T))
   const turnLine = $derived(
     `Turn ${T} alone costs ${formatUsd(turnCost(model, shape, T, true))} with a warm cache and ${formatUsd(turnCost(model, shape, T, false))} after the cache has expired; turn 1 cost ${formatUsd(turnCost(model, shape, 1, false))}.`,
   )
@@ -66,7 +75,7 @@
   const topLabel = $derived(compactTokens(Math.max(chatLen, billed)))
   // Left padding follows the widest axis label (about 7 px a character).
   const PL = $derived(Math.max(34, topLabel.length * 7 + 10))
-  const PAD = $derived({ l: PL, r: 14, t: 14, b: 44 })
+  const PAD = $derived({ l: PL, r: 68, t: 14, b: 44 })
   const chart = $derived.by(() => {
     const top = Math.max(chatLen, billed, 1e-12)
     const x = (t: number) => PAD.l + (t / T) * (W - PAD.l - PAD.r)
@@ -78,6 +87,18 @@
     const turns = Array.from({ length: n + 1 }, (_, i) => Math.round(i * T / n))
     const billedLine = turns.map((t) => `${x(t)},${y(billedInput(shape, t))}`).join(' ')
     return { top, x, y, lengthLine, billedLine, turns }
+  })
+  // Line-end labels, kept apart when the two lines finish close together.
+  const ends = $derived.by(() => {
+    let billedY = chart.y(billed)
+    let lengthY = chart.y(chatLen)
+    if (Math.abs(billedY - lengthY) < 13) {
+      const mid = Math.min((billedY + lengthY) / 2, chart.y(0) - 7)
+      const sign = billedY <= lengthY ? 1 : -1
+      billedY = mid - sign * 6.5
+      lengthY = mid + sign * 6.5
+    }
+    return { billed: billedY + 4, length: lengthY + 4 }
   })
 
   let hovered = $state<number | null>(null)
@@ -110,11 +131,11 @@
   <p data-testid="chat-intro">A chat model remembers nothing between messages, so each message goes in with the whole conversation, as the ledger showed. The chat grows by one exchange per turn, but the input you pay for grows with the square of the turns: with the starting settings below, a 40-turn chat holds 41,000 tokens and you have paid for 832,000 input tokens. The cache from the figure above helps only while it is warm, five minutes by default on Anthropic and 30 on GPT-5.6 and later; the first message after a longer pause writes the whole conversation into the cache again, at 1.25 times the input rate.</p>
 
   <div class="controls">
-    <label>Model <select data-testid="chat-model" bind:value={modelId}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
+    <label>Model <select data-testid="chat-model" value={model.id} onchange={(e) => (bill.modelId = e.currentTarget.value)}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
     <label>Turns <input type="number" min={MIN_TURNS} max={MAX_TURNS} placeholder="40" data-testid="chat-turns" bind:value={rawTurns} onchange={() => (rawTurns = T)} /></label>
     <label>System prompt tokens <input type="number" min="0" max={MAX_COUNT} placeholder="1000" data-testid="chat-system" bind:value={rawSystem} onchange={() => (rawSystem = S)} /></label>
     <label>Tokens per message <input type="number" min="0" max={MAX_COUNT} placeholder="300" data-testid="chat-message" bind:value={rawMessage} onchange={() => (rawMessage = U)} /></label>
-    <label>Tokens per reply <input type="number" min="0" max={MAX_COUNT} placeholder="700" data-testid="chat-reply" bind:value={rawReply} onchange={() => (rawReply = R)} /></label>
+    <label>Tokens per reply <input type="number" min="0" max={MAX_COUNT} placeholder="700" data-testid="chat-reply" bind:value={rawReply} onchange={() => { rawReply = R; seenReply = R; bill.replyTokens = R }} /></label>
   </div>
 
   <div class="results">
@@ -150,6 +171,8 @@
       {/if}
       <polyline class="length" points={chart.lengthLine} />
       <polyline class="billed" points={chart.billedLine} />
+      <text class="tick end-label" x={W - PAD.r + 4} y={ends.length}>in the chat</text>
+      <text class="tick end-label billed-label" x={W - PAD.r + 4} y={ends.billed}>billed</text>
       {#if shown !== null && tokens}
         <circle class="point length" cx={chart.x(shown)} cy={chart.y(tokens.length)} r="3" />
         <circle class="point billed" cx={chart.x(shown)} cy={chart.y(tokens.billed)} r="3" />
@@ -187,13 +210,12 @@
       </div>
     {/if}
     <figcaption>
-      <span class="k length-key">Dashed: tokens in the chat.</span>
-      <span class="k billed-key">Solid: input tokens billed so far.</span>
+      Tokens by turn: what the chat holds, and the input billed so far.
       {#if ratio >= 1 && chatLen > 0}By turn {T} you have paid for {ratio}× the chat’s length.{/if}
     </figcaption>
   </figure>
-  {#if longPrompt}
-    <p class="longnote" data-testid="chat-long-note">Past 200,000 tokens per request, several models charge a higher long-context rate or refuse the request; the meter prices every turn at the base rate.</p>
+  {#if longTurn !== null}
+    <p class="longnote" data-testid="chat-long-note">From turn {longTurn} the prompt is over {model.longContext!.above.toLocaleString('en-US')} tokens, and {model.name} charges its long-prompt rate on the whole request. The costs above include it.</p>
   {/if}
 
   <p class="turnline" data-testid="chat-turn-line">{turnLine}</p>
@@ -334,9 +356,8 @@
     font-variant-numeric: tabular-nums;
   }
   .tip.above { transform: translateY(-100%); }
-  .k {
-    white-space: nowrap;
-  }
+  .end-label { pointer-events: none; }
+  .billed-label { fill: var(--rust); }
   .turnline {
     font-size: 0.9rem;
     line-height: 1.55;

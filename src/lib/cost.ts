@@ -1,5 +1,5 @@
 import { countTokens } from './tokenize'
-import type { ModelPrice } from './data/pricing'
+import { priceAt, type ModelPrice } from './data/pricing'
 
 export interface CostEstimate {
   tokens: number
@@ -24,22 +24,14 @@ export async function estimateCost(
   outputTokens = 0,
 ): Promise<CostEstimate> {
   const tokens = await countTokens(text, model.encoding)
-  const inputUsd = (tokens / 1e6) * model.inputPerM
-  const outputUsd = (clampCount(outputTokens) / 1e6) * model.outputPerM
+  const rates = priceAt(model, tokens)
+  const inputUsd = (tokens / 1e6) * rates.inputPerM
+  const outputUsd = (clampCount(outputTokens) / 1e6) * rates.outputPerM
   return { tokens, inputUsd, outputUsd, totalUsd: inputUsd + outputUsd }
 }
 
 export function minimumCacheTokens(model: ModelPrice): number {
-  // Anthropic prompt-caching page (2026-12-08): 512 for Fable 5.2 and 5.1,
-  // Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 for Sonnet 4.6.
-  if (model.provider === 'Anthropic' && /Fable 5\.[12]|Opus 5\.5|Sonnet 5\.5|Haiku 5\.5/.test(model.name)) return 512
-  // Gemini context caching page (2026-12-08): 4,096 for every Gemini 4 model
-  // and 3.8 Flash; none listed for 3.5 Flash-Lite.
-  if (model.provider === 'Google') return /Gemini 4 |Gemini 3\.8 Flash/.test(model.name) ? 4096 : 0
-  // DeepSeek context caching page (2026-12-09): on by default, no minimum
-  // stated; prefixes are cached in units ("cache prefix units").
-  if (model.provider === 'DeepSeek') return 0
-  return 1024
+  return model.minCacheTokens
 }
 
 export function cacheEstimate(model: ModelPrice, prefix: number, unique: number, requests: number, hitRate: number) {
@@ -47,13 +39,17 @@ export function cacheEstimate(model: ModelPrice, prefix: number, unique: number,
   const u = clampCount(unique)
   const n = clampCount(requests)
   const h = Math.min(1, Math.max(0, Number(hitRate) || 0))
-  const naiveUsd = (n * (p + u) * model.inputPerM) / 1e6
+  const m = priceAt(model, p + u)
+  const naiveUsd = (n * (p + u) * m.inputPerM) / 1e6
   if (n === 0) return { naiveUsd: 0, cachedUsd: 0, eligible: false }
-  if (p < minimumCacheTokens(model) || model.cachedInputPerM == null) return { naiveUsd, cachedUsd: naiveUsd, eligible: false }
+  // What a later call can read back: the prefix, less whatever the provider
+  // holds back at the end of the previous prompt.
+  const hit = Math.min(p, Math.max(0, p + u - (m.cacheHoldback ?? 0)))
+  if (p < minimumCacheTokens(m) || m.cachedInputPerM == null || (m.cacheHoldback !== undefined && hit === 0)) return { naiveUsd, cachedUsd: naiveUsd, eligible: false }
   // Each miss buys another write; models without a write fee pay the input rate.
-  const write = model.cacheWritePerM ?? model.inputPerM
-  const cachedUsd = (p * write + u * model.inputPerM + Math.max(0, n - 1) *
-    (u * model.inputPerM + p * (h * model.cachedInputPerM + (1 - h) * write))) / 1e6
+  const write = m.cacheWritePerM ?? m.inputPerM
+  const cachedUsd = (p * write + u * m.inputPerM + Math.max(0, n - 1) *
+    (u * m.inputPerM + h * (hit * m.cachedInputPerM + (p - hit) * m.inputPerM) + (1 - h) * p * write)) / 1e6
   return { naiveUsd, cachedUsd, eligible: true }
 }
 

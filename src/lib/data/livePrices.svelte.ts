@@ -29,6 +29,14 @@ export function priced(m: ModelPrice): ModelPrice {
     ...live,
     cachedInputPerM: m.cachedInputPerM === undefined ? undefined : m.cachedInputPerM * scale,
     cacheWritePerM: m.cacheWritePerM === undefined ? undefined : m.cacheWritePerM * scale,
+    // Long-context rates are multiples of the base rates too.
+    longContext: m.longContext && {
+      above: m.longContext.above,
+      inputPerM: m.longContext.inputPerM * scale,
+      outputPerM: m.longContext.outputPerM * (live.outputPerM / m.outputPerM),
+      cachedInputPerM: m.longContext.cachedInputPerM === undefined ? undefined : m.longContext.cachedInputPerM * scale,
+      cacheWritePerM: m.longContext.cacheWritePerM === undefined ? undefined : m.longContext.cacheWritePerM * scale,
+    },
   }
 }
 

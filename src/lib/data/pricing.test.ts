@@ -7,11 +7,13 @@ import {
   PRICE_SNAPSHOT,
   PRICE_SPREAD,
   PRICING_VERIFIED,
+  countLabel,
+  priceAt,
+  pricesOn,
   PRICING_SOURCES,
   PRICING_DISCLAIMER,
   effectivePrice,
   priceSpread,
-  pricesOn,
   todayIso,
   type ModelPrice,
 } from './pricing'
@@ -22,8 +24,8 @@ const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 const snapshotRow = (id: string) => PRICE_SNAPSHOT.find((m) => m.id === id)!
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-12-11', () => {
-    expect(PRICING_VERIFIED).toBe('2026-12-11')
+  it('was re-verified on 2026-12-22', () => {
+    expect(PRICING_VERIFIED).toBe('2026-12-22')
   })
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
@@ -44,22 +46,20 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  // The 18-row lineup (the 17 of research/editorial/pass-11/pricing.md as
-  // published on 2026-12-08, plus DeepSeek V4.1 Flash), standard tier:
+  // The 17-row lineup as published on 2026-12-22, standard tier, short prompts:
   // [input, output, cache read, cache write].
   // Pinned so a transcription slip in pricing.ts cannot pass silently.
-  it('carries the published rates for all 18 rows', () => {
+  it('carries the published rates for all 17 rows', () => {
     const published: Record<string, [number, number, number?, number?]> = {
-      'gpt-6.2-astra': [8, 40, 0.4, 10],
+      'gpt-6.3-astra': [8, 40, 0.4, 10],
       'gpt-6.2-sol': [2, 10, 0.1, 2.5],
       'gpt-6-luna': [0.1, 0.5, 0.01, 0.125],
       'gpt-5.5': [5, 30, 0.5],
       'gpt-5.4-mini': [0.75, 4.5, 0.075],
       'gpt-4o': [2.5, 10, 1.25],
-      'gpt-3.5-turbo': [0.5, 1.5],
       'claude-fable-5-2': [8, 40, 0.2, 10],
-      'claude-opus-5-5': [4, 20, 0.2, 5],
-      'claude-sonnet-5-5': [2, 10, 0.1, 2.5],
+      'claude-opus-5-6': [4, 20, 0.2, 5],
+      'claude-sonnet-5-6': [2, 10, 0.1, 2.5],
       'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
       'claude-sonnet-4-6': [3, 15, 0.3, 3.75],
       'gemini-4-carbon': [4, 20, 0.2],
@@ -87,8 +87,14 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  it('states the GPT-3.5 Turbo shutdown in the past tense', () => {
-    expect(byId('gpt-3.5-turbo')!.note).toContain('shut it down on 2026-10-23')
+  it('no longer lists GPT-3.5 Turbo, shut down on 2026-10-23', () => {
+    expect(byId('gpt-3.5-turbo')).toBeUndefined()
+  })
+
+  it('drops GPT-4o on the day OpenAI shuts it down', () => {
+    const has = (day: string) => pricesOn(day).some((m) => m.id === 'gpt-4o')
+    expect(has('2027-01-13')).toBe(true)
+    expect(has('2027-01-14')).toBe(false)
   })
 
   it('marks Claude and Gemini as ESTIMATED (no public client-side tokenizer)', () => {
@@ -138,17 +144,12 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  it('keeps a legacy cl100k generation in view (GPT-3.5)', () => {
-    const legacy = MODEL_PRICES.filter((m) => m.legacy && m.encoding === 'cl100k')
-    expect(legacy.length).toBeGreaterThan(0)
-  })
-
   it('every model names its real tokenizer for the count column', () => {
     for (const m of MODEL_PRICES) {
       expect(m.tokenizerLabel?.length, `${m.id} missing tokenizerLabel`).toBeGreaterThan(0)
     }
     // estimated models name their unshipped tokenizer, not the o200k proxy
-    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!.tokenizerLabel).not.toBe(
+    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!.tokenizerLabel).not.toBe(
       'o200k_base',
     )
   })
@@ -197,7 +198,7 @@ describe('MODEL_PRICES dataset', () => {
     expect(section).not.toMatch(/\d+ times as much per input token/)
     const rates = MODEL_PRICES.map((m) => m.inputPerM)
     expect(PRICE_SPREAD).toBe(Math.round(Math.max(...rates) / Math.min(...rates)))
-    // 2026-12-08 lineup: $8 (Fable 5.2, GPT-6.2 Astra) over $0.10 (Haiku 5.5, GPT-6 Luna).
+    // 2026-12-08 lineup: $8 (Fable 5.2, GPT-6.3 Astra) over $0.10 (Haiku 5.5, GPT-6 Luna).
     expect(priceSpread(pricesOn('2026-12-08'))).toBe(80)
   })
 })
@@ -260,5 +261,77 @@ describe('dated price changes', () => {
     const row = fresh.MODEL_PRICES.find((m) => m.id === 'gemini-3.8-flash')!
     expect(row.inputPerM).toBe(1.5)
     expect(row.priceChange).toBeUndefined()
+  })
+})
+
+// Each threshold as the provider states it (pages fetched 2026-12-22): over
+// the number, the whole request moves to the higher rates.
+describe('long-prompt rates', () => {
+  const cases: [string, number, number[]][] = [
+    ['claude-haiku-5-5', 100_000, [0.5, 2.5, 0.05, 0.625]],
+    ['gpt-6.3-astra', 272_000, [16, 60, 0.8, 20]],
+    ['gpt-6.2-sol', 272_000, [4, 15, 0.2, 5]],
+    ['gpt-6-luna', 272_000, [0.2, 0.75, 0.02, 0.25]],
+    ['gpt-5.5', 272_000, [10, 45, 1]],
+  ]
+  it.each(cases)('%s switches just above %i tokens', (id, above, [input, output, read, write]) => {
+    const m = snapshotRow(id)
+    expect(priceAt(m, above)).toBe(m)
+    const long = priceAt(m, above + 1)
+    expect([long.inputPerM, long.outputPerM, long.cachedInputPerM, long.cacheWritePerM]).toEqual([input, output, read, write])
+  })
+
+  it('leaves every other row flat', () => {
+    const tiered = PRICE_SNAPSHOT.filter((m) => m.longContext).map((m) => m.id)
+    expect(tiered).toEqual(cases.map(([id]) => id).sort((a, b) => PRICE_SNAPSHOT.findIndex((m) => m.id === a) - PRICE_SNAPSHOT.findIndex((m) => m.id === b)))
+  })
+})
+
+describe('the dated Gemini 4 cache-write charge', () => {
+  it('is absent the day before and 1.25x input from 2027-01-12', () => {
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']) {
+      expect(pricesOn('2027-01-11').find((m) => m.id === id)!.cacheWritePerM, id).toBeUndefined()
+      const m = pricesOn('2027-01-12').find((m) => m.id === id)!
+      expect(m.cacheWritePerM, id).toBeCloseTo(m.inputPerM * 1.25, 9)
+      // No false "rises to" notice for the input and output rates.
+      expect(m.priceChange, id).toBeUndefined()
+    }
+  })
+})
+
+describe('per-model facts carried on the rows', () => {
+  it('gives every row its own minimum cacheable prefix', () => {
+    expect(Object.fromEntries(PRICE_SNAPSHOT.map((m) => [m.id, m.minCacheTokens]))).toEqual({
+      'gpt-6.3-astra': 1024, 'gpt-6.2-sol': 1024, 'gpt-6-luna': 1024, 'gpt-5.5': 1024, 'gpt-5.4-mini': 1024, 'gpt-4o': 1024,
+      'claude-fable-5-2': 512, 'claude-opus-5-6': 512, 'claude-sonnet-5-6': 512, 'claude-haiku-5-5': 512, 'claude-sonnet-4-6': 1024,
+      'gemini-4-carbon': 4096, 'gemini-4-neon': 4096, 'gemini-4-hydrogen': 4096, 'gemini-3.8-flash': 4096, 'gemini-3.5-flash-lite': 4096,
+      'deepseek-flash': 0,
+    })
+  })
+
+  it('steps down only to a cheaper current model from the same provider', () => {
+    for (const m of PRICE_SNAPSHOT.filter((row) => row.stepDown)) {
+      const to = snapshotRow(m.stepDown!)
+      expect([to.provider, to.legacy ?? false], m.id).toEqual([m.provider, false])
+      expect(to.inputPerM, m.id).toBeLessThan(m.inputPerM)
+      expect(to.outputPerM, m.id).toBeLessThanOrEqual(m.outputPerM)
+    }
+    expect(snapshotRow('gpt-6.3-astra').stepDown).toBe('gpt-6.2-sol')
+  })
+
+  it('does not tag a row "on sale", which reads as a discount beside a price', () => {
+    for (const m of PRICE_SNAPSHOT) expect(m.note ?? '', m.id).not.toMatch(/on sale/i)
+  })
+
+  it('carries the published tool-use prompt sizes', () => {
+    expect(Object.fromEntries(PRICE_SNAPSHOT.filter((m) => m.toolPromptTokens).map((m) => [m.id, m.toolPromptTokens]))).toEqual({
+      'claude-opus-5-6': [285, null], 'claude-sonnet-5-6': [285, null], 'claude-haiku-5-5': [286, 406], 'claude-sonnet-4-6': [497, 589],
+    })
+  })
+
+  it('names the stand-in tokenizer an estimated row is counted with', () => {
+    expect(countLabel(snapshotRow('gemini-4-neon'))).toBe('Gemma 4 estimate')
+    expect(countLabel(snapshotRow('claude-opus-5-6'))).toBe('o200k estimate')
+    expect(countLabel(snapshotRow('gpt-5.5'))).toBe('o200k_base')
   })
 })
