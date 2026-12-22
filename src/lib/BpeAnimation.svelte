@@ -244,7 +244,7 @@
     border-radius: 3px;
     padding: 0.05em 0.2em;
     background: var(--parchment-light);
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-line);
     /* No inter-chip gap (site-wide chip convention); alternating
        backgrounds keep boundaries legible. */
     margin: 0;

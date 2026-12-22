@@ -18,8 +18,8 @@
   --control-line: #7d7052; /* field borders: 3:1 on both papers */
 
   /* Photographs and colour images (plates, specimen vignettes, the compass):
-   * untouched on parchment, dimmed in dark mode. Never inverted; only line
-   * art is (see Plate.svelte, `lineArt`). */
+   * untouched on parchment, dimmed in dark mode. Never inverted; line
+   * art is dimmed further (see Plate.svelte, `lineArt`). */
   --photo-filter: none;
 
   /* type */
