@@ -89,7 +89,7 @@
       year: '2026',
       short: 'HAT',
       title: 'HAT: a byte-level Llama at 70B',
-      what: 'Aleph Alpha converts Llama 3.1 8B and 70B into byte-level models: an encoder packs the bytes of each word into one vector for the Llama backbone. The converted models beat the original Llama 3.1 on most benchmarks.',
+      what: 'Aleph Alpha converts Llama 3.1 8B and 70B into byte-level models: an encoder packs the bytes of each word into one vector for the Llama backbone. After further training and tuning in English and German, the converted models beat the original Llama 3.1 on most benchmarks.',
       cite: 'Aleph Alpha 2026 · arXiv:2603.15953',
       url: 'https://arxiv.org/abs/2603.15953',
     },
@@ -113,8 +113,14 @@
 
 <div class="timeline">
   <p>
-    Ten milestones, 1994 to 2026. Select one to read it.
+    Reading one byte at a time makes the input far longer, so newer designs gather bytes into
+    larger pieces before the main model sees them.
   </p>
+
+  <details class="expedition" data-testid="frontier-expedition">
+  <summary>Side expedition: ten milestones, 1994 to 2026</summary>
+
+  <p class="hint">Select a milestone to read it.</p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
     {#each TIMELINE as m, i (m.year + m.title)}
@@ -146,11 +152,34 @@
       >
     </p>
   </div>
+  </details>
 </div>
 
 <style>
   .timeline p {
     line-height: 1.6;
+  }
+  /* The same side-expedition box as §3 and §5 (styled in App.svelte, whose
+     rules do not reach into this component). */
+  .expedition {
+    margin: 1.2rem 0 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 1rem;
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    font-family: var(--display, serif);
+    color: var(--rust);
+    letter-spacing: 0.02em;
+  }
+  .expedition[open] {
+    padding-bottom: 1rem;
+  }
+  .expedition[open] summary {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.8rem;
   }
   .track {
     display: grid;

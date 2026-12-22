@@ -101,4 +101,26 @@ describe('FrontierTimeline', () => {
     const link = getByTestId('milestone-detail').querySelector('a[target="_blank"]')!
     expect(link.textContent).toContain('(opens in a new tab)')
   })
+
+  // Pass 13 J2: the section's answer is on the path; the timeline is folded.
+  it('keeps one sentence on byte models in view and folds the timeline', () => {
+    const { container, getByTestId } = render(FrontierTimeline)
+    const fold = getByTestId('frontier-expedition') as HTMLDetailsElement
+    expect(fold.tagName).toBe('DETAILS')
+    expect(fold.open).toBe(false)
+    expect(fold.contains(getByTestId('milestone-detail'))).toBe(true)
+    const onPath = [...container.querySelectorAll('.timeline > p')]
+    expect(onPath).toHaveLength(1)
+    expect(onPath[0].textContent!.match(/[.?!](\s|$)/g)).toHaveLength(1)
+    expect(onPath[0].textContent).toMatch(/byte/i)
+  })
+
+  // Pass 13 J3 (F98): the Llama 3.1 gain came after further training.
+  it('states the condition on HAT beating Llama 3.1', async () => {
+    const { getByTestId, getAllByRole } = render(FrontierTimeline)
+    await fireEvent.click(getAllByRole('tab').at(-1)!)
+    expect(getByTestId('milestone-detail').textContent).toContain(
+      'After further training and tuning in English and German, the converted models beat the original Llama 3.1 on most benchmarks.',
+    )
+  })
 })

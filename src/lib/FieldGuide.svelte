@@ -1,63 +1,54 @@
 <script lang="ts">
-  import SectionRefText from './SectionRefText.svelte'
-  // §10 closer: the essay's practical payoff, collected in one place. Every
-  // rule restates a result demonstrated in an earlier section (the §-refs
-  // are guarded by the editorial-invariants cross-reference test). The last
-  // rule is also the last line of the essay.
-  import { priceSpread as spreadOf } from './data/pricing'
-  import { livePriceRows } from './data/livePrices.svelte'
-  import { O200K_BAND } from './taxStats'
-
-  // Rule 3's spread is the same figure the §8 lede computes from the rates
-  // the §8 table shows, so a live price refresh cannot leave the sections
-  // disagreeing. The rules are rebuilt when it changes.
-  const RULES = $derived.by(() => rulesAt(spreadOf(livePriceRows())))
-
-  const rulesAt = (priceSpread: number): { rule: string; why: string; ref: string }[] => [
-    {
-      rule: 'Count tokens before you send.',
-      why: 'The rule of thumb of roughly 4 characters per token does not carry across languages. In §7 the English passage averages about 5 characters per GPT-4o token, the Hindi passage 3.5 and the Amharic passage half a character. GPT-4o and the GPT-5 family use o200k, an open lookup table; gpt-tokenizer or tiktoken can count with it in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint.',
-      ref: '§7, §8',
-    },
-    {
-      rule: 'Price the whole request, output included.',
-      why: 'Output tokens cost several times as much as input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call. Leave room under the output limit for thinking: a request that runs out while thinking is billed and returns no answer.',
-      ref: '§8',
-    },
+  // §10 closer: a one-screen checklist. Every rule is one action and the
+  // section that backs it (the §-refs are guarded by the editorial-invariants
+  // cross-reference test); the figures stay in those sections, except the
+  // output multiple, which the test holds to the §8 rates. The last rule is
+  // also the last line of the essay.
+  const RULES: { rule: string; why: string; ref: string }[] = [
     {
       rule: 'Choose the model by cost per finished task.',
-      why: `The most expensive input token in §8 costs ${priceSpread} times as much as the cheapest, a far wider spread than token counts show between tokenizers. This page does not measure quality, and a cheap model that needs retries or longer answers can still cost more per finished task.`,
-      ref: '§4, §8',
-    },
-    {
-      rule: 'Send the leanest form of the same data.',
-      why: 'In §8 the same twenty-row table takes 551 tokens as CSV and 1,552 as XML, and a saved Wikipedia article costs almost twelve times as many tokens as its text. Paste text, not HTML; send CSV or compact JSON; shrink photos first.',
+      why: 'With retries or longer answers, a model that is cheaper per token may cost more.',
       ref: '§8',
     },
     {
-      rule: 'Start a new chat when the topic changes.',
-      why: 'Every message resends the whole conversation: in §8, a 40-turn chat of 41,000 tokens has billed 832,000 input tokens, twenty times its length. The model also gets worse as the context fills: on one retrieval test Claude Opus 5 scores 98.7% at 8,000 tokens and 42.5% at 512,000.',
+      rule: 'Trim answers and thinking if quality holds.',
+      why: 'Thinking is billed as output, and output costs 3 to 8 times as much as input.',
       ref: '§8',
     },
     {
-      rule: 'Keep your prompt prefix identical, and cache it.',
-      why: 'A cache hit needs the same tokens in the same order: one changed byte near the top of the prompt, such as a timestamp, breaks the match, and everything after it is billed at full price. Past each model’s minimum cacheable length, cache reads cost 10% or less of fresh input on all current models in §8, and 2.5% on Anthropic’s top tier.',
+      rule: 'Batch what can wait.',
+      why: 'OpenAI, Anthropic and Google charge half through their Batch APIs.',
       ref: '§8',
     },
     {
-      rule: 'Budget more tokens for non-English text.',
-      why: `For the passage in §7, most languages need ${O200K_BAND.low} to ${O200K_BAND.high} times as many o200k tokens as English, Khmer 3.5 times and Amharic 6.2. A context window holds proportionally less text in those languages, and the same content costs that much more to send.`,
+      rule: 'Cache your prompt; keep its start identical.',
+      why: 'One changed byte near the top, such as a timestamp, makes the rest full price.',
+      ref: '§8',
+    },
+    {
+      rule: 'Price the whole request.',
+      why: 'System prompts and tool definitions are billed again on every call.',
+      ref: '§8',
+    },
+    {
+      rule: 'New topic, new chat.',
+      why: 'Every message resends the history, and very long chats lose details.',
+      ref: '§8',
+    },
+    {
+      rule: 'Send the leanest format.',
+      why: 'Paste text, not HTML; send CSV or compact JSON; shrink photos.',
+      ref: '§8',
+    },
+    {
+      rule: 'Budget more for non-English text.',
+      why: 'Dividing characters by four badly undercounts Chinese, Japanese, Thai or Amharic tokens.',
       ref: '§7',
     },
     {
-      rule: 'Measure numbers and whitespace; do not estimate them.',
-      why: 'Tokenizers disagree on digits: 1234567 is three tokens for GPT-4, GPT-4o, DeepSeek V4 and Llama 3 and seven for Gemma 4 and Qwen. Whitespace is just as hard to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
+      rule: 'Count tokens, and recount on a new model.',
+      why: 'A new tokenizer changes counts; OpenAI, Anthropic and Google have a token-count endpoint.',
       ref: '§4, §8',
-    },
-    {
-      rule: 'Recount when you switch models.',
-      why: 'A new model can bring a new tokenizer. Anthropic says the one it has used since Claude 4.7 produces about 30% more tokens for the same text than earlier Claude models. A prompt that fit one model’s window or budget may not fit the next.',
-      ref: '§8',
     },
   ]
 
@@ -65,9 +56,7 @@
   // link a name that makes sense out of context (a links list); the test
   // checks both against App.svelte's sections and headings.
   const SECTIONS: Record<string, { id: string; title: string }> = {
-    '§2': { id: 'what-is-a-token', title: 'What is a token?' },
     '§4': { id: 'comparison', title: 'The same text, seven mapmakers' },
-    '§6': { id: 'anomalous', title: 'Terra incognita: glitch tokens' },
     '§7': { id: 'multilingual', title: 'The multilingual tax' },
     '§8': { id: 'cost', title: 'What it costs you' },
   }
@@ -78,7 +67,7 @@
     {#each RULES as r, i (i)}
       <li data-testid={`rule-${i}`}>
         <p class="rule">{r.rule}</p>
-        <p class="why"><SectionRefText text={r.why} /> <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}{', '}{/if}<a
+        <p class="why"><span class="line">{r.why}</span>&nbsp;<span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}{', '}{/if}<a
             href={'#' + SECTIONS[ref].id}
             aria-label={`Section ${ref.slice(1)}: ${SECTIONS[ref].title}`}>{ref}</a
           >{/each}</span></p>
@@ -92,23 +81,30 @@
     margin: 0;
     padding-left: 1.4rem;
   }
+  /* Ruled like a ledger, so nine short entries read as one list. */
   li {
-    margin-bottom: 1rem;
+    padding: 0.15rem 0;
+    border-top: 1px solid var(--line);
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--line);
   }
   li::marker {
     font-family: var(--display, serif);
     color: var(--rust);
   }
   .rule {
-    margin: 0 0 0.2rem;
+    margin: 0 0 0.1rem;
+    line-height: 1.25;
+    font-size: 0.95rem;
     font-weight: 700;
   }
   /* The explanation is the content: full ink, not faded (design P3-6). */
   .why {
     margin: 0;
     color: var(--ink);
-    font-size: 0.92rem;
-    line-height: 1.55;
+    font-size: 0.85rem;
+    line-height: 1.32;
   }
   .ref {
     font-family: var(--display, serif);
@@ -116,11 +112,11 @@
     color: var(--rust);
     white-space: nowrap;
   }
-  /* A finger-sized target around the short "§8" (design P3-13). */
+  /* A finger-sized target around the short "§8" (design P3-13). Inline, so
+     the reference never wraps onto a line of its own. */
   .ref a {
     color: inherit;
-    display: inline-block;
     padding: 0.3rem 0.35rem;
-    margin: -0.3rem -0.1rem;
+    margin: 0 -0.1rem;
   }
 </style>
