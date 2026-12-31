@@ -35,13 +35,13 @@
     "@testing-library/svelte": "^5.3.1",
     "@tsconfig/svelte": "^5.0.8",
     "@types/node": "^24.12.3",
-    "@vitest/ui": "^4.1.7",
+    "@vitest/ui": "^4.1.12",
     "jsdom": "^29.1.1",
     "svelte": "^5.55.5",
     "svelte-check": "^4.4.8",
     "typescript": "~6.0.2",
-    "vite": "^8.0.12",
-    "vitest": "^4.1.7"
+    "vite": "^8.1.7",
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.2.8",
